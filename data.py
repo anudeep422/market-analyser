@@ -46,8 +46,18 @@ UNIVERSES = {
 }
 
 
+INDEX_ALIASES = {
+    "NIFTY": "^NSEI", "NIFTY50": "^NSEI", "NIFTY 50": "^NSEI", "NIFTY_50": "^NSEI",
+    "BANKNIFTY": "^NSEBANK", "NIFTYBANK": "^NSEBANK", "NIFTY BANK": "^NSEBANK", "BANK NIFTY": "^NSEBANK",
+    "SENSEX": "^BSESN", "NIFTYIT": "^CNXIT", "NIFTY IT": "^CNXIT", "INDIAVIX": "^INDIAVIX",
+    "INDIA VIX": "^INDIAVIX", "VIX": "^INDIAVIX",
+}
+
+
 def to_yahoo(symbol: str, exchange: str = "NSE") -> str:
     s = symbol.strip().upper()
+    if s in INDEX_ALIASES:
+        return INDEX_ALIASES[s]
     if s.startswith("^") or s.endswith((".NS", ".BO")):
         return s
     return f"{s}.{'BO' if exchange == 'BSE' else 'NS'}"
