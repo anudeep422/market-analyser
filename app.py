@@ -6,6 +6,7 @@ Run locally:  streamlit run app.py
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
@@ -24,11 +25,12 @@ import pro as PRO
 import intraday as I
 import riskmgr as RM
 import store as STORE
+import momentum as MOM
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM)
 _fresh = []
 for _m in _MODS:
     try:
@@ -39,7 +41,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM = _fresh
 
 st.set_page_config(page_title="Indian Market Analyser", page_icon="📈", layout="wide")
 
@@ -183,7 +185,7 @@ if quick.strip() and quick != st.session_state.get("_last_quick"):
     st.session_state["_last_quick"] = quick
     st.session_state["symbol"] = quick.strip().upper()
     st.session_state["page"] = "Stock analysis"
-page = st.sidebar.radio("Go to", ["Stock analysis", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "Buy / Sell signals", "Market overview", "Screener"], key="page")
+page = st.sidebar.radio("Go to", ["Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "Buy / Sell signals", "Market overview", "Screener"], key="page")
 st.sidebar.toggle("Demo data (offline)", key="demo",
                   help="Use generated sample prices when live data is unavailable.")
 st.sidebar.caption(("Data: Yahoo Finance history + Paytm Money live price. "
@@ -1230,10 +1232,99 @@ def page_risk():
         st.caption("Tip: change rules only on weekends, never in the middle of a losing day.")
 
 
+# ------------------------------------------------------------- momentum page
+
+def page_momentum():
+    st.title("📈 Momentum portfolio")
+    root = Path(__file__).resolve().parent
+    sf = root / "momentum_stats.json"
+    js = json.loads(sf.read_text()) if sf.exists() else None
+    if not js or "params" not in js:
+        st.info("The first momentum test hasn't finished yet. It runs on GitHub and this page "
+                "fills in automatically when it's done.")
+        return
+    p = MOM.params_from(js["params"])
+    st.markdown(
+        f"**How it works:** on the last trading day of each month, hold the **{p.top_n} strongest "
+        f"stocks** (biggest rise over the past {p.lookback_m} months, skipping the latest month"
+        f"{', adjusted for how bumpy they were' if p.risk_adj else ''}) that are above their "
+        f"200-day average, in **equal amounts**. "
+        + ("When NIFTY falls below its 200-day average, **move to cash**." if p.regime
+           else "Always stay invested.")
+        + " Check once a month — no daily watching.")
+
+    o = js.get("out_of_sample") or {}
+    ni = o.get("nifty") or {}
+    if o:
+        st.markdown(f"#### Test on unseen years ({o['start'][:4]}–{o['end'][:4]})")
+        k = st.columns(4)
+        k[0].metric("Momentum per year", fmt(o.get("cagr_pct"), 1, suffix="%"),
+                    f"{o['cagr_pct'] - ni['cagr_pct']:+.1f}% vs NIFTY" if ni.get("cagr_pct") is not None else None)
+        k[1].metric("NIFTY per year", fmt(ni.get("cagr_pct"), 1, suffix="%"))
+        k[2].metric("Worst fall", fmt(o.get("max_drawdown_pct"), 1, suffix="%"),
+                    f"NIFTY {ni.get('max_drawdown_pct', 0):.1f}%", delta_color="off")
+        k[3].metric("₹1 lakh became", f"₹{100000 * (1 + o['total_return_pct'] / 100):,.0f}",
+                    f"NIFTY ₹{100000 * (1 + ni.get('total_return_pct', 0) / 100):,.0f}", delta_color="off")
+        if js.get("curve"):
+            c = pd.DataFrame(js["curve"], columns=["Date", "Momentum", "NIFTY"])
+            c["Date"] = pd.to_datetime(c["Date"])
+            fig = go.Figure()
+            fig.add_trace(go.Scatter(x=c["Date"], y=c["Momentum"] * 100000, name="Momentum",
+                                     line=dict(color="#2563eb", width=2)))
+            fig.add_trace(go.Scatter(x=c["Date"], y=c["NIFTY"] * 100000, name="NIFTY 50",
+                                     line=dict(color=NEUTRAL, width=2)))
+            fig.update_layout(height=300, margin=dict(l=10, r=10, t=10, b=10),
+                              yaxis_title="₹ (from ₹1 lakh)", legend=dict(orientation="h", y=1.1))
+            st.plotly_chart(fig, width="stretch")
+        st.caption("Costs included. The stock list is today's large caps, which makes past "
+                   "results look better than they really were — expect less in real life.")
+
+    st.markdown("#### This month's portfolio")
+    now = js.get("now") or {}
+    nf = root / "reports" / "momentum_now.csv"
+    default_cap = float(getattr(st.session_state.get("_rm_rules"), "capital", 30000) or 30000)
+    cap = st.number_input("Money for this portfolio (₹)", 5000.0, 1e9, default_cap, 1000.0)
+    if not now.get("hold", True):
+        st.error("NIFTY is below its 200-day average — the strategy says **hold cash** this month. "
+                 "Sell existing momentum holdings at the month-end rebalance.")
+    elif nf.exists():
+        t = pd.read_csv(nf)
+        if t.empty:
+            st.info("No stock qualifies right now — hold cash.")
+        else:
+            per = cap / p.top_n
+            t["Amount ₹"] = per
+            t["Shares"] = (per // t["Price"]).astype(int)
+            t["Cost ₹"] = t["Shares"] * t["Price"]
+            st.dataframe(t[["Rank", "Stock", "Price", "Shares", "Cost ₹"]]
+                         .style.format({"Price": "₹{:,.2f}", "Cost ₹": "₹{:,.0f}"}),
+                         hide_index=True, width="stretch")
+            spent = float(t["Cost ₹"].sum())
+            st.caption(f"List from the close of {now.get('date', '—')} · ₹{per:,.0f} per stock · "
+                       f"total ₹{spent:,.0f} (rest stays as cash). "
+                       + (f"Only {len(t)} stocks qualify, so part stays in cash. " if len(t) < p.top_n else ""))
+            zero = t[t["Shares"] == 0]
+            if len(zero):
+                st.warning(f"₹{per:,.0f} is less than one share of {', '.join(zero['Stock'])}. "
+                           "Use more money, or hold fewer stocks (e.g. the top 10).")
+    st.markdown("""
+**Monthly routine**
+1. On the **last trading day of the month**, after 3 PM, open this page.
+2. **Sell** stocks you hold that are no longer in the list.
+3. **Buy** the new ones with equal amounts. Keep the ones still in the list.
+4. Don't touch it during the month — the strategy needs patience through ups and downs.
+""")
+    rf = root / "reports" / "momentum_research.md"
+    if rf.exists():
+        with st.expander("📑 Full research report"):
+            st.markdown(rf.read_text())
+
+
 # ------------------------------------------------------------------------ main
 
 {"Market overview": page_overview,
  "Stock analysis": page_stock,
+ "📈 Momentum portfolio": page_momentum,
  "🛡️ Risk Manager": page_risk,
  "⭐ Pro signals": page_pro,
  "⏱️ Intraday levels": page_intraday,
