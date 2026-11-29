@@ -1,0 +1,152 @@
+{
+  "generated": "2026-11-29T03:22+00:00",
+  "stocks": 109,
+  "days": 60,
+  "first_day": "2026-08-31",
+  "split_day": "2026-10-14",
+  "last_day": "2026-11-27",
+  "best_per_strategy": {
+    "orb_wide": {
+      "label": "Wide opening-range breakout \u00b7 target 2R",
+      "first_half": {
+        "n": 2307,
+        "days": 30,
+        "win_rate": 44.56003467706979,
+        "avg_gross_pct": 0.06052670528438886,
+        "avg_net_pct": -0.08947329471561112,
+        "avg_R": -0.0989696376971828,
+        "profit_factor": 0.7797603620718887,
+        "green_days_pct": 26.666666666666668
+      },
+      "second_half": {
+        "n": 2287,
+        "days": 30,
+        "win_rate": 46.65500655881067,
+        "avg_gross_pct": 0.11582651450685909,
+        "avg_net_pct": -0.03417348549314089,
+        "avg_R": -0.03080907172232784,
+        "profit_factor": 0.9208618470715643,
+        "green_days_pct": 43.333333333333336
+      }
+    },
+    "gap_go": {
+      "label": "Gap and go \u00b7 gap \u22651% \u00b7 target 1R",
+      "first_half": {
+        "n": 71,
+        "days": 20,
+        "win_rate": 32.3943661971831,
+        "avg_gross_pct": -0.28013539605988846,
+        "avg_net_pct": -0.4301353960598885,
+        "avg_R": -0.49124848432851154,
+        "profit_factor": 0.38531204109004236,
+        "green_days_pct": 40.0
+      },
+      "second_half": {
+        "n": 128,
+        "days": 26,
+        "win_rate": 53.125,
+        "avg_gross_pct": 0.018285221293219064,
+        "avg_net_pct": -0.13171477870678086,
+        "avg_R": -0.06589255946192002,
+        "profit_factor": 0.7460148367512075,
+        "green_days_pct": 53.84615384615385
+      }
+    },
+    "vwap_pullback": {
+      "label": "VWAP pullback \u00b7 target 3R",
+      "first_half": {
+        "n": 548,
+        "days": 30,
+        "win_rate": 37.408759124087595,
+        "avg_gross_pct": 0.0666335007052277,
+        "avg_net_pct": -0.08336649929477229,
+        "avg_R": -0.22187354758404826,
+        "profit_factor": 0.7349158255635551,
+        "green_days_pct": 26.666666666666668
+      },
+      "second_half": {
+        "n": 563,
+        "days": 30,
+        "win_rate": 41.3854351687389,
+        "avg_gross_pct": 0.13848116356326448,
+        "avg_net_pct": -0.01151883643673548,
+        "avg_R": -0.07485635311039222,
+        "profit_factor": 0.9625265855089628,
+        "green_days_pct": 33.33333333333333
+      }
+    },
+    "gap_fade": {
+      "label": "Gap fade \u00b7 gap \u22651%",
+      "first_half": {
+        "n": 70,
+        "days": 19,
+        "win_rate": 50.0,
+        "avg_gross_pct": 0.06693427857911478,
+        "avg_net_pct": -0.0830657214208852,
+        "avg_R": -0.12529671535860637,
+        "profit_factor": 0.779531072398712,
+        "green_days_pct": 52.63157894736842
+      },
+      "second_half": {
+        "n": 139,
+        "days": 26,
+        "win_rate": 58.27338129496403,
+        "avg_gross_pct": 0.15492987858945523,
+        "avg_net_pct": 0.004929878589455201,
+        "avg_R": 0.017465184480602136,
+        "profit_factor": 1.0139030399684954,
+        "green_days_pct": 46.15384615384615
+      }
+    },
+    "rs_leader": {
+      "label": "Relative-strength leader \u00b7 target 1R",
+      "first_half": {
+        "n": 276,
+        "days": 29,
+        "win_rate": 37.68115942028986,
+        "avg_gross_pct": -0.21119382254547583,
+        "avg_net_pct": -0.3611938225454758,
+        "avg_R": -0.25537450577825227,
+        "profit_factor": 0.41509413905589054,
+        "green_days_pct": 37.93103448275862
+      },
+      "second_half": {
+        "n": 448,
+        "days": 30,
+        "win_rate": 51.78571428571429,
+        "avg_gross_pct": 0.1347426372381599,
+        "avg_net_pct": -0.015257362761840063,
+        "avg_R": -0.024102757956004438,
+        "profit_factor": 0.9644651233018707,
+        "green_days_pct": 43.333333333333336
+      }
+    }
+  },
+  "overall_choice": {
+    "label": "Gap fade \u00b7 gap \u22651%",
+    "strategy": "gap_fade",
+    "first_half": {
+      "n": 70,
+      "days": 19,
+      "win_rate": 50.0,
+      "avg_gross_pct": 0.06693427857911478,
+      "avg_net_pct": -0.0830657214208852,
+      "avg_R": -0.12529671535860637,
+      "profit_factor": 0.779531072398712,
+      "green_days_pct": 52.63157894736842
+    },
+    "second_half": {
+      "n": 139,
+      "days": 26,
+      "win_rate": 58.27338129496403,
+      "avg_gross_pct": 0.15492987858945523,
+      "avg_net_pct": 0.004929878589455201,
+      "avg_R": 0.017465184480602136,
+      "profit_factor": 1.0139030399684954,
+      "green_days_pct": 46.15384615384615
+    }
+  },
+  "survivors": [
+    "Gap fade \u00b7 gap \u22651%"
+  ]
+}
