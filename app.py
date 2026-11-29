@@ -26,18 +26,20 @@ import riskmgr as RM
 import store as STORE
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
-# Reload any of our own modules whose file changed since it was loaded, so a
-# new app.py never runs against an old pro.py / signals.py.
-_MODS = (A, S, PRO, I, RM)
+# Reload each of our own modules the first time this process sees it and
+# whenever its file changes, so a new app.py never runs against old code.
+_MODS = (A, D, PM, S, PRO, I, RM, STORE)
+_fresh = []
 for _m in _MODS:
     try:
         _mt = Path(_m.__file__).stat().st_mtime
-        if getattr(_m, "_loaded_mtime", None) not in (None, _mt):
-            importlib.reload(_m)
-        _m._loaded_mtime = Path(_m.__file__).stat().st_mtime
+        if getattr(_m, "_loaded_mtime", None) != _mt:
+            _m = importlib.reload(_m)
+            _m._loaded_mtime = _mt
     except Exception:
         pass
-A, S, PRO, I, RM = (importlib.import_module(m.__name__) for m in _MODS)
+    _fresh.append(importlib.import_module(_m.__name__))
+A, D, PM, S, PRO, I, RM, STORE = _fresh
 
 st.set_page_config(page_title="Indian Market Analyser", page_icon="📈", layout="wide")
 
