@@ -46,14 +46,14 @@ def quality_report(df: pd.DataFrame | None) -> dict:
             "invalid_ohlc": invalid}
 
 
-def scan_metrics(df: pd.DataFrame) -> dict:
+def scan_metrics(df: pd.DataFrame, benchmark: pd.DataFrame | None = None) -> dict:
     """Explainable daily trend/momentum/liquidity snapshot for scanner ranking."""
     import analysis as A
 
     if df is None or df.empty or len(df) < 200:
         return {"quality_score": None, "setup": "Insufficient history", "daily_rvol": None,
                 "atr_pct": None, "avg_traded_value": None, "ema9": None,
-                "ema20": None, "reasons": []}
+                "ema20": None, "relative_strength_20d": None, "reasons": []}
     d = A.add_indicators(df)
     last = d.iloc[-1]
     close = float(last["Close"])
