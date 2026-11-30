@@ -464,6 +464,7 @@ def page_screener():
         st.warning("No data returned. Check the symbols or switch on demo data.")
         return
 
+    table["Avg traded value (₹ Cr)"] = table["avg_traded_value"] / 10_000_000
     st.caption("Daily-universe scan: quality score is an explainable rule checklist, not a probability. Daily volume ratio is today's volume versus its 20-day average; it is not intraday same-time-slot RVOL.")
     with st.expander("Filters", expanded=True):
         f1, f2, f3, f4, f5 = st.columns(5)
@@ -482,7 +483,7 @@ def page_screener():
     if min_rvol > 0:
         t = t[t["daily_rvol"].fillna(0) >= min_rvol]
     if min_value > 0:
-        t = t[t["avg_traded_value"].fillna(0) >= min_value * 10_000_000]
+        t = t[t["Avg traded value (₹ Cr)"].fillna(0) >= min_value]
     if setups:
         t = t[t["setup"].isin(setups)]
     if signals:
@@ -496,10 +497,14 @@ def page_screener():
 
     st.markdown(f"**{len(t)}** of {len(table)} stocks match")
     display_cols = ["Close", "Change %", "RSI", "Vol x Avg", "daily_rvol",
-                    "atr_pct", "relative_strength_20d", "avg_traded_value", "quality_score", "setup", "Signal"]
+                    "atr_pct", "relative_strength_20d", "Avg traded value (₹ Cr)",
+                    "quality_score", "setup", "Signal"]
     display_cols = [x for x in display_cols if x in t.columns]
-    st.dataframe(t.sort_values(["quality_score", "Score"], ascending=False)[display_cols]
-                 .style.format(precision=2, na_rep="—"),
+    shown = t.sort_values(["quality_score", "Score"], ascending=False)[display_cols].rename(
+        columns={"daily_rvol": "Daily RVOL ×", "atr_pct": "ATR %",
+                 "relative_strength_20d": "RS vs NIFTY 20D %", "quality_score": "Quality /100",
+                 "setup": "Setup"})
+    st.dataframe(shown.style.format(precision=2, na_rep="—"),
                  width="stretch", height=min(80 + 35 * len(t), 700))
     with st.expander("Why did a stock receive this quality score?"):
         reason_symbol = st.selectbox("Select stock", list(t.index) or ["—"], key="scan_reason")
