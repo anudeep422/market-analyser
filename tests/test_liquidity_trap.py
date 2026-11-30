@@ -17,7 +17,7 @@ def make_session(long_signal=False, short_signal=False):
 def make_nifty(stock):
     n=stock.copy(); n["Open"]=100.0
     # Keep NIFTY above its VWAP for long, below for short.
-    n["Close"]=np.linspace(100.0,100.3,len(n))
+    n["Close"]=np.full(len(n),100.02)
     n["High"]=n[["Open","Close"]].max(axis=1)+0.2
     n["Low"]=n[["Open","Close"]].min(axis=1)-0.2
     return n
