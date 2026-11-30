@@ -239,6 +239,35 @@ def page_overview():
     fig.update_layout(height=280, margin=dict(l=10, r=10, t=10, b=10))
     st.plotly_chart(fig, width="stretch")
 
+    st.subheader("Sector watchlist strength")
+    st.caption("Median daily change across the app's representative stock lists. These are watchlist proxies, not official NSE sector-index returns.")
+    sector_rows = []
+    for sector in ("IT", "Banks", "Pharma", "Auto", "FMCG"):
+        members = D.UNIVERSES.get(sector, [])
+        sector_table = build_table(members)
+        if sector_table.empty:
+            continue
+        changes = pd.to_numeric(sector_table["Change %"], errors="coerce").dropna()
+        if changes.empty:
+            continue
+        sector_rows.append({"Sector watchlist": sector,
+                            "Median change %": float(changes.median()),
+                            "Advancing %": float((changes > 0).mean() * 100),
+                            "Stocks covered": int(len(changes))})
+    if sector_rows:
+        sectors = pd.DataFrame(sector_rows).sort_values("Median change %", ascending=False)
+        colors = [UP if x >= 0 else DOWN for x in sectors["Median change %"]]
+        sf = go.Figure(go.Bar(x=sectors["Median change %"], y=sectors["Sector watchlist"],
+                              orientation="h", marker_color=colors,
+                              text=sectors["Median change %"].map(lambda x: f"{x:+.2f}%"),
+                              textposition="outside"))
+        sf.update_layout(height=320, margin=dict(l=10, r=50, t=10, b=10),
+                         xaxis_title="Median constituent daily change (%)")
+        st.plotly_chart(sf, width="stretch")
+        st.dataframe(sectors, hide_index=True, width="stretch")
+    else:
+        st.info("Sector watchlist data is unavailable right now.")
+
 
 # ------------------------------------------------------------- stock analysis
 
