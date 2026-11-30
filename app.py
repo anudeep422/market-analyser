@@ -422,13 +422,14 @@ def page_stock():
 def build_table(symbols: list[str]) -> pd.DataFrame:
     tickers = [D.to_yahoo(s) for s in symbols]
     frames = get_many(tickers)
+    benchmark = get_history("^NSEI", "1y")
     rows = []
     for sym, t in zip(symbols, tickers):
         df = frames.get(t, pd.DataFrame())
         if df.empty or len(df) < 30:
             continue
         try:
-            rows.append({"Symbol": sym, **A.snapshot(df), **SC.scan_metrics(df)})
+            rows.append({"Symbol": sym, **A.snapshot(df), **SC.scan_metrics(df, benchmark)})
         except Exception:
             continue
     return pd.DataFrame(rows).set_index("Symbol") if rows else pd.DataFrame()
@@ -495,7 +496,7 @@ def page_screener():
 
     st.markdown(f"**{len(t)}** of {len(table)} stocks match")
     display_cols = ["Close", "Change %", "RSI", "Vol x Avg", "daily_rvol",
-                    "atr_pct", "avg_traded_value", "quality_score", "setup", "Signal"]
+                    "atr_pct", "relative_strength_20d", "avg_traded_value", "quality_score", "setup", "Signal"]
     display_cols = [x for x in display_cols if x in t.columns]
     st.dataframe(t.sort_values(["quality_score", "Score"], ascending=False)[display_cols]
                  .style.format(precision=2, na_rep="—"),
