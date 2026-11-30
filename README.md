@@ -43,7 +43,7 @@ Every push to `main` updates the live app automatically.
 
 ## Live prices with Paytm Money (optional, free)
 
-Yahoo gives the history; Paytm Money gives today's live price.
+Paytm Money's beta historical API can supply NSE 1-minute candles, which the Intraday page aggregates into 5-minute bars. If that endpoint is unavailable or the symbol is unsupported, the page falls back to Yahoo Finance. Other dashboard pages continue to use Yahoo history with Paytm live quote overlays.
 
 1. Create an app at developer.paytmmoney.com (Redirect URL = this app's `.streamlit.app` link).
 2. In Streamlit → your app → ⋮ → Settings → **Secrets**, add:
@@ -52,7 +52,7 @@ Yahoo gives the history; Paytm Money gives today's live price.
    api_key = "YOUR_API_KEY"
    api_secret = "YOUR_API_SECRET"
    ```
-3. Each trading day, press **Login to Paytm Money** in the sidebar. The sidebar shows 🟢 when live prices are on.
+3. Each trading day, press **Login to Paytm Money** in the sidebar. The sidebar shows 🟢 when connected. The Intraday levels page prefers Paytm's historical 1-minute API (aggregated into 5-minute candles); it labels Yahoo as the fallback source. Paytm documents this historical endpoint as **Beta**, so confirm that your API app has access and validate returned candles against the broker chart.
 
 Keep the Streamlit app private — anyone who can open it would use your Paytm login for prices.
 
