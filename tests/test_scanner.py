@@ -29,3 +29,15 @@ def test_quality_report_flags_bad_ohlc_and_duplicate_time():
 
 def test_quality_report_handles_empty_frame():
     assert SC.quality_report(pd.DataFrame())["ok"] is False
+
+
+
+def test_scanner_daily_volume_ratio_uses_prior_sessions_only():
+    idx = pd.bdate_range("2025-12-01", periods=220)
+    close = pd.Series(range(100, 320), index=idx, dtype=float)
+    d = pd.DataFrame({"Open": close, "High": close + 1, "Low": close - 1,
+                      "Close": close, "Volume": 1000.0}, index=idx)
+    d.iloc[-1, d.columns.get_loc("Volume")] = 2000.0
+    result = SC.scan_metrics(d)
+    assert result["daily_rvol"] == 2.0
+    assert result["quality_score"] is not None
