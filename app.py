@@ -868,6 +868,12 @@ def demo_intraday(ticker: str) -> pd.DataFrame:
 def get_intraday(ticker: str) -> pd.DataFrame:
     if st.session_state.get("demo"):
         return demo_intraday(ticker)
+    if PM.connected():
+        broker = PM.intraday_history(ticker)
+        if not broker.empty:
+            st.session_state["_intraday_source"] = "Paytm Money historical API (1m → 5m)"
+            return broker
+    st.session_state["_intraday_source"] = "Yahoo Finance fallback"
     return D.history_intraday(ticker)
 
 
@@ -956,7 +962,8 @@ def page_intraday():
         today_ist = pd.Timestamp.now(tz="Asia/Kolkata").normalize().tz_localize(None)
         session = "today" if day == today_ist else f"last session ({day:%a %d %b})"
         st.caption(f"{ticker} · 5-minute candles · {session} · last candle "
-                   f"{t.index[-1]:%H:%M} · refreshes every minute")
+                   f"{t.index[-1]:%H:%M} · {st.session_state.get('_intraday_source', 'Yahoo Finance')} · "
+                   "refreshes every minute")
 
         chg = (close / last["PDC"] - 1) * 100 if pd.notna(last["PDC"]) else None
         m = st.columns(6)
