@@ -128,3 +128,20 @@ values, duplicate timestamps, impossible high/low relationships and negative
 volume. Invalid data is stopped with a visible warning rather than silently
 analysed. These checks do not prove that a provider's prices are correct or
 real-time; compare broker candles before acting.
+
+
+## Balanced intraday research engine
+
+The `balanced_intraday.py` module adds a rules-based 5-minute VWAP-pullback
+strategy for NSE cash intraday research. It requires aligned NIFTY VWAP direction,
+EMA 9/20 trend separation, a rising/falling VWAP, RSI confirmation, same-time-slot
+relative volume (minimum 1.2x), a VWAP retest/rejection candle, and a limit on
+chasing extended prices. It allows at most one signal per symbol per session,
+enters on the next candle open, skips setups with stop distance above 1%,
+uses a 1.5R target by default, and deducts configurable round-trip costs.
+
+Validation helpers report win rate, profit factor, net expectancy, average win/loss,
+maximum drawdown, and chronological rolling out-of-sample windows. Stop is assumed
+hit first when stop and target are both touched in the same candle. Results remain
+research-only: do not use for live orders until verified on broker-grade historical
+candles, with realistic charges/slippage, and across multiple unseen market regimes.
