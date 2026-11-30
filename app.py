@@ -28,11 +28,12 @@ import store as STORE
 import momentum as MOM
 import scanner as SC
 import balanced_intraday as BI
+import intraday_risk as IR
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR)
 _fresh = []
 for _m in _MODS:
     try:
@@ -43,7 +44,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR = _fresh
 
 st.set_page_config(page_title="Indian Market Analyser", page_icon="📈", layout="wide")
 
@@ -1331,6 +1332,16 @@ def page_balanced_intraday():
     d = BI.prepare(raw, nifty)
     trades = BI.backtest(d, p, symbol)
     m = BI.metrics(trades)
+    regime = IR.classify_regime(nifty)
+    session_count = int(d.Day.nunique())
+    st.markdown("#### Market regime filter")
+    rc = st.columns(3)
+    rc[0].metric("NIFTY regime", regime["regime"])
+    rc[1].metric("Regime bias", {1: "Bullish", -1: "Bearish", 0: "Neutral / unavailable"}.get(regime["bias"], "Neutral"))
+    rc[2].metric("Median 5m range", fmt(regime.get("volatility_pct"), 2, suffix="%"))
+    st.caption(regime["reason"])
+    if session_count < 20:
+        st.warning(f"Only {session_count} trading sessions are available. Same-slot RVOL and performance statistics are preliminary; collect at least 20 complete sessions, preferably several months of broker-grade candles, before evaluating the strategy.")
     last_day = d.Day.iloc[-1]
     today = d[d.Day == last_day]
     sig = BI.signal_frame(d, p).loc[today.index]
@@ -1354,7 +1365,28 @@ def page_balanced_intraday():
     k[2].metric("Profit factor", fmt(m["profit_factor"], 2))
     k[3].metric("Net expectancy / trade", fmt(m["expectancy_pct"], 3, suffix="%"))
     k[4].metric("Max drawdown", fmt(m["max_drawdown_pct"], 2, suffix="%"))
-    st.caption("This short rolling sample is not a validated edge. Use full multi-year, point-in-time constituent data and broker-grade candles before relying on these statistics.")
+    st.caption("This is a descriptive result on the candles currently available, not proof of an edge. The rolling windows below are chronological slices; they do not optimize parameters on training data.")
+    if not trades.empty:
+        st.markdown("#### Cost sensitivity")
+        st.caption("Net results recalculated from gross trade returns under alternative estimated round-trip costs.")
+        st.dataframe(IR.cost_sensitivity(trades), hide_index=True, width="stretch")
+    with st.expander("Position size calculator (paper planning only)"):
+        z1, z2, z3, z4 = st.columns(4)
+        capital = z1.number_input("Capital (₹)", min_value=1000.0, value=100000.0, step=5000.0, key="bi_capital")
+        risk_pct = z2.number_input("Risk per trade (%)", min_value=0.05, max_value=2.0, value=0.5, step=0.05, key="bi_risk_pct")
+        entry_px = z3.number_input("Planned entry (₹)", min_value=0.05, value=float(last.Close), step=1.0, key="bi_entry")
+        stop_px = z4.number_input("Planned stop (₹)", min_value=0.01, value=float(last.Close * 0.995), step=1.0, key="bi_stop")
+        try:
+            sizing = IR.position_size(capital, risk_pct, entry_px, stop_px, max_notional_pct=100)
+            scols = st.columns(4)
+            scols[0].metric("Shares", sizing["shares"])
+            scols[1].metric("Risk budget", fmt(sizing["risk_budget"], 2, prefix="₹"))
+            scols[2].metric("Estimated stop risk", fmt(sizing["estimated_risk"], 2, prefix="₹"))
+            scols[3].metric("Position value", fmt(sizing["notional"], 2, prefix="₹"))
+            if sizing["shares"] == 0:
+                st.warning("No whole share fits the selected risk and capital limits.")
+        except ValueError as exc:
+            st.error(str(exc))
     wf = BI.walk_forward(trades, train_days=20, test_days=5)
     if not wf.empty:
         st.markdown("#### Chronological test windows")
