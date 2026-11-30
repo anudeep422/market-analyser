@@ -18,7 +18,7 @@ A free dashboard for analysing NSE/BSE stocks, built with Python + Streamlit.
 | ↳ Chart | Candlesticks with SMA 20/50/200, Bollinger bands, pivot lines, volume, RSI, MACD |
 | ↳ Technical signal | Score from −100 (Strong Sell) to +100 (Strong Buy) with the reasons behind it |
 | ↳ Fundamentals | Market cap, P/E, P/B, EPS, ROE, debt/equity, dividend yield, margins, growth |
-| **Screener** | Scan NIFTY 50, IT, Banks, Pharma, Auto, FMCG or your own list · filter by RSI, signal, trend, nearness to support · CSV download |
+| **Screener** | Scan NIFTY 50, IT, Banks, Pharma, Auto, FMCG or your own list · filter by RSI, signal, trend, support distance, minimum daily volume ratio, liquidity and explainable 0–100 quality checklist · CSV download |
 
 **Demo data** switch in the sidebar runs the whole app on generated prices when there's no internet.
 
@@ -83,7 +83,7 @@ paytm.py        Paytm Money login + live quotes (overrides today's bar)
 pro.py          Pro engine: filters, score, cost-aware backtest
 scripts/        pro_research.py — research (10y, ~110 stocks) and daily scan, run by GitHub Actions
 signals.py      Strategy plugins (pullback, breakout, MACD, MA cross, Bollinger), trade plans, backtester
-tests/          Unit tests for analysis.py  (python -m pytest)
+tests/          Unit tests for analysis, intraday and scanner modules  (python -m pytest)
 ```
 
 ## Adding your own strategy
@@ -114,3 +114,17 @@ against the same 5-minute slot from prior sessions. The legacy ORB backtest enfo
 one trade per stock per day. Broker-grade intraday candles require a configured broker
 feed; the existing optional Paytm Money integration currently supplies live quotes,
 not a complete broker 5-minute candle stream.
+
+
+## Scanner quality and data checks
+
+The Screener adds a transparent 0–100 rule checklist using daily trend alignment,
+EMA 9/20, RSI momentum, daily volume versus its 20-day average, and ATR as a
+percentage of price. The score is a ranking aid, **not a probability or a
+guarantee**. Daily volume ratio is distinct from intraday same-time-slot RVOL.
+
+The Intraday levels page checks incoming OHLCV candle structure for missing
+values, duplicate timestamps, impossible high/low relationships and negative
+volume. Invalid data is stopped with a visible warning rather than silently
+analysed. These checks do not prove that a provider's prices are correct or
+real-time; compare broker candles before acting.
