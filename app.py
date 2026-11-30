@@ -26,11 +26,12 @@ import intraday as I
 import riskmgr as RM
 import store as STORE
 import momentum as MOM
+import scanner as SC
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC)
 _fresh = []
 for _m in _MODS:
     try:
@@ -41,7 +42,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC = _fresh
 
 st.set_page_config(page_title="Indian Market Analyser", page_icon="📈", layout="wide")
 
@@ -427,7 +428,7 @@ def build_table(symbols: list[str]) -> pd.DataFrame:
         if df.empty or len(df) < 30:
             continue
         try:
-            rows.append({"Symbol": sym, **A.snapshot(df)})
+            rows.append({"Symbol": sym, **A.snapshot(df), **SC.scan_metrics(df)})
         except Exception:
             continue
     return pd.DataFrame(rows).set_index("Symbol") if rows else pd.DataFrame()
@@ -462,14 +463,27 @@ def page_screener():
         st.warning("No data returned. Check the symbols or switch on demo data.")
         return
 
+    st.caption("Daily-universe scan: quality score is an explainable rule checklist, not a probability. Daily volume ratio is today's volume versus its 20-day average; it is not intraday same-time-slot RVOL.")
     with st.expander("Filters", expanded=True):
-        f1, f2, f3, f4 = st.columns(4)
+        f1, f2, f3, f4, f5 = st.columns(5)
         rsi_rng = f1.slider("RSI range", 0, 100, (0, 100))
-        signals = f2.multiselect("Signal", ["Strong Buy", "Buy", "Neutral", "Sell", "Strong Sell"])
+        signals = f2.multiselect("Technical signal", ["Strong Buy", "Buy", "Neutral", "Sell", "Strong Sell"])
         near = f3.number_input("Within % of S1 support (0 = off)", 0.0, 20.0, 0.0, 0.5)
         trend = f4.selectbox("Trend", ["Any", "Above 200-DMA", "Below 200-DMA"])
+        min_quality = f5.slider("Minimum quality score", 0, 100, 0, 5)
+        f6, f7, f8 = st.columns(3)
+        min_rvol = f6.number_input("Minimum daily volume ×", 0.0, 10.0, 0.0, 0.1)
+        min_value = f7.number_input("Minimum avg traded value (₹ Cr)", 0.0, 10000.0, 0.0, 5.0)
+        setups = f8.multiselect("Setup type", ["Momentum watch", "Developing", "No clear setup"])
 
     t = table[(table["RSI"].fillna(50) >= rsi_rng[0]) & (table["RSI"].fillna(50) <= rsi_rng[1])]
+    t = t[t["quality_score"].fillna(0) >= min_quality]
+    if min_rvol > 0:
+        t = t[t["daily_rvol"].fillna(0) >= min_rvol]
+    if min_value > 0:
+        t = t[t["avg_traded_value"].fillna(0) >= min_value * 10_000_000]
+    if setups:
+        t = t[t["setup"].isin(setups)]
     if signals:
         t = t[t["Signal"].isin(signals)]
     if near > 0:
@@ -480,8 +494,18 @@ def page_screener():
         t = t[t["vs 200DMA %"] < 0]
 
     st.markdown(f"**{len(t)}** of {len(table)} stocks match")
-    st.dataframe(style(t.sort_values("Score", ascending=False)),
+    display_cols = ["Close", "Change %", "RSI", "Vol x Avg", "daily_rvol",
+                    "atr_pct", "avg_traded_value", "quality_score", "setup", "Signal"]
+    display_cols = [x for x in display_cols if x in t.columns]
+    st.dataframe(t.sort_values(["quality_score", "Score"], ascending=False)[display_cols]
+                 .style.format(precision=2, na_rep="—"),
                  width="stretch", height=min(80 + 35 * len(t), 700))
+    with st.expander("Why did a stock receive this quality score?"):
+        reason_symbol = st.selectbox("Select stock", list(t.index) or ["—"], key="scan_reason")
+        if reason_symbol != "—":
+            metric = SC.scan_metrics(get_history(D.to_yahoo(reason_symbol), "2y"))
+            st.write(f"**{metric.get('setup', 'Unavailable')} · {metric.get('quality_score', '—')}/100**")
+            st.write(" · ".join(metric.get("reasons", [])) or "No checklist conditions passed.")
     st.download_button("Download CSV", t.to_csv().encode(), "screener.csv", "text/csv")
 
     q1, q2 = st.columns(2)
@@ -948,6 +972,11 @@ def page_intraday():
             st.error(f"No 5-minute data for **{ticker}** right now. Yahoo may be limiting "
                      "requests — try again in a minute.")
             return
+        q = SC.quality_report(raw)
+        if not q["ok"]:
+            st.error("Intraday candle quality check failed: " + " · ".join(q["issues"]))
+            return
+        st.caption(f"Data quality: {q['rows']} candles · {q['duplicates']} duplicate timestamps · OHLC checks passed")
         d = I.add_market(I.features(raw), nraw if not nraw.empty else None)
         day = d["Day"].iloc[-1]
         t = d[d["Day"] == day]
