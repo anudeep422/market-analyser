@@ -41,3 +41,15 @@ def test_scanner_daily_volume_ratio_uses_prior_sessions_only():
     result = SC.scan_metrics(d)
     assert result["daily_rvol"] == 2.0
     assert result["quality_score"] is not None
+
+
+
+def test_scanner_measures_relative_strength_vs_benchmark():
+    idx = pd.bdate_range("2025-12-01", periods=220)
+    close = pd.Series(range(100, 320), index=idx, dtype=float)
+    stock = pd.DataFrame({"Open": close, "High": close + 1, "Low": close - 1,
+                          "Close": close, "Volume": 1000.0}, index=idx)
+    benchmark = pd.DataFrame({"Close": 100.0}, index=idx)
+    result = SC.scan_metrics(stock, benchmark)
+    expected = (close.iloc[-1] / close.iloc[-21] - 1) * 100
+    assert result["relative_strength_20d"] == expected
