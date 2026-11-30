@@ -62,7 +62,9 @@ def scan_metrics(df: pd.DataFrame) -> dict:
     e20 = d["Close"].ewm(span=20, adjust=False, min_periods=20).mean().iloc[-1]
     rsi = last.get("RSI")
     volavg = last.get("VolAvg20")
-    rvol = float(last["Volume"] / volavg) if pd.notna(volavg) and volavg > 0 else np.nan
+    prior_volume_avg = d["Volume"].shift(1).rolling(20, min_periods=10).mean().iloc[-1]
+    rvol = (float(last["Volume"] / prior_volume_avg)
+            if pd.notna(prior_volume_avg) and prior_volume_avg > 0 else np.nan)
     atr_pct = float(last["ATR"] / close * 100) if pd.notna(last.get("ATR")) and close else np.nan
     avg_value = float((d["Close"] * d["Volume"]).tail(20).mean())
     score = 0
