@@ -1,43 +1,43 @@
 # Intraday plan — 60-day test
 
-Generated 2026-11-26T02:03+00:00 UTC · 50 NIFTY 50 stocks · 5-minute candles · 2026-08-27 to 2026-11-25 (60 trading days) · costs 0.15% per round trip included.
+Generated 2026-11-30T16:37+00:00 UTC · 50 NIFTY 50 stocks · 5-minute candles · 2026-09-01 to 2026-11-30 (60 trading days) · costs 0.15% per round trip included.
 
 Rules: opening-range breakout confirmed by VWAP, EMA 9/20, RSI and volume, with NIFTY on the same side of its VWAP; exit by 15:10.
 
-Settings chosen on the first half (before 2026-10-12), judged on the second half.
-Chosen: target 1.5R, breakeven at 1.0R, shorts off.
+Settings chosen on the first half (before 2026-10-15), judged on the second half.
+Chosen: target 1.5R, breakeven off, shorts off.
 
 ## Result
 
-- **Second half (real test):** 793 trades over 30 days · win 37% · avg -0.126% net · -0.46R · PF 0.49
-- First half (tuning): 621 trades over 30 days · win 30% · avg -0.190% net · -0.67R · PF 0.29
-- Profitable days in the second half: 7%
+- **Second half (real test):** 723 trades over 30 days · win 42% · avg -0.130% net · -0.47R · PF 0.52
+- First half (tuning): 597 trades over 29 days · win 36% · avg -0.178% net · -0.65R · PF 0.36
+- Profitable days in the second half: 10%
 
 ## Second half by side
 
-- BUY: 793 trades over 30 days · win 37% · avg -0.126% net · -0.46R · PF 0.49
+- BUY: 723 trades over 30 days · win 42% · avg -0.130% net · -0.47R · PF 0.52
 
 ## Second half by signal hour
 
-- 09:00 — 257 trades over 28 days · win 44% · avg -0.075% net · -0.24R · PF 0.70
-- 10:00 — 193 trades over 29 days · win 29% · avg -0.192% net · -0.67R · PF 0.32
-- 11:00 — 157 trades over 29 days · win 39% · avg -0.119% net · -0.49R · PF 0.46
-- 12:00 — 89 trades over 21 days · win 31% · avg -0.175% net · -0.67R · PF 0.29
-- 13:00 — 56 trades over 21 days · win 41% · avg -0.119% net · -0.48R · PF 0.46
-- 14:00 — 41 trades over 18 days · win 39% · avg -0.064% net · -0.33R · PF 0.60
+- 09:00 — 233 trades over 28 days · win 46% · avg -0.090% net · -0.32R · PF 0.69
+- 10:00 — 217 trades over 30 days · win 41% · avg -0.149% net · -0.51R · PF 0.46
+- 11:00 — 108 trades over 28 days · win 41% · avg -0.130% net · -0.55R · PF 0.48
+- 12:00 — 78 trades over 21 days · win 36% · avg -0.196% net · -0.69R · PF 0.28
+- 13:00 — 56 trades over 22 days · win 39% · avg -0.155% net · -0.63R · PF 0.38
+- 14:00 — 31 trades over 14 days · win 42% · avg -0.088% net · -0.31R · PF 0.48
 
 ## All settings tried
 
 | Target R | Breakeven R | Shorts | First half | Second half |
 |---|---|---|---|---|
-| 1.5 | 0.0 | True | 1431 trades over 30 days · win 40% · avg -0.149% net · -0.60R · PF 0.39 | 1417 trades over 30 days · win 43% · avg -0.131% net · -0.49R · PF 0.48 |
-| 1.5 | 0.0 | False | 621 trades over 30 days · win 35% · avg -0.191% net · -0.68R · PF 0.32 | 793 trades over 30 days · win 42% · avg -0.132% net · -0.48R · PF 0.50 |
-| 1.5 | 1.0 | True | 1431 trades over 30 days · win 34% · avg -0.151% net · -0.60R · PF 0.35 | 1417 trades over 30 days · win 38% · avg -0.127% net · -0.48R · PF 0.46 |
-| 1.5 | 1.0 | False | 621 trades over 30 days · win 30% · avg -0.190% net · -0.67R · PF 0.29 | 793 trades over 30 days · win 37% · avg -0.126% net · -0.46R · PF 0.49 |
-| 2.0 | 0.0 | True | 1431 trades over 30 days · win 35% · avg -0.141% net · -0.56R · PF 0.46 | 1417 trades over 30 days · win 38% · avg -0.114% net · -0.43R · PF 0.58 |
-| 2.0 | 0.0 | False | 621 trades over 30 days · win 30% · avg -0.190% net · -0.68R · PF 0.37 | 793 trades over 30 days · win 37% · avg -0.116% net · -0.43R · PF 0.59 |
-| 2.0 | 1.0 | True | 1431 trades over 30 days · win 28% · avg -0.144% net · -0.57R · PF 0.41 | 1417 trades over 30 days · win 32% · avg -0.114% net · -0.43R · PF 0.54 |
-| 2.0 | 1.0 | False | 621 trades over 30 days · win 23% · avg -0.190% net · -0.68R · PF 0.31 | 793 trades over 30 days · win 30% · avg -0.117% net · -0.44R · PF 0.54 |
+| 1.5 | 0.0 | True | 1214 trades over 29 days · win 43% · avg -0.130% net · -0.53R · PF 0.45 | 1150 trades over 30 days · win 41% · avg -0.135% net · -0.50R · PF 0.49 |
+| 1.5 | 0.0 | False | 597 trades over 29 days · win 36% · avg -0.178% net · -0.65R · PF 0.36 | 723 trades over 30 days · win 42% · avg -0.130% net · -0.47R · PF 0.52 |
+| 1.5 | 1.0 | True | 1214 trades over 29 days · win 37% · avg -0.134% net · -0.55R · PF 0.41 | 1150 trades over 30 days · win 36% · avg -0.131% net · -0.49R · PF 0.47 |
+| 1.5 | 1.0 | False | 597 trades over 29 days · win 31% · avg -0.179% net · -0.65R · PF 0.33 | 723 trades over 30 days · win 37% · avg -0.120% net · -0.45R · PF 0.52 |
+| 2.0 | 0.0 | True | 1214 trades over 29 days · win 37% · avg -0.121% net · -0.50R · PF 0.53 | 1150 trades over 30 days · win 37% · avg -0.121% net · -0.45R · PF 0.57 |
+| 2.0 | 0.0 | False | 597 trades over 29 days · win 29% · avg -0.186% net · -0.68R · PF 0.38 | 723 trades over 30 days · win 37% · avg -0.114% net · -0.42R · PF 0.60 |
+| 2.0 | 1.0 | True | 1214 trades over 29 days · win 29% · avg -0.128% net · -0.53R · PF 0.46 | 1150 trades over 30 days · win 30% · avg -0.123% net · -0.46R · PF 0.52 |
+| 2.0 | 1.0 | False | 597 trades over 29 days · win 24% · avg -0.183% net · -0.66R · PF 0.34 | 723 trades over 30 days · win 31% · avg -0.112% net · -0.42R · PF 0.57 |
 
 ## Caveats
 

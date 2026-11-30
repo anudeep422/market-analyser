@@ -1,13 +1,13 @@
 {
-  "generated": "2026-11-26T02:03+00:00",
+  "generated": "2026-11-30T16:37+00:00",
   "stocks": 50,
   "days": 60,
-  "first_day": "2026-08-27",
-  "split_day": "2026-10-12",
-  "last_day": "2026-11-25",
+  "first_day": "2026-09-01",
+  "split_day": "2026-10-15",
+  "last_day": "2026-11-30",
   "params": {
     "reward": 1.5,
-    "breakeven_r": 1.0,
+    "breakeven_r": 0.0,
     "rsi_long": 55.0,
     "rsi_short": 45.0,
     "allow_short": false,
@@ -17,33 +17,33 @@
     "exit_time": "15:10"
   },
   "first_half": {
-    "n": 621,
-    "days": 30,
-    "win_rate": 29.629629629629626,
-    "avg_net_pct": -0.19014098270012622,
-    "avg_R": -0.6699163451765975,
-    "profit_factor": 0.28655527394478036,
-    "trades_per_day": 20.7
+    "n": 597,
+    "days": 29,
+    "win_rate": 35.845896147403685,
+    "avg_net_pct": -0.17754042175693407,
+    "avg_R": -0.6462199500200908,
+    "profit_factor": 0.3602907423320155,
+    "trades_per_day": 20.586206896551722
   },
   "second_half": {
-    "n": 793,
+    "n": 723,
     "days": 30,
-    "win_rate": 37.3266078184111,
-    "avg_net_pct": -0.12595836033883562,
-    "avg_R": -0.4646506820819856,
-    "profit_factor": 0.4884266594953643,
-    "trades_per_day": 26.433333333333334
+    "win_rate": 41.77040110650069,
+    "avg_net_pct": -0.13003696231237513,
+    "avg_R": -0.4745110458639877,
+    "profit_factor": 0.5176349685680655,
+    "trades_per_day": 24.1
   },
   "second_half_by_side": {
     "BUY": {
-      "n": 793,
+      "n": 723,
       "days": 30,
-      "win_rate": 37.3266078184111,
-      "avg_net_pct": -0.12595836033883562,
-      "avg_R": -0.4646506820819856,
-      "profit_factor": 0.4884266594953643,
-      "trades_per_day": 26.433333333333334
+      "win_rate": 41.77040110650069,
+      "avg_net_pct": -0.13003696231237513,
+      "avg_R": -0.4745110458639877,
+      "profit_factor": 0.5176349685680655,
+      "trades_per_day": 24.1
     }
   },
-  "second_half_green_days_pct": 6.666666666666667
+  "second_half_green_days_pct": 10.0
 }
