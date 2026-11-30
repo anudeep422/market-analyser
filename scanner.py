@@ -51,7 +51,7 @@ def scan_metrics(df: pd.DataFrame) -> dict:
     import analysis as A
 
     if df is None or df.empty or len(df) < 200:
-        return {"quality_score": None, "setup": "Insufficient history"}
+        return {"quality_score": None, "setup": "Insufficient history", "daily_rvol": None,\n                "atr_pct": None, "avg_traded_value": None, "ema9": None,\n                "ema20": None, "reasons": []}
     d = A.add_indicators(df)
     last = d.iloc[-1]
     close = float(last["Close"])
