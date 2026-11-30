@@ -53,7 +53,7 @@ def test_buy_signal_and_target_on_trend_day():
     assert len(buys) > 0 and buys.index[0].time() >= time(9, 30)
     assert (s != -1).all()
     t = I.backtest(d, I.IntraParams(breakeven_r=0), symbol="X")
-    assert len(t) == 1                       # one trade per side per day
+    assert len(t) == 1                       # one trade per stock per day
     tr = t.iloc[0]
     assert tr["Side"] == "BUY" and tr["Outcome"] == "Target" and tr["Net %"] > 0
     assert tr["Net %"] == pytest.approx(tr["Gross %"] - 0.15)
@@ -114,3 +114,47 @@ def test_stats():
     assert s["n"] == 3 and s["days"] == 2 and s["profit_factor"] == pytest.approx(3)
     assert I.stats(pd.DataFrame())["n"] == 0
     assert len(I.GRID) == 8
+
+
+
+def test_relative_volume_uses_same_time_slot_from_prior_sessions():
+    frames = []
+    for day, volume in [("2026-11-23", 1000.0), ("2026-11-24", 2000.0),
+                        ("2026-11-25", 3000.0)]:
+        f = flat(day)
+        f["Volume"] = volume
+        frames.append(f)
+    d = I.features(pd.concat(frames))
+    row = d.loc[pd.Timestamp("2026-11-25 09:15")]
+    assert row["VolAvg"] == pytest.approx(1500.0)
+    assert row["RelVol"] == pytest.approx(2.0)
+
+
+def test_backtest_allows_at_most_one_trade_per_stock_day(monkeypatch):
+    idx = pd.date_range("2026-11-25 09:15", periods=5, freq="5min")
+    d = pd.DataFrame({
+        "Open": [100, 100, 100, 100, 100],
+        "High": [100.2, 100.2, 103, 100.2, 100.2],
+        "Low": [99.8, 99.8, 99.8, 99.8, 99.8],
+        "Close": [100, 100, 102.5, 100, 100],
+        "Volume": [1000] * 5,
+        "Day": [idx[0].normalize()] * 5,
+        "VWAP": [100] * 5,
+        "ORH": [101] * 5,
+        "ORL": [99] * 5,
+        "RSI": [60] * 5,
+        "EMA9": [101] * 5,
+        "EMA20": [100] * 5,
+        "Mkt": [1] * 5,
+        "VolAvg": [500] * 5,
+        "RelVol": [2] * 5,
+    }, index=idx)
+    forced = pd.Series([0, 1, 0, -1, 0], index=idx, dtype=int)
+    monkeypatch.setattr(I, "signals", lambda data, params: forced)
+    monkeypatch.setattr(I, "plan", lambda row, side, params: {
+        "entry": 100.0, "stop": 99.0 if side > 0 else 101.0,
+        "target2": 102.0 if side > 0 else 98.0,
+    })
+    trades = I.backtest(d)
+    assert len(trades) == 1
+    assert trades.iloc[0]["Side"] == "BUY"
