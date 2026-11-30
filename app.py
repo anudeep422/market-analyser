@@ -959,7 +959,7 @@ def page_intraday():
                    f"{t.index[-1]:%H:%M} · refreshes every minute")
 
         chg = (close / last["PDC"] - 1) * 100 if pd.notna(last["PDC"]) else None
-        m = st.columns(5)
+        m = st.columns(6)
         m[0].metric("Price", fmt(close, prefix="₹"), fmt(chg, 2, suffix="%") if chg is not None else None)
         m[1].metric("VWAP", fmt(last["VWAP"], prefix="₹"),
                     f"price {(close / last['VWAP'] - 1) * 100:+.2f}% from VWAP", delta_color="off")
@@ -968,6 +968,8 @@ def page_intraday():
         m[3].metric("RSI (5m)", fmt(last["RSI"], 1))
         nm = {1: "🟢 above VWAP", -1: "🔴 below VWAP", 0: "—"}[int(np.sign(last.get("Mkt", 0)))]
         m[4].metric("NIFTY", nm)
+        m[5].metric("Relative volume", fmt(last.get("RelVol"), 2, suffix="×"),
+                    "vs same 5-min slot on prior sessions", delta_color="off")
 
         # plain-language picture of the day
         pic = []
@@ -1010,6 +1012,7 @@ def page_intraday():
             st.info(f"Nearest resistance: **{above.iloc[0]['Level']} ₹{above.iloc[0]['Price (₹)']:,.1f}** · "
                     f"nearest support: **{below.iloc[0]['Level']} ₹{below.iloc[0]['Price (₹)']:,.1f}**")
         st.caption("Yahoo's 5-minute NSE data can lag the live market by a few minutes. "
+                   "Relative volume compares the same 5-minute slot across prior sessions. "
                    "Check your broker's chart before acting.")
 
     live()
