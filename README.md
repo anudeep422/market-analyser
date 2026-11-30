@@ -145,3 +145,22 @@ maximum drawdown, and chronological rolling out-of-sample windows. Stop is assum
 hit first when stop and target are both touched in the same candle. Results remain
 research-only: do not use for live orders until verified on broker-grade historical
 candles, with realistic charges/slippage, and across multiple unseen market regimes.
+
+
+### Intraday regime and risk controls
+
+The Balanced intraday page now includes a NIFTY regime classifier (bullish trend,
+bearish trend, sideways/mixed, volatile, or unavailable), a minimum-history warning,
+a paper position-size calculator based on rupee risk and stop distance, and a
+round-trip-cost sensitivity table. The regime helper requires at least 25 valid
+candles and is a simple filter, not a predictive model. Position sizing is a
+calculator only; it does not submit or stage orders.
+
+The current intraday data providers may return only a short rolling history.
+The app therefore warns when fewer than 20 sessions are present. Do not interpret
+small-sample win rate, profit factor, or expectancy as a validated trading edge.
+The displayed chronological windows are descriptive test slices, not a true
+parameter-optimizing walk-forward experiment. Estimated costs are scenarios,
+not a broker-specific statutory charge calculation. Validate with several months
+of complete broker-grade candles, exact NSE charges, spread and slippage before
+considering any live use.
