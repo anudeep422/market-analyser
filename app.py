@@ -27,11 +27,12 @@ import riskmgr as RM
 import store as STORE
 import momentum as MOM
 import scanner as SC
+import balanced_intraday as BI
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI)
 _fresh = []
 for _m in _MODS:
     try:
@@ -42,7 +43,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM, SC = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI = _fresh
 
 st.set_page_config(page_title="Indian Market Analyser", page_icon="📈", layout="wide")
 
@@ -186,7 +187,7 @@ if quick.strip() and quick != st.session_state.get("_last_quick"):
     st.session_state["_last_quick"] = quick
     st.session_state["symbol"] = quick.strip().upper()
     st.session_state["page"] = "Stock analysis"
-page = st.sidebar.radio("Go to", ["Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "Buy / Sell signals", "Market overview", "Screener"], key="page")
+page = st.sidebar.radio("Go to", ["Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "⚖️ Balanced intraday", "Buy / Sell signals", "Market overview", "Screener"], key="page")
 st.sidebar.toggle("Demo data (offline)", key="demo",
                   help="Use generated sample prices when live data is unavailable.")
 st.sidebar.caption(("Data: Yahoo Finance history + Paytm Money live price. "
@@ -1306,6 +1307,74 @@ def page_risk():
         st.caption("Tip: change rules only on weekends, never in the middle of a losing day.")
 
 
+# -------------------------------------------------------- balanced intraday page
+
+def page_balanced_intraday():
+    st.title("⚖️ Balanced intraday strategy")
+    st.caption("5-minute VWAP pullback research · NSE cash · paper trading only · no orders")
+    symbol = st.text_input("NSE stock", value=st.session_state.get("symbol", "INFY"),
+                           key="balanced_symbol").strip().upper()
+    if not symbol:
+        return
+    ticker = D.to_yahoo(symbol)
+    raw = get_intraday(ticker)
+    nifty = get_intraday("^NSEI")
+    if raw.empty or len(raw) < 100:
+        st.warning("Not enough 5-minute history. Load several complete sessions before evaluating this setup.")
+        return
+    quality = SC.quality_report(raw)
+    nq = SC.quality_report(nifty) if not nifty.empty else {"ok": False, "issues": ["NIFTY candles unavailable"]}
+    if not quality["ok"] or not nq["ok"]:
+        st.error("Candle validation failed. " + " · ".join(quality["issues"] + nq["issues"]))
+        return
+    p = BI.Params()
+    d = BI.prepare(raw, nifty)
+    trades = BI.backtest(d, p, symbol)
+    m = BI.metrics(trades)
+    last_day = d.Day.iloc[-1]
+    today = d[d.Day == last_day]
+    sig = BI.signal_frame(d, p).loc[today.index]
+    hits = sig[sig != 0]
+    last = today.iloc[-1]
+    c = st.columns(5)
+    c[0].metric("Latest price", fmt(last.Close, prefix="₹"))
+    c[1].metric("VWAP", fmt(last.VWAP, prefix="₹"))
+    c[2].metric("EMA trend", "Bullish" if last.EMA9 > last.EMA20 else "Bearish")
+    c[3].metric("NIFTY filter", "Aligned" if last.NiftySide != 0 else "Not aligned")
+    c[4].metric("Same-slot RVOL", fmt(last.RVOL, 2, suffix="×"))
+    if len(hits):
+        side = "BUY" if hits.iloc[0] > 0 else "SELL"
+        st.success(f"{side} setup detected at {hits.index[0]:%H:%M}. Confirm the next candle and broker price; this is a research signal, not an order.")
+    else:
+        st.info("NO TRADE: no fully confirmed VWAP pullback setup in the latest session.")
+    st.markdown("#### Historical sample on the candles currently available")
+    k = st.columns(5)
+    k[0].metric("Trades", m["trades"])
+    k[1].metric("Win rate", fmt(m["win_rate_pct"], 1, suffix="%"))
+    k[2].metric("Profit factor", fmt(m["profit_factor"], 2))
+    k[3].metric("Net expectancy / trade", fmt(m["expectancy_pct"], 3, suffix="%"))
+    k[4].metric("Max drawdown", fmt(m["max_drawdown_pct"], 2, suffix="%"))
+    st.caption("This short rolling sample is not a validated edge. Use full multi-year, point-in-time constituent data and broker-grade candles before relying on these statistics.")
+    wf = BI.walk_forward(trades, train_days=20, test_days=5)
+    if not wf.empty:
+        st.markdown("#### Chronological test windows")
+        st.dataframe(wf, hide_index=True, width="stretch")
+    if not trades.empty:
+        st.markdown("#### Paper-trade log")
+        st.dataframe(trades, hide_index=True, width="stretch")
+    with st.expander("Strategy rules and risk assumptions"):
+        st.markdown("""
+- NIFTY and stock must agree on VWAP direction.
+- EMA 9/20 separation and VWAP slope must confirm a directional session.
+- RSI, same-time-slot relative volume (≥1.2×), and a VWAP retest/reclaim are required.
+- Avoid chasing when price is more than 0.60% from VWAP; one signal per symbol per day.
+- Entry is next 5-minute candle open; target defaults to 1.5R; stop beyond the signal candle/VWAP buffer.
+- Setups with stop distance above 1% are skipped. Estimated round-trip costs are 0.15%.
+- If stop and target are touched in one candle, stop is counted first.
+""")
+    st.caption("No live execution. Validate all candles and actual charges with your broker before any real-money use.")
+
+
 # ------------------------------------------------------------- momentum page
 
 def page_momentum():
@@ -1402,6 +1471,7 @@ def page_momentum():
  "🛡️ Risk Manager": page_risk,
  "⭐ Pro signals": page_pro,
  "⏱️ Intraday levels": page_intraday,
+ "⚖️ Balanced intraday": page_balanced_intraday,
  "Buy / Sell signals": page_signals,
  "Screener": page_screener}[page]()
 
