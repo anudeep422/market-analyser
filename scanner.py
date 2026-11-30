@@ -67,6 +67,14 @@ def scan_metrics(df: pd.DataFrame, benchmark: pd.DataFrame | None = None) -> dic
             if pd.notna(prior_volume_avg) and prior_volume_avg > 0 else np.nan)
     atr_pct = float(last["ATR"] / close * 100) if pd.notna(last.get("ATR")) and close else np.nan
     avg_value = float((d["Close"] * d["Volume"]).tail(20).mean())
+    relative_strength = np.nan
+    if benchmark is not None and not benchmark.empty and "Close" in benchmark:
+        joined = pd.concat([d["Close"].rename("stock"),
+                            benchmark["Close"].rename("benchmark")], axis=1).dropna()
+        if len(joined) >= 21:
+            stock_return = (joined["stock"].iloc[-1] / joined["stock"].iloc[-21] - 1) * 100
+            market_return = (joined["benchmark"].iloc[-1] / joined["benchmark"].iloc[-21] - 1) * 100
+            relative_strength = float(stock_return - market_return)
     score = 0
     reasons = []
     if pd.notna(s20) and pd.notna(s50) and pd.notna(s200) and close > s20 > s50 > s200:
@@ -79,7 +87,7 @@ def scan_metrics(df: pd.DataFrame, benchmark: pd.DataFrame | None = None) -> dic
         score += 20
         reasons.append("EMA 9 above EMA 20")
     if pd.notna(rsi) and 50 <= float(rsi) <= 68:
-        score += 20
+        score += 15
         reasons.append("RSI in bullish momentum zone")
     if pd.notna(rvol) and rvol >= 1.2:
         score += 15
@@ -87,9 +95,12 @@ def scan_metrics(df: pd.DataFrame, benchmark: pd.DataFrame | None = None) -> dic
     if pd.notna(atr_pct) and 1 <= atr_pct <= 5:
         score += 10
         reasons.append("ATR within 1–5%")
+    if pd.notna(relative_strength) and relative_strength > 0.5:
+        score += 10
+        reasons.append(f"Outperforming NIFTY by {relative_strength:+.2f}% over 20 sessions")
     setup = "Momentum watch" if score >= 70 else "Developing" if score >= 45 else "No clear setup"
     return {"quality_score": score, "setup": setup, "daily_rvol": rvol,
             "atr_pct": atr_pct, "avg_traded_value": avg_value,
             "ema9": float(e9) if pd.notna(e9) else None,
             "ema20": float(e20) if pd.notna(e20) else None,
-            "reasons": reasons}
+            "relative_strength_20d": relative_strength, "reasons": reasons}
