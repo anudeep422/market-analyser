@@ -109,4 +109,8 @@ It appears automatically in the signal page, scanner and backtest.
 ## Disclaimer
 
 For learning and research only. Not investment advice. Yahoo Finance data can be delayed
-or incomplete — verify prices before trading.
+or incomplete — verify prices before trading. Intraday relative volume is now compared
+against the same 5-minute slot from prior sessions. The legacy ORB backtest enforces
+one trade per stock per day. Broker-grade intraday candles require a configured broker
+feed; the existing optional Paytm Money integration currently supplies live quotes,
+not a complete broker 5-minute candle stream.
