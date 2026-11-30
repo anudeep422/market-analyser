@@ -55,7 +55,15 @@ def features(df: pd.DataFrame) -> pd.DataFrame:
     d["EMA9"] = A.ema(d["Close"], 9)
     d["EMA20"] = A.ema(d["Close"], 20)
     d["RSI"] = A.rsi(d["Close"], 14)
-    d["VolAvg"] = d["Volume"].rolling(20, min_periods=10).mean().shift()
+    # Compare each 5-minute candle with the same time slot on prior sessions.
+    # A 09:20 candle is compared with prior 09:20 candles, not with late-day volume.
+    d["Slot"] = d.groupby("Day").cumcount()
+    d["VolAvg"] = d.groupby("Slot", sort=False)["Volume"].transform(
+        lambda s: s.shift(1).rolling(20, min_periods=1).mean()
+    )
+    d["RelVol"] = (d["Volume"] / d["VolAvg"].replace(0, np.nan)).replace(
+        [np.inf, -np.inf], np.nan
+    )
     first = d[d.index.time < time(9, 30)]
     orh = first.groupby("Day")["High"].max()
     orl = first.groupby("Day")["Low"].min()
@@ -85,7 +93,8 @@ def add_market(d: pd.DataFrame, nifty: pd.DataFrame | None) -> pd.DataFrame:
 
 def checklist(row: pd.Series, p: IntraParams = IntraParams()) -> dict:
     """The six conditions for each side, for one bar (used live)."""
-    vol_ok = pd.notna(row["VolAvg"]) and row["Volume"] > row["VolAvg"]
+    rel_vol = row.get("RelVol", np.nan)
+    vol_ok = pd.notna(rel_vol) and rel_vol >= 1.2
     t = row.name.time() if hasattr(row.name, "time") else time(12, 0)
     in_window = time(9, 30) <= t <= p.last_entry
     return {
@@ -96,7 +105,7 @@ def checklist(row: pd.Series, p: IntraParams = IntraParams()) -> dict:
             "Above VWAP": row["Close"] > row["VWAP"],
             "EMA 9 above EMA 20": row["EMA9"] > row["EMA20"],
             f"RSI above {p.rsi_long:g}": pd.notna(row["RSI"]) and row["RSI"] > p.rsi_long,
-            "Volume above average": vol_ok,
+            "Relative volume ≥ 1.2× same time slot": vol_ok,
         },
         "SELL": {
             "Time window (9:30–14:30)": in_window,
@@ -114,7 +123,7 @@ def signals(d: pd.DataFrame, p: IntraParams = IntraParams()) -> pd.Series:
     """+1 / -1 on the bar where all conditions are met (first per day/side)."""
     t = pd.Series(d.index.time, index=d.index)
     window = (t >= time(9, 30)) & (t <= p.last_entry)
-    vol = d["Volume"] > d["VolAvg"]
+    vol = d["RelVol"] >= 1.2
     buy = (window & (d["Mkt"] > 0) & (d["Close"] > d["ORH"]) & (d["Close"] > d["VWAP"])
            & (d["EMA9"] > d["EMA20"]) & (d["RSI"] > p.rsi_long) & vol)
     sell = (window & (d["Mkt"] < 0) & (d["Close"] < d["ORL"]) & (d["Close"] < d["VWAP"])
@@ -149,15 +158,16 @@ def backtest(d: pd.DataFrame, p: IntraParams = IntraParams(), symbol: str = "") 
     trades = []
     for day, g in d.groupby("Day"):
         s = sig.loc[g.index]
-        done = set()
+        traded = False
         k = 0
         idx = g.index
         while k < len(g) - 1:
             side = int(s.iloc[k])
-            if side == 0 or side in done:
+            if side == 0:
                 k += 1
                 continue
-            done.add(side)
+            if traded:
+                break
             pl = plan(g.iloc[k], side, p)
             entry = float(g["Open"].iloc[k + 1])
             gap = entry - pl["entry"]
@@ -195,7 +205,8 @@ def backtest(d: pd.DataFrame, p: IntraParams = IntraParams(), symbol: str = "") 
                            "Exit": px, "Outcome": outcome, "Gross %": gross,
                            "Net %": gross - p.cost_pct,
                            "R": (side * (px - entry) - p.cost_pct / 100 * entry) / risk if risk else 0.0})
-            k = j_exit + 1
+            traded = True
+            break
     return pd.DataFrame(trades)
 
 
