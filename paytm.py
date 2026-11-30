@@ -217,3 +217,69 @@ def apply_quote(df: pd.DataFrame, q: dict | None) -> pd.DataFrame:
     elif day > df.index[-1].normalize():
         df.loc[day] = [o, h, lo, last, float(vol) if vol else float(df["Volume"].iloc[-1])]
     return df
+
+
+# ------------------------------------------------------ historical candles
+
+def intraday_history(yahoo_ticker: str, calendar_days: int = 7) -> pd.DataFrame:
+    """Fetch Paytm beta 1-minute NSE history and aggregate to 5-minute bars."""
+    empty = pd.DataFrame(columns=["Open", "High", "Low", "Close", "Volume"])
+    tok = token()
+    if not tok:
+        return empty
+    if yahoo_ticker in INDEX_IDS:
+        symbol = {"^NSEI": "NIFTY 50", "^NSEBANK": "NIFTY BANK",
+                  "^CNXIT": "NIFTY IT", "^INDIAVIX": "INDIA VIX"}.get(yahoo_ticker)
+        inst_type = "I"
+    elif yahoo_ticker.endswith(".NS"):
+        symbol, inst_type = yahoo_ticker[:-3].upper(), "ES"
+    else:
+        return empty
+    today = datetime.now(IST).date()
+    start = today - pd.Timedelta(days=calendar_days)
+    body = {"cont": "false", "exchange": "NSE",
+            "fromDate": start.strftime("%Y-%m-%d"), "instType": inst_type,
+            "interval": "MINUTE", "symbol": symbol,
+            "toDate": today.strftime("%Y-%m-%d")}
+    try:
+        response = requests.post(HOST + "/data/v1/price-charts/sym", json=body,
+                                 timeout=25, headers={"x-jwt-token": tok,
+                                 "Content-Type": "application/json"})
+        if response.status_code == 401:
+            logout()
+            return empty
+        response.raise_for_status()
+        payload = response.json()
+        records = payload.get("data", payload) if isinstance(payload, dict) else payload
+        if isinstance(records, dict):
+            records = records.get("data") or records.get("candles") or records.get("result") or []
+        if not isinstance(records, list) or not records:
+            return empty
+        frame = pd.DataFrame(records)
+        aliases = {"Date & Time": "Datetime", "date_time": "Datetime",
+                   "timestamp": "Datetime", "DateTime": "Datetime",
+                   "datetime": "Datetime", "time": "Datetime",
+                   "date": "Datetime", "open": "Open", "high": "High",
+                   "low": "Low", "close": "Close", "volume": "Volume"}
+        frame = frame.rename(columns={k: v for k, v in aliases.items() if k in frame.columns})
+        required = ["Datetime", "Open", "High", "Low", "Close"]
+        if any(col not in frame.columns for col in required):
+            return empty
+        frame["Datetime"] = pd.to_datetime(frame["Datetime"], errors="coerce")
+        if getattr(frame["Datetime"].dt, "tz", None) is not None:
+            frame["Datetime"] = frame["Datetime"].dt.tz_convert(IST).dt.tz_localize(None)
+        if "Volume" not in frame.columns:
+            frame["Volume"] = 0
+        for col in ("Open", "High", "Low", "Close", "Volume"):
+            frame[col] = pd.to_numeric(frame[col], errors="coerce")
+        frame = frame.dropna(subset=required).set_index("Datetime").sort_index()
+        frame = frame[~frame.index.duplicated(keep="last")]
+        if frame.empty:
+            return empty
+        bars = frame.resample("5min", origin="start_day", offset="15min",
+                              label="left", closed="left").agg({
+            "Open": "first", "High": "max", "Low": "min",
+            "Close": "last", "Volume": "sum"})
+        return bars.dropna(subset=["Open", "High", "Low", "Close"]).between_time("09:15", "15:30")
+    except Exception:
+        return empty
