@@ -30,11 +30,12 @@ import scanner as SC
 import balanced_intraday as BI
 import intraday_risk as IR
 import liquidity_trap as LTR
+import srt as SRT
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT)
 _fresh = []
 for _m in _MODS:
     try:
@@ -45,7 +46,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT = _fresh
 
 st.set_page_config(page_title="Indian Market Analyser", page_icon="📈", layout="wide")
 
@@ -244,7 +245,7 @@ if quick.strip() and quick != st.session_state.get("_last_quick"):
     st.session_state["_last_quick"] = quick
     st.session_state["symbol"] = quick.strip().upper()
     st.session_state["page"] = "Stock analysis"
-page = st.sidebar.radio("Go to", ["Market overview", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
+page = st.sidebar.radio("Go to", ["Market overview", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
 st.sidebar.toggle("Demo data (offline)", key="demo",
                   help="Use generated sample prices when live data is unavailable.")
 st.sidebar.caption(("Data: Yahoo Finance history + Paytm Money live price. "
@@ -1274,6 +1275,230 @@ def page_intraday():
     live()
 
 
+# ------------------------------------------------------------- SRT regime page
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def srt_github_bars(months: int = 5) -> pd.DataFrame:
+    return SRT.to_5min(SRT.fetch_github_nifty(months))
+
+
+def demo_srt_bars(days: int = 110) -> pd.DataFrame:
+    rng = np.random.default_rng(7)
+    parts, p = [], 24000.0
+    for day in pd.bdate_range(end=pd.Timestamp.today().normalize(), periods=days):
+        idx = pd.date_range(f"{day.date()} 09:15", periods=75, freq="5min")
+        drift = rng.normal(0, 0.0004) * (3 if rng.random() < 0.3 else 1)
+        c = p * np.exp(np.cumsum(rng.normal(drift, 0.0012, 75)))
+        o = np.r_[p, c[:-1]]
+        parts.append(pd.DataFrame({"Open": o, "High": np.maximum(o, c) * 1.0004,
+                                   "Low": np.minimum(o, c) * 0.9996, "Close": c}, index=idx))
+        p = c[-1]
+    return SRT.to_5min(pd.concat(parts))
+
+
+def srt_data() -> tuple[pd.DataFrame, str]:
+    if st.session_state.get("demo"):
+        return demo_srt_bars(), "Demo prices"
+    base = srt_github_bars()
+    src = "GitHub NIFTY 1-min history (updated after each close)"
+    try:
+        live = get_intraday("^NSEI")
+    except Exception:  # noqa: BLE001
+        live = pd.DataFrame()
+    merged = SRT.merge_live(base, live)
+    if not base.empty and len(merged) > len(base):
+        src += f" + today live from {st.session_state.get('_intraday_source', 'Yahoo Finance')}"
+    return merged, src
+
+
+def srt_chart(b: pd.DataFrame, cx: pd.Series, show_cpr: bool) -> go.Figure:
+    fig = go.Figure()
+    fig.add_trace(go.Candlestick(x=b.index, open=b.Open, high=b.High, low=b.Low, close=b.Close,
+                                 name="NIFTY", increasing_line_color=UP, decreasing_line_color=DOWN))
+    fig.add_trace(go.Scatter(x=b.index, y=b.TWAP, name="Session TWAP", line=dict(color="#f59e0b", width=2)))
+    orb = b[b.bar >= SRT.Params().or_bars - 1]
+    fig.add_trace(go.Scatter(x=orb.index, y=orb.OR_H, name="Opening range high",
+                             line=dict(color="#0d9488", width=1, dash="dash")))
+    fig.add_trace(go.Scatter(x=orb.index, y=orb.OR_L, name="Opening range low",
+                             line=dict(color="#9f1239", width=1, dash="dash")))
+    stp = b.stop.where(b.pos != 0)
+    fig.add_trace(go.Scatter(x=b.index, y=stp, name="Trailing stop", mode="lines",
+                             line=dict(color="#7c3aed", width=2), connectgaps=False))
+    if show_cpr and pd.notna(cx.cpr_p):
+        for k, nm in (("cpr_tc", "CPR top"), ("cpr_p", "Pivot"), ("cpr_bc", "CPR bottom")):
+            fig.add_hline(y=cx[k], line=dict(color="#2563eb", width=1, dash="dot"),
+                          annotation_text=f"{nm} {cx[k]:,.1f}", annotation_position="right",
+                          annotation_font_size=10)
+    # grey bands where the regime filter says "don't trade"
+    off = ~b.regime_ok
+    if off.any():
+        grp = (off != off.shift()).cumsum()
+        for _, seg in b[off].groupby(grp[off]):
+            fig.add_vrect(x0=seg.index[0], x1=seg.index[-1] + pd.Timedelta(minutes=5),
+                          fillcolor="#94a3b8", opacity=0.12, line_width=0, layer="below")
+    marks = {"buy": ("triangle-up", UP, b.Low * 0.9995, "BUY"),
+             "sell": ("triangle-down", DOWN, b.High * 1.0005, "SELL"),
+             "exit": ("x", NEUTRAL, b.High * 1.0005, "Exit"),
+             "flat": ("x", NEUTRAL, b.High * 1.0005, "Day-end exit")}
+    for s, (sym, colr, y, nm) in marks.items():
+        m = b.signal == s
+        if m.any():
+            fig.add_trace(go.Scatter(x=b.index[m], y=y[m], mode="markers+text" if s in ("buy", "sell") else "markers",
+                                     text=[nm] * int(m.sum()) if s in ("buy", "sell") else None,
+                                     textposition="bottom center" if s == "buy" else "top center",
+                                     marker=dict(symbol=sym, size=13, color=colr), name=nm))
+    lo, hi = float(b.Low.min()), float(b.High.max())
+    pad = (hi - lo) * 0.35 or hi * 0.005
+    fig.update_yaxes(range=[lo - pad, hi + pad])
+    fig.update_layout(height=560, xaxis_rangeslider_visible=False, margin=dict(l=10, r=110, t=10, b=10),
+                      legend=dict(orientation="h", y=1.02, x=0))
+    return fig
+
+
+def page_srt():
+    st.title("🧭 SRT regime — NIFTY 50")
+    st.caption("Session Regime Trend: trades only when the day (narrow CPR), the move (efficiency ratio) "
+               "and the structure (opening-range breakout on the right side of TWAP) all agree. "
+               "Built to avoid the sideways whipsaws where Heikin Ashi loses. Research tool — not advice.")
+    tab_today, tab_recent, tab_test, tab_how = st.tabs(
+        ["📡 Today", "📜 Recent trades", "📊 Backtest vs Heikin Ashi", "📘 How it works"])
+
+    with tab_today:
+        @st.fragment(run_every="60s")
+        def live():
+            d, src = srt_data()
+            if d.empty or d.date.nunique() < 62:
+                st.error("Couldn't load enough NIFTY history (needs ~3 months). "
+                         "Check the internet connection or switch on Demo data.")
+                return
+            bars, trades, ctx = SRT.compute(d)
+            days = [x for x in ctx.index[::-1] if ctx.loc[x, "cpr_valid"]][:40]
+            day = st.selectbox("Day", days, format_func=lambda x: f"{x:%a %d %b %Y}", key="srt_day")
+            stt = SRT.day_status(bars, ctx, day)
+            cx = ctx.loc[day]
+            st.caption(f"Data: {src} · last candle {stt['time']:%d %b %H:%M} IST")
+            if stt["position"] != "FLAT":
+                st.success(f"**In a {stt['position']} position** · trailing stop {stt['stop']:,.1f} · "
+                           f"NIFTY {stt['close']:,.1f}")
+            elif not stt["narrow"]:
+                st.info("**Range-day — stand aside.** Today's CPR is wide versus the last 60 days, "
+                        "so SRT expects a sideways day and takes no trades.")
+            elif not stt["trending"]:
+                st.warning("**Trend-day candidate, but price is choppy right now.** Waiting for a clean move "
+                           f"through the opening range ({stt['or_l']:,.1f} – {stt['or_h']:,.1f}).")
+            else:
+                st.info(f"**Trend-day candidate and trending.** Watching for a close above {max(stt['or_h'], stt['twap']):,.1f} "
+                        f"(BUY) or below {min(stt['or_l'], stt['twap']):,.1f} (SELL).")
+            k = st.columns(4)
+            k[0].metric("Day type", "Trend day" if stt["narrow"] else "Range day",
+                        f"CPR width percentile {stt['cpr_pct']:.0f}", delta_color="off")
+            k[1].metric("Efficiency ratio", f"{stt['er']:.2f}" if pd.notna(stt["er"]) else "—",
+                        "trending" if stt["trending"] else "choppy", delta_color="off")
+            k[2].metric("Position", stt["position"],
+                        f"stop {stt['stop']:,.1f}" if stt["stop"] else None, delta_color="off")
+            k[3].metric("Signals this day", stt["signals_today"],
+                        "weekly expiry day" if stt["expiry"] else None, delta_color="off")
+            show_cpr = st.toggle("Show CPR lines", value=True, key="srt_cpr")
+            b = bars[bars.date == day]
+            st.plotly_chart(srt_chart(b, cx, show_cpr), width="stretch")
+            st.caption("Grey bands = no-trade regime (wide CPR or choppy). Signals appear at candle close; "
+                       "the trade is taken at the next candle's open.")
+            dt = trades[trades.date == day]
+            if len(dt):
+                show = dt.assign(Side=dt.side.map({1: "LONG", -1: "SHORT"}),
+                                 Entry=dt.entry_time.dt.strftime("%H:%M"),
+                                 Exit=dt.exit_time.dt.strftime("%H:%M").fillna("open"))
+                st.dataframe(show[["Side", "Entry", "entry", "Exit", "exit", "points", "pct"]]
+                             .rename(columns={"entry": "Entry price", "exit": "Exit price",
+                                              "points": "Points", "pct": "Net %"})
+                             .style.format(precision=2), hide_index=True, width="stretch")
+        live()
+
+    with tab_recent:
+        d, src = srt_data()
+        if d.empty:
+            st.error("No data.")
+        else:
+            bars, trades, ctx = SRT.compute(d)
+            valid = ctx.index[ctx.cpr_valid]
+            t = trades[trades.date.isin(valid)] if len(valid) else trades.iloc[0:0]
+            sm = SRT.summary(t)
+            if len(valid):
+                st.caption(f"Trades from {valid.min():%d %b %Y} to {valid.max():%d %b %Y} on the data loaded here "
+                           f"(cost {SRT.Params().cost*100:.2f}% per round trip). A few months is too short to judge — "
+                           "see the Backtest tab for 9 years.")
+            k = st.columns(5)
+            k[0].metric("Trades", sm["trades"])
+            k[1].metric("Win rate", f"{sm['win_rate']:.0f}%")
+            k[2].metric("Net", f"{sm['net_pct']:+.2f}%")
+            k[3].metric("NIFTY points (gross)", f"{sm['net_points']:+,.0f}")
+            k[4].metric("Max drawdown", f"{sm['max_dd_pct']:.2f}%")
+            if len(t):
+                closed = t[~t.open]
+                eq = closed.groupby("date").pct.sum().cumsum()
+                fig = go.Figure(go.Scatter(x=eq.index, y=eq.values, mode="lines", line=dict(color=UP, width=2)))
+                fig.update_layout(height=260, margin=dict(l=10, r=10, t=10, b=10), yaxis_title="Cumulative net %")
+                st.plotly_chart(fig, width="stretch")
+                show = t.sort_values("entry_time", ascending=False).assign(
+                    Side=lambda x: x.side.map({1: "LONG", -1: "SHORT"}),
+                    Date=lambda x: x.date.dt.strftime("%d %b %Y"),
+                    Entry=lambda x: x.entry_time.dt.strftime("%H:%M"),
+                    Exit=lambda x: x.exit_time.dt.strftime("%H:%M").fillna("open"))
+                st.dataframe(show[["Date", "Side", "Entry", "entry", "Exit", "exit", "points", "pct"]]
+                             .rename(columns={"entry": "Entry price", "exit": "Exit price",
+                                              "points": "Points", "pct": "Net %"})
+                             .style.format(precision=2), hide_index=True, width="stretch")
+                st.download_button("Download trades CSV", show.to_csv(index=False), "srt_trades.csv")
+
+    with tab_test:
+        f = Path(__file__).parent / "srt_stats.json"
+        if not f.exists():
+            st.info("Run `python scripts/srt_research.py` to create the backtest.")
+        else:
+            o = json.loads(f.read_text())
+            st.caption(f"NIFTY 50 5-minute bars, {o['data_from']} → {o['data_to']}, cost {o['cost_pct']:.2f}% per round trip. "
+                       f"Rules chosen on data before {o['split']}; the test period was never used for tuning.")
+            for per, title in (("test", f"Test period ({o['split'][:4]} onward) — the honest result"), ("full", "Full period")):
+                st.subheader(title)
+                tb = pd.DataFrame(o["periods"][per]).T[["net_pct", "max_dd_pct", "trades", "win_rate",
+                                                         "profit_factor", "losing_days_pct", "worst_day_pct"]]
+                tb.columns = ["Net %", "Max drawdown %", "Trades", "Win %", "Profit factor", "Losing days %", "Worst day %"]
+                st.dataframe(tb.style.format({"Trades": "{:,.0f}"}, precision=2), width="stretch")
+            c1, c2 = st.columns(2)
+            yr = pd.Series(o["srt_by_year"])
+            fig = go.Figure(go.Bar(x=yr.index, y=yr.values, marker_color=[UP if v >= 0 else DOWN for v in yr.values]))
+            fig.update_layout(height=280, margin=dict(l=10, r=10, t=30, b=10), title="SRT net % by year")
+            c1.plotly_chart(fig, width="stretch")
+            eq = pd.Series(o["srt_equity"])
+            fig = go.Figure(go.Scatter(x=pd.to_datetime(eq.index), y=eq.values, line=dict(color=UP, width=2)))
+            fig.add_vline(x=pd.Timestamp(o["split"]).timestamp() * 1000, line=dict(color=NEUTRAL, dash="dash"),
+                          annotation_text="test starts")
+            fig.update_layout(height=280, margin=dict(l=10, r=10, t=30, b=10), title="SRT cumulative net %")
+            c2.plotly_chart(fig, width="stretch")
+            sens = " · ".join(f"{k}: {v:+.1f}%" for k, v in o["cost_sensitivity_test"].items())
+            st.warning(f"**Not proven profitable on its own.** SRT loses far less than Heikin Ashi, but on the test "
+                       f"period it is roughly breakeven, and costs matter a lot (test-period net by cost: {sens}).")
+            rep = Path(__file__).parent / "reports" / "srt_research.md"
+            if rep.exists():
+                with st.expander("Full research report"):
+                    st.markdown(rep.read_text())
+
+    with tab_how:
+        st.markdown("""
+| Step | Rule | Why |
+|---|---|---|
+| 1. Day filter | Today's **CPR** (from yesterday's high/low/close) is in the **narrowest 50%** of the last 60 days | Narrow CPR days tend to trend; wide CPR days tend to range. Biggest single improvement in testing |
+| 2. Wait | Mark the **opening range** 09:15–09:45; no entries before 09:45 | The first 30 minutes are noisy |
+| 3. Trend strength | **Efficiency ratio** (12 bars) ≥ 0.50 | Skips churning, back-and-forth price |
+| 4. Entry | **BUY**: close above opening-range high *and* above session TWAP · **SELL**: mirror | Breakout on the right side of the day's average price |
+| 5. Timing | No entries 12:00–13:15 (lunch lull) or after 13:30 on **weekly expiry** (Tuesday) · max 2 entries a day | Avoids NSE-specific noise and over-trading |
+| 6. Exit | Trailing stop **3.5 × ATR(14)**; everything closed by **15:10** | Lets trends run, no overnight risk |
+
+TradingView version: `srt_indicator.pine` in the anucreations repo (`indicators/srt/`). Rules and test: `srt.py`, `scripts/srt_research.py`.
+""")
+
+
+
 # ------------------------------------------------------------- risk manager
 
 def rm_load():
@@ -1814,6 +2039,7 @@ st.markdown(
  "🛡️ Risk Manager": page_risk,
  "⭐ Pro signals": page_pro,
  "⏱️ Intraday levels": page_intraday,
+ "🧭 SRT regime": page_srt,
  "⚖️ Balanced intraday": page_balanced_intraday,
  "🧪 Strategy lab": page_strategy_lab,
  "Buy / Sell signals": page_signals,
