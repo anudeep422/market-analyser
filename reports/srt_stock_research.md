@@ -69,4 +69,4 @@ Verdicts: held up 21 · only at low cost (0.05%) 6 · lost money 23 · too few t
 | JSWSTEEL | lost money | 27 | 26 | -6.93 | -5.58 | -7.34 | -37.09 | -116.90 |
 | HDFCLIFE | lost money | 26 | 23 | -9.53 | -8.23 | -9.19 | -51.32 | -94.45 |
 
-_Generated 2026-12-01T03:23:02+00:00 by scripts/srt_stock_research.py_
+_Generated 2026-12-01T03:31:05+00:00 by scripts/srt_stock_research.py_
