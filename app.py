@@ -244,7 +244,7 @@ if quick.strip() and quick != st.session_state.get("_last_quick"):
     st.session_state["_last_quick"] = quick
     st.session_state["symbol"] = quick.strip().upper()
     st.session_state["page"] = "Stock analysis"
-page = st.sidebar.radio("Go to", ["Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Market overview", "Screener"], key="page")
+page = st.sidebar.radio("Go to", ["Market overview", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
 st.sidebar.toggle("Demo data (offline)", key="demo",
                   help="Use generated sample prices when live data is unavailable.")
 st.sidebar.caption(("Data: Yahoo Finance history + Paytm Money live price. "
