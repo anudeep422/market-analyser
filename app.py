@@ -29,11 +29,12 @@ import momentum as MOM
 import scanner as SC
 import balanced_intraday as BI
 import intraday_risk as IR
+import liquidity_trap as LTR
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR)
 _fresh = []
 for _m in _MODS:
     try:
@@ -44,7 +45,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR = _fresh
 
 st.set_page_config(page_title="Indian Market Analyser", page_icon="📈", layout="wide")
 
@@ -188,7 +189,7 @@ if quick.strip() and quick != st.session_state.get("_last_quick"):
     st.session_state["_last_quick"] = quick
     st.session_state["symbol"] = quick.strip().upper()
     st.session_state["page"] = "Stock analysis"
-page = st.sidebar.radio("Go to", ["Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "⚖️ Balanced intraday", "Buy / Sell signals", "Market overview", "Screener"], key="page")
+page = st.sidebar.radio("Go to", ["Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Market overview", "Screener"], key="page")
 st.sidebar.toggle("Demo data (offline)", key="demo",
                   help="Use generated sample prices when live data is unavailable.")
 st.sidebar.caption(("Data: Yahoo Finance history + Paytm Money live price. "
@@ -1407,6 +1408,113 @@ def page_balanced_intraday():
     st.caption("No live execution. Validate all candles and actual charges with your broker before any real-money use.")
 
 
+# ------------------------------------------------------------- strategy lab
+
+def page_strategy_lab():
+    st.title("🧪 Intraday strategy lab")
+    st.caption("Upload matching historical 5-minute stock and NIFTY candles to compare LTR with Balanced VWAP. Research and paper testing only.")
+    st.warning("No live orders are placed. Results depend on the quality and completeness of uploaded data; estimated costs are not exact broker charges.")
+
+    c1, c2 = st.columns(2)
+    stock_file = c1.file_uploader("Stock 5-minute CSV", type=["csv"], key="ltr_stock_csv")
+    nifty_file = c2.file_uploader("NIFTY 5-minute CSV", type=["csv"], key="ltr_nifty_csv")
+    symbol = st.text_input("Stock symbol", value=st.session_state.get("symbol", "INFY"), key="lab_symbol").strip().upper()
+    cost_pct = st.number_input("Estimated round-trip cost (%)", min_value=0.0, max_value=2.0, value=0.15, step=0.05, key="lab_cost")
+
+    def read_uploaded_csv(upload, label):
+        frame = pd.read_csv(upload)
+        timestamp_col = next((col for col in frame.columns
+                              if str(col).strip().lower() in {"timestamp", "datetime", "date", "time"}), None)
+        if timestamp_col is None:
+            raise ValueError(f"{label}: CSV needs a timestamp, datetime, date or time column.")
+        frame[timestamp_col] = pd.to_datetime(frame[timestamp_col], errors="coerce")
+        if frame[timestamp_col].isna().any():
+            raise ValueError(f"{label}: some timestamps could not be parsed.")
+        frame = frame.set_index(timestamp_col).sort_index()
+        frame.columns = [str(col).strip().title() for col in frame.columns]
+        required = {"Open", "High", "Low", "Close", "Volume"}
+        missing = required - set(frame.columns)
+        if missing:
+            raise ValueError(f"{label}: missing columns: {', '.join(sorted(missing))}.")
+        return frame
+
+    if not stock_file or not nifty_file:
+        st.info("Upload both CSV files to run the comparison. Keep timestamps in the same timezone and use matching 5-minute intervals.")
+        st.markdown("CSV format: timestamp, Open, High, Low, Close, Volume.")
+        return
+
+    if st.button("Run strategy comparison", type="primary", key="run_strategy_lab"):
+        try:
+            stock_raw = read_uploaded_csv(stock_file, "Stock file")
+            nifty_raw = read_uploaded_csv(nifty_file, "NIFTY file")
+            stock_quality = SC.quality_report(stock_raw)
+            nifty_quality = SC.quality_report(nifty_raw)
+            problems = stock_quality.get("issues", []) + nifty_quality.get("issues", [])
+            if not stock_quality.get("ok", False) or not nifty_quality.get("ok", False):
+                st.error("Candle validation failed: " + " · ".join(problems))
+                return
+            stock_days = set(pd.DatetimeIndex(stock_raw.index).normalize())
+            nifty_days = set(pd.DatetimeIndex(nifty_raw.index).normalize())
+            common_days = stock_days & nifty_days
+            if not common_days:
+                st.error("The stock and NIFTY files have no matching trading dates.")
+                return
+            stock_raw = stock_raw[stock_raw.index.normalize().isin(common_days)]
+            nifty_raw = nifty_raw[nifty_raw.index.normalize().isin(common_days)]
+
+            ltr_params = LTR.Params(cost_pct=float(cost_pct))
+            ltr_data = LTR.prepare(stock_raw, nifty_raw)
+            ltr_trades = LTR.backtest(ltr_data, ltr_params, symbol or "STOCK")
+            vwap_params = BI.Params(cost_pct=float(cost_pct))
+            vwap_data = BI.prepare(stock_raw, nifty_raw)
+            vwap_trades = BI.backtest(vwap_data, vwap_params, symbol or "STOCK")
+
+            ltr_metrics = LTR.metrics(ltr_trades)
+            vwap_metrics = BI.metrics(vwap_trades)
+            st.success(f"Comparison completed on {len(common_days)} shared sessions.")
+            if len(common_days) < 20:
+                st.warning(f"Only {len(common_days)} shared sessions. Treat all performance figures as preliminary; several months of complete broker-grade candles are preferable.")
+
+            summary = pd.DataFrame([
+                {"Strategy": "Liquidity Trap Reversal", **ltr_metrics},
+                {"Strategy": "Balanced VWAP Pullback", **vwap_metrics},
+            ])
+            st.subheader("Side-by-side performance")
+            display_cols = ["Strategy", "trades", "trading_days", "win_rate_pct", "profit_factor", "expectancy_pct", "max_drawdown_pct"]
+            summary = summary.reindex(columns=display_cols)
+            st.dataframe(summary.rename(columns={
+                "trades": "Trades", "trading_days": "Trading days", "win_rate_pct": "Win rate %",
+                "profit_factor": "Profit factor", "expectancy_pct": "Net expectancy %",
+                "max_drawdown_pct": "Max drawdown %"
+            }).style.format({"Win rate %": "{:.1f}", "Profit factor": "{:.2f}",
+                             "Net expectancy %": "{:.3f}", "Max drawdown %": "{:.2f}"}),
+                hide_index=True, width="stretch")
+
+            st.subheader("Cost sensitivity")
+            cost_table = pd.concat([
+                LTR.cost_sensitivity(ltr_trades).assign(Strategy="LTR"),
+                IR.cost_sensitivity(vwap_trades).assign(Strategy="Balanced VWAP"),
+            ], ignore_index=True)
+            if not cost_table.empty:
+                st.dataframe(cost_table[["Strategy", "Cost %", "Win rate %", "Expectancy %", "Profit factor"]].style.format(
+                    {"Cost %": "{:.2f}", "Win rate %": "{:.1f}", "Expectancy %": "{:.3f}", "Profit factor": "{:.2f}"}),
+                    hide_index=True, width="stretch")
+
+            with st.expander("LTR trade log"):
+                st.dataframe(ltr_trades, hide_index=True, width="stretch")
+                if not ltr_trades.empty:
+                    st.download_button("Download LTR trades CSV", ltr_trades.to_csv(index=False).encode("utf-8"),
+                                       file_name=f"{symbol or 'stock'}_ltr_trades.csv", mime="text/csv")
+            with st.expander("Balanced VWAP trade log"):
+                st.dataframe(vwap_trades, hide_index=True, width="stretch")
+                if not vwap_trades.empty:
+                    st.download_button("Download VWAP trades CSV", vwap_trades.to_csv(index=False).encode("utf-8"),
+                                       file_name=f"{symbol or 'stock'}_vwap_trades.csv", mime="text/csv")
+            st.caption("Both strategies use the same uploaded stock/NIFTY sessions and selected estimated cost. Their entry/exit rules differ. This is a historical simulation, not a prediction or evidence of future profitability.")
+        except Exception as exc:
+            st.error(f"Could not run comparison: {exc}")
+            st.info("Check CSV headers and ensure timestamps, OHLC prices and volume are valid.")
+
 # ------------------------------------------------------------- momentum page
 
 def page_momentum():
@@ -1504,6 +1612,7 @@ def page_momentum():
  "⭐ Pro signals": page_pro,
  "⏱️ Intraday levels": page_intraday,
  "⚖️ Balanced intraday": page_balanced_intraday,
+ "🧪 Strategy lab": page_strategy_lab,
  "Buy / Sell signals": page_signals,
  "Screener": page_screener}[page]()
 
