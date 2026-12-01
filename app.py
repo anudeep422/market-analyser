@@ -255,76 +255,203 @@ st.sidebar.caption(("Data: Yahoo Finance history + Paytm Money live price. "
 # ------------------------------------------------------------ market overview
 
 def page_overview():
-    st.title("Indian market overview")
-    cols = st.columns(len(D.INDICES))
-    for col, (name, sym) in zip(cols, D.INDICES.items()):
-        df = get_history(sym, "1y")
-        if df.empty or len(df) < 2:
-            col.metric(name, "—")
-            continue
-        last, prev = df["Close"].iloc[-1], df["Close"].iloc[-2]
-        col.metric(name, f"{last:,.2f}", f"{(last / prev - 1) * 100:+.2f}%")
-        if len(df) > 30:
-            sig = A.technical_signal(df)
-            col.markdown(f"<span style='color:{signal_color(sig['label'])}'>"
-                         f"● {sig['label']}</span>", unsafe_allow_html=True)
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
 
-    st.subheader("NIFTY 50 movers")
-    with st.spinner("Loading NIFTY 50 stocks…"):
-        table = build_table(D.UNIVERSES["NIFTY 50"])
-    if table.empty:
-        st.warning("No data returned. Check your internet connection, or switch on demo data.")
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
+    st.title("🇮🇳 Indian Market Overview")
+    st.caption(
+        f"Market snapshot · {now:%A, %d %b %Y} · Updated on page load at {now:%H:%M} IST. "
+        "Daily market data may be delayed; this is not an exchange live ticker."
+    )
+
+    # Index cards
+    st.markdown("### Major indices")
+    index_cols = st.columns(len(D.INDICES))
+    index_frames = {}
+    for col, (name, ticker) in zip(index_cols, D.INDICES.items()):
+        try:
+            frame = get_history(ticker, "1y")
+            index_frames[name] = frame
+            if frame.empty or len(frame) < 2:
+                col.metric(name, "Unavailable")
+                continue
+            last_close = float(frame["Close"].iloc[-1])
+            prev_close = float(frame["Close"].iloc[-2])
+            change = (last_close / prev_close - 1) * 100 if prev_close else 0.0
+            col.metric(name, f"{last_close:,.2f}", f"{change:+.2f}%",
+                       delta_color="normal")
+            if name != "INDIA VIX" and len(frame) >= 30:
+                sig = A.technical_signal(frame)
+                col.caption(sig["label"])
+        except Exception:
+            col.metric(name, "Unavailable")
+
+    nifty = index_frames.get("NIFTY 50", pd.DataFrame())
+    if not nifty.empty and len(nifty) > 2:
+        chart_col, breadth_col = st.columns([1.65, 1])
+        with chart_col:
+            st.markdown("### NIFTY 50 trend")
+            chart_data = nifty.tail(90)
+            fig = go.Figure()
+            fig.add_trace(go.Scatter(
+                x=chart_data.index, y=chart_data["Close"], name="NIFTY 50",
+                mode="lines", line=dict(color="#2563eb", width=2),
+                fill="tozeroy", fillcolor="rgba(37,99,235,.08)"
+            ))
+            fig.update_layout(
+                height=300, margin=dict(l=10, r=10, t=15, b=10),
+                yaxis_title="Index value", xaxis_title="",
+                hovermode="x unified"
+            )
+            fig.update_xaxes(showgrid=False)
+            fig.update_yaxes(gridcolor="rgba(148,163,184,.18)")
+            st.plotly_chart(fig, width="stretch")
+        with breadth_col:
+            st.markdown("### Market breadth")
+            st.caption("NIFTY 50 constituents with available daily data")
+            with st.spinner("Calculating constituent breadth…"):
+                market_table = build_table(D.UNIVERSES["NIFTY 50"])
+            if market_table.empty:
+                st.info("Constituent data is unavailable.")
+            else:
+                advances = int((market_table["Change %"] > 0).sum())
+                declines = int((market_table["Change %"] < 0).sum())
+                unchanged = int((market_table["Change %"] == 0).sum())
+                above_200 = int((market_table["vs 200DMA %"] > 0).sum())
+                total = int(len(market_table))
+                b1, b2, b3 = st.columns(3)
+                b1.metric("Advancing", advances)
+                b2.metric("Declining", declines)
+                b3.metric("Unchanged", unchanged)
+                breadth_fig = go.Figure(go.Pie(
+                    labels=["Advancing", "Declining", "Unchanged"],
+                    values=[advances, declines, unchanged],
+                    hole=.68,
+                    marker=dict(colors=[UP, DOWN, "#94a3b8"]),
+                    textinfo="label+value",
+                    sort=False
+                ))
+                breadth_fig.update_layout(
+                    height=245, margin=dict(l=5, r=5, t=5, b=5),
+                    showlegend=False, annotations=[dict(
+                        text=f"{total}<br><span style='font-size:11px'>stocks</span>",
+                        x=.5, y=.5, showarrow=False, font=dict(size=21)
+                    )]
+                )
+                st.plotly_chart(breadth_fig, width="stretch")
+                st.metric("Above 200-day average", f"{above_200} / {total}",
+                          f"{above_200 / total * 100:.1f}% of covered stocks" if total else None,
+                          delta_color="off")
+                st.progress(above_200 / total if total else 0.0)
+    else:
+        market_table = pd.DataFrame()
+        st.info("NIFTY history is not available for the trend and breadth panels.")
+
+    if "market_table" not in locals() or market_table.empty:
+        with st.spinner("Loading NIFTY 50 constituents…"):
+            market_table = build_table(D.UNIVERSES["NIFTY 50"])
+
+    if market_table.empty:
+        st.warning("No constituent data returned. Check your connection or switch on Demo data.")
         return
-    c1, c2 = st.columns(2)
-    show_cols = ["Close", "Change %", "RSI", "Signal"]
-    c1.markdown("**Top gainers**")
-    c1.dataframe(style(table.nlargest(10, "Change %")[show_cols]), width="stretch")
-    c2.markdown("**Top losers**")
-    c2.dataframe(style(table.nsmallest(10, "Change %")[show_cols]), width="stretch")
 
-    adv = int((table["Change %"] > 0).sum())
-    dec = int((table["Change %"] < 0).sum())
-    a, b, c = st.columns(3)
-    a.metric("Advancing", adv)
-    b.metric("Declining", dec)
-    c.metric("Above 200-DMA", f"{int((table['vs 200DMA %'] > 0).sum())} / {len(table)}")
+    st.markdown("### Top movers")
+    gain_col, loss_col = st.columns(2)
+    mover_cols = [c for c in ["Close", "Change %", "RSI", "Signal"] if c in market_table.columns]
+    with gain_col:
+        st.markdown("**🟢 Top gainers**")
+        st.dataframe(style(market_table.nlargest(8, "Change %")[mover_cols]),
+                     width="stretch")
+    with loss_col:
+        st.markdown("**🔴 Top losers**")
+        st.dataframe(style(market_table.nsmallest(8, "Change %")[mover_cols]),
+                     width="stretch")
 
-    st.markdown("**Signal breakdown across NIFTY 50**")
-    counts = table["Signal"].value_counts().reindex(
-        ["Strong Buy", "Buy", "Neutral", "Sell", "Strong Sell"]).fillna(0)
-    fig = go.Figure(go.Bar(x=counts.index, y=counts.values,
-                           marker_color=[UP, "#4ade80", NEUTRAL, "#f87171", DOWN]))
-    fig.update_layout(height=280, margin=dict(l=10, r=10, t=10, b=10))
-    st.plotly_chart(fig, width="stretch")
-
-    st.subheader("Sector watchlist strength")
-    st.caption("Median daily change across the app's representative stock lists. These are watchlist proxies, not official NSE sector-index returns.")
+    st.markdown("### Sector watchlist strength")
+    st.caption("Median daily change across representative stocks in this app's sector lists; these are watchlist proxies, not official sector-index returns.")
     sector_rows = []
     for sector in ("IT", "Banks", "Pharma", "Auto", "FMCG"):
-        members = D.UNIVERSES.get(sector, [])
-        sector_table = build_table(members)
-        if sector_table.empty:
+        members = [s for s in D.UNIVERSES.get(sector, []) if s in market_table.index]
+        if not members:
             continue
-        changes = pd.to_numeric(sector_table["Change %"], errors="coerce").dropna()
+        sector_data = market_table.loc[members]
+        changes = pd.to_numeric(sector_data["Change %"], errors="coerce").dropna()
         if changes.empty:
             continue
-        sector_rows.append({"Sector watchlist": sector,
-                            "Median change %": float(changes.median()),
-                            "Advancing %": float((changes > 0).mean() * 100),
-                            "Stocks covered": int(len(changes))})
+        sector_rows.append({
+            "Sector watchlist": sector,
+            "Median change %": float(changes.median()),
+            "Advancing %": float((changes > 0).mean() * 100),
+            "Stocks covered": int(len(changes))
+        })
     if sector_rows:
-        sectors = pd.DataFrame(sector_rows).sort_values("Median change %", ascending=False)
-        colors = [UP if x >= 0 else DOWN for x in sectors["Median change %"]]
-        sf = go.Figure(go.Bar(x=sectors["Median change %"], y=sectors["Sector watchlist"],
-                              orientation="h", marker_color=colors,
-                              text=sectors["Median change %"].map(lambda x: f"{x:+.2f}%"),
-                              textposition="outside"))
-        sf.update_layout(height=320, margin=dict(l=10, r=50, t=10, b=10),
-                         xaxis_title="Median constituent daily change (%)")
-        st.plotly_chart(sf, width="stretch")
-        st.dataframe(sectors, hide_index=True, width="stretch")
+        sectors = pd.DataFrame(sector_rows).sort_values("Median change %", ascending=True)
+        sector_fig = go.Figure(go.Bar(
+            x=sectors["Median change %"], y=sectors["Sector watchlist"],
+            orientation="h",
+            marker_color=[UP if value >= 0 else DOWN for value in sectors["Median change %"]],
+            text=sectors["Median change %"].map(lambda value: f"{value:+.2f}%"),
+            textposition="outside"
+        ))
+        sector_fig.update_layout(
+            height=300, margin=dict(l=10, r=55, t=10, b=10),
+            xaxis_title="Median daily change (%)"
+        )
+        st.plotly_chart(sector_fig, width="stretch")
     else:
-        st.info("Sector watchlist data is unavailable right now.")
+        st.info("No overlapping sector constituents are available in the current data.")
+
+    st.markdown("### Custom watchlist")
+    watch_universe = st.selectbox(
+        "Choose a watchlist",
+        ["NIFTY 50", "IT", "Banks", "Pharma", "Auto", "FMCG", "Custom"],
+        key="overview_watchlist"
+    )
+    if watch_universe == "Custom":
+        watch_text = st.text_input(
+            "NSE symbols separated by commas",
+            "INFY, TCS, RELIANCE, HDFCBANK, ADANIENT",
+            key="overview_custom_symbols"
+        )
+        watch_symbols = list(dict.fromkeys(
+            symbol.strip().upper() for symbol in watch_text.split(",") if symbol.strip()
+        ))
+    else:
+        watch_symbols = D.UNIVERSES.get(watch_universe, D.UNIVERSES["NIFTY 50"])
+
+    if watch_universe == "NIFTY 50":
+        watch_table = market_table
+    elif watch_symbols:
+        with st.spinner(f"Loading {len(watch_symbols)} watchlist stocks…"):
+            watch_table = build_table(watch_symbols)
+    else:
+        watch_table = pd.DataFrame()
+
+    if watch_table.empty:
+        st.info("No watchlist data available. Check the symbols and try again.")
+    else:
+        watch_display = [c for c in [
+            "Close", "Change %", "RSI", "vs 50DMA %", "vs 200DMA %",
+            "Score", "Signal", "setup"
+        ] if c in watch_table.columns]
+        sort_col = "Score" if "Score" in watch_table.columns else "Change %"
+        st.dataframe(
+            style(watch_table.sort_values(sort_col, ascending=False)[watch_display]),
+            width="stretch"
+        )
+        st.download_button(
+            "Download watchlist CSV",
+            watch_table.reset_index().to_csv(index=False).encode("utf-8"),
+            file_name=f"{watch_universe.lower().replace(' ', '_')}_market_watchlist.csv",
+            mime="text/csv"
+        )
+
+    st.caption(
+        "Data note: index and constituent values are based on the configured history provider. "
+        "Paytm Money live quote overlay applies where configured; Yahoo history can be delayed. "
+        "Verify quotes, liquidity and exchange status with your broker before trading."
+    )
 
 
 # ------------------------------------------------------------- stock analysis
