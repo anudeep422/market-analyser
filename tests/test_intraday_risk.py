@@ -28,8 +28,14 @@ def test_position_size_respects_risk_and_notional_caps():
     result = position_size(100000, 0.5, 100, 98)
     assert result["shares"] == 250
     assert result["estimated_risk"] == 500
-    capped = position_size(10000, 1, 1000, 900, 50)
+    # risk allows 10 shares (Rs100 budget / 10-pt stop) but 50% notional cap allows only 5
+    capped = position_size(10000, 1, 1000, 990, 50)
     assert capped["shares"] == 5
+    assert capped["capped_by_notional"]
+    # wide stop: risk allows 1 share, below the cap of 5 -> risk limit wins
+    risk_limited = position_size(10000, 1, 1000, 900, 50)
+    assert risk_limited["shares"] == 1
+    assert not risk_limited["capped_by_notional"]
 
 
 def test_position_size_rejects_invalid_stop():
