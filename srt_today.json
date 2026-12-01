@@ -15,16 +15,16 @@
   "avg_range_20d_pct": 2.62,
   "expiry_today": false,
   "live": {
-   "time": "2026-12-01 09:35:00",
-   "close": 2635.1,
-   "er": 0.55,
+   "time": "2026-12-01 09:40:00",
+   "close": 2616.0,
+   "er": 0.63,
    "trending": true,
    "position": "FLAT",
    "stop": null,
    "or_h": 2684.0,
-   "or_l": 2627.0,
-   "twap": 2647.75,
-   "or_complete": false,
+   "or_l": 2616.0,
+   "twap": 2643.48,
+   "or_complete": true,
    "signals": []
   }
  }
