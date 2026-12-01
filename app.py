@@ -52,6 +52,60 @@ st.set_page_config(page_title="Indian Market Analyser", page_icon="📈", layout
 UP, DOWN, NEUTRAL = "#16a34a", "#dc2626", "#64748b"
 
 
+# Global dashboard styling
+st.markdown("""
+<style>
+    .stApp { background: #f5f7fb; }
+    [data-testid="stHeader"] { background: rgba(245,247,251,.88); }
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #101b33 0%, #172746 100%);
+    }
+    [data-testid="stSidebar"] * { color: #e8eefb; }
+    [data-testid="stSidebar"] [data-testid="stRadio"] label {
+        padding: .42rem .55rem; border-radius: .55rem;
+    }
+    [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+        background: rgba(255,255,255,.09);
+    }
+    [data-testid="stMainBlockContainer"] {
+        padding-top: 1.35rem; padding-bottom: 3rem; max-width: 1500px;
+    }
+    [data-testid="stMetric"] {
+        background: #ffffff; border: 1px solid #e5eaf2;
+        padding: .85rem 1rem; border-radius: 14px;
+        box-shadow: 0 2px 8px rgba(20,35,65,.04);
+    }
+    [data-testid="stMetricLabel"] p { color: #64748b; font-weight: 600; }
+    [data-testid="stPlotlyChart"], [data-testid="stDataFrame"],
+    [data-testid="stTabs"] {
+        border-radius: 12px;
+    }
+    div[data-testid="stAlert"] { border-radius: 12px; }
+    .dashboard-hero {
+        background: linear-gradient(115deg, #14213d 0%, #1d3b68 58%, #2563a6 100%);
+        color: white; padding: 1.15rem 1.4rem; border-radius: 18px;
+        margin: 0 0 1.15rem 0; box-shadow: 0 8px 24px rgba(20,40,80,.12);
+    }
+    .dashboard-hero h2 { color: white; margin: 0; font-size: 1.45rem; }
+    .dashboard-hero p { color: #d8e5f7; margin: .3rem 0 0 0; font-size: .9rem; }
+    .status-chip {
+        display: inline-block; padding: .28rem .65rem; border-radius: 99px;
+        background: rgba(255,255,255,.14); color: #f8fbff;
+        font-size: .76rem; font-weight: 600; margin-top: .7rem;
+    }
+    h1, h2, h3 { letter-spacing: -.025em; }
+    .stButton > button, .stDownloadButton > button {
+        border-radius: 10px; font-weight: 600;
+    }
+    @media (max-width: 700px) {
+        [data-testid="stMainBlockContainer"] { padding: .8rem .75rem 2rem; }
+        .dashboard-hero { padding: 1rem; }
+    }
+</style>
+""", unsafe_allow_html=True)
+
+
+
 # ----------------------------------------------------------------- helpers
 
 def demo_frame(ticker: str, days: int = 500) -> pd.DataFrame:
@@ -168,6 +222,7 @@ def price_chart(d: pd.DataFrame, levels: dict | None, show: set[str], bars: int)
 # ----------------------------------------------------------------- sidebar
 
 st.sidebar.title("📈 Market Analyser")
+st.sidebar.caption("NSE · BSE · INTRADAY & DELIVERY RESEARCH")
 
 # --- Paytm Money live prices
 _login = PM.handle_redirect() if PM.configured() else None
@@ -1605,6 +1660,27 @@ def page_momentum():
 
 # ------------------------------------------------------------------------ main
 
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+_now_ist = datetime.now(ZoneInfo("Asia/Kolkata"))
+_session_window = _now_ist.weekday() < 5 and (
+    (_now_ist.hour, _now_ist.minute) >= (9, 15)
+    and (_now_ist.hour, _now_ist.minute) <= (15, 30)
+)
+_market_label = "Regular session time window" if _session_window else "Outside regular session time"
+_data_label = "Paytm Money connected" if PM.connected() else (
+    "Demo prices" if st.session_state.get("demo") else "Yahoo Finance · may be delayed"
+)
+st.markdown(
+    f'<section class="dashboard-hero">'
+    f'<h2>📈 Indian Market Analyser</h2>'
+    f'<p>Research, compare and manage risk across NSE &amp; BSE markets.</p>'
+    f'<span class="status-chip">{_market_label} · IST {_now_ist:%H:%M}</span> '
+    f'<span class="status-chip">{_data_label}</span>'
+    f'</section>',
+    unsafe_allow_html=True,
+)
 {"Market overview": page_overview,
  "Stock analysis": page_stock,
  "📈 Momentum portfolio": page_momentum,
