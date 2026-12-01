@@ -8,7 +8,7 @@ on:
         required: true
         default: research
         type: choice
-        options: [research, daily, intraday, momentum, intralab, meanrev, srt_stocks]
+        options: [research, daily, intraday, momentum, intralab, meanrev, srt_stocks, srt_halves]
   push:
     branches: [main]
     paths: ["pro.py", "scripts/pro_research.py", ".github/workflows/pro.yml", "run-daily.txt",
@@ -75,6 +75,8 @@ jobs:
             python scripts/intralab_research.py
           elif [ "$mode" = "srt_stocks" ]; then
             python scripts/srt_stock_research.py
+          elif [ "$mode" = "srt_halves" ]; then
+            python scripts/srt_stock_research.py halves
           elif [ "$mode" = "momentum" ]; then
             python scripts/momentum_research.py research
           else
@@ -88,7 +90,7 @@ jobs:
         run: |
           git config user.name "market-analyser-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add pro_stats.json intraday_stats.json momentum_stats.json intralab_stats.json meanrev_stats.json srt_stock_stats.json reports/ 2>/dev/null || true
+          git add pro_stats.json intraday_stats.json momentum_stats.json intralab_stats.json meanrev_stats.json srt_stock_stats.json srt_stock_halves.json reports/ 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes"
           else

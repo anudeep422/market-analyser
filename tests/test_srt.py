@@ -154,3 +154,18 @@ def test_stock_research_run_on_synthetic_data():
     r = o["results"]["AAA"]
     assert r["days"] == 60 and r["verdict"] in {"held up", "only at low cost", "lost money", "too few trades"}
     assert r["ha_flip"]["trades"] > r["srt"]["trades"]
+
+
+def test_stock_halves_persistence_on_synthetic_data():
+    from scripts import srt_stock_research as R
+    intra, daily = {}, {}
+    for k in range(24):
+        d = make_days(140, seed=100 + k)
+        intra[f"S{k}.NS"] = d[d.date >= d.date.unique()[-60]][["Open", "High", "Low", "Close"]]
+        daily[f"S{k}.NS"] = daily_of(d)
+    h = R.run_halves(intra, daily)
+    s = h["summary"]
+    assert s["stocks"] == 24 and -1 <= s["rank_correlation"] <= 1
+    assert len(s["top_first_half"]) == 10 and 0 <= s["random_pick_beats_top_pct"] <= 100
+    r = h["rows"][0]
+    assert r["first_trades"] + r["second_trades"] >= 0 and r["split"] > r["first_from"]
