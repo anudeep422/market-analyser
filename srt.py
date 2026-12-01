@@ -19,6 +19,7 @@ from datetime import time
 import numpy as np
 import pandas as pd
 
+STOCK_COST = 0.0010   # ~0.08% fees (brokerage, STT, exchange, stamp, GST) + ~0.02% slippage
 GITHUB_DATA = "https://raw.githubusercontent.com/technovusin/nifty50-historical-data/main/1min"
 
 
@@ -32,7 +33,8 @@ class Params:
     max_trades: int = 2
     cpr_len: int = 60
     cpr_q: float = 0.5          # trade only if CPR width percentile <= this
-    cost: float = 0.0003        # 0.03% per round trip
+    cost: float = 0.0003        # 0.03% per round trip (NIFTY futures); stocks ~0.10% -> STOCK_COST
+    expiry: str = "nifty_weekly"  # "nifty_weekly" | "monthly" (stock F&O) | "none"
     lunch: tuple = (time(12, 0), time(13, 15))
     expiry_cut: time = time(13, 30)
     last_entry: time = time(14, 45)
@@ -124,6 +126,69 @@ def expiry_dates(dates) -> set:
     return exp
 
 
+def monthly_expiry_dates(dates) -> set:
+    """Stock F&O monthly expiry: last Thursday of the month until Aug-2025, last Tuesday from Sep-2025;
+    if that day is a holiday, the previous trading day. Months whose expiry is after the data end are skipped."""
+    ud = pd.Series(sorted(set(pd.to_datetime(dates))))
+    exp = set()
+    if ud.empty:
+        return exp
+    end = ud.iloc[-1]
+    for per, g in ud.groupby(ud.dt.to_period("M")):
+        last = per.to_timestamp(how="end").normalize()
+        wd = 1 if last >= pd.Timestamp("2025-09-01") else 3
+        target = last - pd.Timedelta(days=(last.weekday() - wd) % 7)
+        if target > end:
+            continue
+        cand = g[g <= target]
+        if len(cand):
+            exp.add(cand.iloc[-1])
+    return exp
+
+
+def _ctx_from_daily_ohlc(D: pd.DataFrame, cpr_len: int) -> pd.DataFrame:
+    P = (D.H + D.L + D.C) / 3
+    BC = (D.H + D.L) / 2
+    TC = 2 * P - BC
+    w = (TC - BC).abs() / P
+    wt = w.shift()
+    rank = wt.rolling(cpr_len).apply(lambda x: (x[:-1] < x[-1]).mean(), raw=True)
+    return pd.DataFrame({
+        "cpr_rank": rank, "cpr_valid": rank.notna(),
+        "cpr_p": P.shift(), "cpr_bc": np.minimum(BC, TC).shift(), "cpr_tc": np.maximum(BC, TC).shift(),
+        "cpr_width_pct": wt * 100, "prev_h": D.H.shift(), "prev_l": D.L.shift(), "prev_c": D.C.shift(),
+        "day_close": D.C, "day_high": D.H, "day_low": D.L,
+    })
+
+
+def daily_context_from_daily(daily: pd.DataFrame, cpr_len: int = 60) -> pd.DataFrame:
+    """Context from a daily OHLC history (e.g. Yahoo 1-2 years), for symbols without long intraday data.
+    Index: tz-naive dates. Days without enough history have NaN rank and are never traded."""
+    if daily is None or daily.empty:
+        return pd.DataFrame()
+    x = daily.copy()
+    idx = pd.DatetimeIndex(x.index)
+    if idx.tz is not None:
+        idx = idx.tz_convert("Asia/Kolkata").tz_localize(None)
+    x.index = idx.normalize()
+    x = x[~x.index.duplicated(keep="last")].dropna(subset=["High", "Low", "Close"])
+    D = pd.DataFrame({"H": x.High, "L": x.Low, "C": x.Close})
+    return _ctx_from_daily_ohlc(D, cpr_len)
+
+
+def extend_context(ctx: pd.DataFrame, d: pd.DataFrame, cpr_len: int = 60) -> pd.DataFrame:
+    """Add rows for intraday days missing from a daily context (e.g. today before the daily bar updates)
+    by appending those days' intraday H/L/C to the daily history and recomputing."""
+    missing = sorted(set(d.date.unique()) - set(ctx.index))
+    if not missing:
+        return ctx
+    g = d[d.date.isin(missing)].groupby("date")
+    extra = pd.DataFrame({"H": g.High.max(), "L": g.Low.min(), "C": g.Close.last()})
+    base = pd.DataFrame({"H": ctx.day_high, "L": ctx.day_low, "C": ctx.day_close}).dropna()
+    D = pd.concat([base[base.index < min(missing)], extra]).sort_index()
+    return _ctx_from_daily_ohlc(D, cpr_len)
+
+
 def daily_context(d: pd.DataFrame, cpr_len: int = 60) -> pd.DataFrame:
     """Per day: CPR built from the previous day and its width percentile vs the previous days."""
     g = d.groupby("date")
@@ -138,7 +203,7 @@ def daily_context(d: pd.DataFrame, cpr_len: int = 60) -> pd.DataFrame:
         "cpr_rank": rank.fillna(0.5), "cpr_valid": rank.notna(),
         "cpr_p": P.shift(), "cpr_bc": np.minimum(BC, TC).shift(), "cpr_tc": np.maximum(BC, TC).shift(),
         "cpr_width_pct": wt * 100, "prev_h": D.H.shift(), "prev_l": D.L.shift(), "prev_c": D.C.shift(),
-        "day_close": D.C,
+        "day_close": D.C, "day_high": D.H, "day_low": D.L,
     })
     return out
 
@@ -149,8 +214,10 @@ def atr(d: pd.DataFrame, n: int) -> pd.Series:
     return tr.ewm(alpha=1 / n, adjust=False).mean()
 
 
-def compute(d: pd.DataFrame, p: Params = Params()) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """d: 5-min bars from to_5min(). Returns (bars with indicator columns, trades, daily context)."""
+def compute(d: pd.DataFrame, p: Params = Params(), ctx: pd.DataFrame | None = None
+            ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """d: 5-min bars from to_5min(). ctx: optional daily context from daily_context_from_daily()
+    (otherwise built from d itself). Returns (bars with indicator columns, trades, daily context)."""
     d = d.copy()
     c = d.Close
     d["ER"] = (c - c.shift(p.er_len)).abs() / c.diff().abs().rolling(p.er_len).sum()
@@ -161,11 +228,15 @@ def compute(d: pd.DataFrame, p: Params = Params()) -> tuple[pd.DataFrame, pd.Dat
     d["bar"] = g.cumcount()
     d["OR_H"] = g.High.transform(lambda x: x.iloc[:p.or_bars].max())
     d["OR_L"] = g.Low.transform(lambda x: x.iloc[:p.or_bars].min())
-    ctx = daily_context(d, p.cpr_len)
+    if ctx is None or ctx.empty:
+        ctx = daily_context(d, p.cpr_len)
+    else:
+        ctx = extend_context(ctx, d, p.cpr_len)
     cx = ctx.reindex(d.date.values)
     d["CPR_rank"] = cx.cpr_rank.values
     d["regime_ok"] = (d.ER >= p.er_th).values & (cx.cpr_rank.values <= p.cpr_q)
-    exp = expiry_dates(d.date)
+    exp = (expiry_dates(d.date) if p.expiry == "nifty_weekly" else
+           monthly_expiry_dates(d.date) if p.expiry == "monthly" else set())
     isexp = d.date.isin(exp).values
     t = d.index.time
 
@@ -238,12 +309,13 @@ def trades_from(d: pd.DataFrame, p: Params = Params()) -> pd.DataFrame:
         rows.append(op)
     if not rows:
         return pd.DataFrame(columns=["date", "side", "entry_time", "entry", "exit_time", "exit",
-                                     "points", "pct", "open"])
+                                     "points", "pct", "gross_pct", "open"])
     t = pd.DataFrame(rows)
     t["open"] = t.get("open", False)
     t["open"] = t["open"].fillna(False).astype(bool)
     t["points"] = t.side * (t.exit - t.entry)
     t["pct"] = t.points / t.entry * 100 - p.cost * 100
+    t["gross_pct"] = t.points / t.entry * 100
     t.insert(0, "date", t.entry_time.dt.normalize())
     return t
 
@@ -270,10 +342,11 @@ def day_status(bars: pd.DataFrame, ctx: pd.DataFrame, day, p: Params = Params())
         return {}
     last = b.iloc[-1]
     cx = ctx.loc[day]
-    narrow = cx.cpr_rank <= p.cpr_q
+    narrow = bool(cx.cpr_rank <= p.cpr_q)
     return {
         "day_type": "Trend-day candidate (narrow CPR)" if narrow else "Range-day — stand aside",
-        "narrow": bool(narrow), "cpr_pct": float(cx.cpr_rank * 100), "cpr_valid": bool(cx.cpr_valid),
+        "narrow": narrow, "cpr_pct": float(cx.cpr_rank * 100) if pd.notna(cx.cpr_rank) else float("nan"),
+        "cpr_valid": bool(cx.cpr_valid),
         "er": float(last.ER) if pd.notna(last.ER) else float("nan"), "trending": bool(last.ER >= p.er_th),
         "position": {1: "LONG", -1: "SHORT"}.get(int(last.pos), "FLAT"),
         "stop": float(last.stop) if pd.notna(last.stop) else None,

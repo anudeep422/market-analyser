@@ -93,3 +93,64 @@ def test_merge_live_appends_only_new_days():
     m = SRT.merge_live(base, live)
     assert len(m) == len(base) + 10
     assert SRT.merge_live(base, live.iloc[0:0]).equals(base)
+
+
+def daily_of(b):
+    g = b.groupby("date")
+    return pd.DataFrame({"Open": g.Open.first(), "High": g.High.max(), "Low": g.Low.min(), "Close": g.Close.last()})
+
+
+def test_daily_history_context_matches_intraday_context():
+    d = make_days(120, seed=11)
+    a, _, _ = SRT.compute(d)
+    ctx = SRT.daily_context_from_daily(daily_of(d))
+    b, _, _ = SRT.compute(d, ctx=ctx)
+    valid = d.date.isin(ctx.index[ctx.cpr_valid])
+    assert (a.pos[valid].values == b.pos[valid].values).all()
+
+
+def test_extend_context_fills_days_missing_from_daily_history():
+    d = make_days(100, seed=12)
+    full = SRT.daily_context_from_daily(daily_of(d))
+    short = SRT.daily_context_from_daily(daily_of(d).iloc[:-2])   # today's daily bar not published yet
+    ext = SRT.extend_context(short, d)
+    assert np.allclose(ext.cpr_rank.tail(2), full.cpr_rank.tail(2))
+    assert np.allclose(ext.cpr_p.tail(2), full.cpr_p.tail(2))
+
+
+def test_daily_history_with_tz_index_and_no_rank_means_no_trades():
+    d = make_days(30, seed=13)
+    daily = daily_of(d)
+    daily.index = daily.index.tz_localize("Asia/Kolkata")
+    ctx = SRT.daily_context_from_daily(daily)      # only 30 days: rank needs 60 -> never valid
+    bars, trades, _ = SRT.compute(d, ctx=ctx)
+    assert not ctx.cpr_valid.any()
+    assert trades.empty
+
+
+def test_monthly_expiry():
+    days = pd.bdate_range("2025-07-01", "2025-10-31")
+    e = SRT.monthly_expiry_dates(days.drop(pd.Timestamp("2025-10-28")))   # pretend last Tue of Oct is a holiday
+    assert pd.Timestamp("2025-07-31") in e    # last Thursday (old rule)
+    assert pd.Timestamp("2025-09-30") in e    # last Tuesday (new rule)
+    assert pd.Timestamp("2025-10-27") in e    # holiday -> previous trading day
+
+
+def test_stock_params_use_monthly_expiry_and_stock_cost():
+    d = make_days(120, seed=14)
+    p = SRT.Params(cost=SRT.STOCK_COST, expiry="monthly")
+    bars, trades, _ = SRT.compute(d, p)
+    assert set(bars.date[bars.expiry]) == SRT.monthly_expiry_dates(d.date)
+    if len(trades):
+        assert np.allclose(trades.gross_pct - trades.pct, SRT.STOCK_COST * 100)
+
+
+def test_stock_research_run_on_synthetic_data():
+    from scripts import srt_stock_research as R
+    d = make_days(140, seed=15)
+    intra = d[d.date >= d.date.unique()[-60]][["Open", "High", "Low", "Close"]]
+    o = R.run({"AAA.NS": intra}, {"AAA.NS": daily_of(d)})
+    assert o["stocks"] == 1
+    r = o["results"]["AAA"]
+    assert r["days"] == 60 and r["verdict"] in {"held up", "only at low cost", "lost money", "too few trades"}
+    assert r["ha_flip"]["trades"] > r["srt"]["trades"]
