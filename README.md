@@ -164,3 +164,18 @@ parameter-optimizing walk-forward experiment. Estimated costs are scenarios,
 not a broker-specific statutory charge calculation. Validate with several months
 of complete broker-grade candles, exact NSE charges, spread and slippage before
 considering any live use.
+
+
+## Experimental Liquidity Trap Reversal (LTR)
+
+The **🧪 Strategy lab** page accepts matching stock and NIFTY 5-minute CSV files
+and compares LTR with the Balanced VWAP strategy on the same overlapping sessions.
+It displays trade count, win rate, profit factor, net expectancy, maximum drawdown,
+estimated-cost sensitivity and separate downloadable trade logs.
+
+CSV files must contain a timestamp/datetime/date column plus `Open, High, Low,
+Close, Volume`. Keep both files in the same timezone and use matching trading
+sessions. See [LTR_RESEARCH.md](LTR_RESEARCH.md) for the rules and assumptions.
+The lab runs locally in Streamlit; it does not place orders or use Paytm credentials.
+Use long, complete broker-grade history and realistic slippage/charges. Results
+from small samples are preliminary and do not establish a profitable edge.
