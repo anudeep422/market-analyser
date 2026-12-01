@@ -1277,14 +1277,17 @@ def page_intraday():
 
 # ------------------------------------------------------------- SRT regime page
 
+SRT_INDEX_NAMES = {"NIFTY", "NIFTY 50", "NIFTY50", "NIFTY_50", "^NSEI"}
+
+
 @st.cache_data(ttl=1800, show_spinner=False)
 def srt_github_bars(months: int = 5) -> pd.DataFrame:
     return SRT.to_5min(SRT.fetch_github_nifty(months))
 
 
-def demo_srt_bars(days: int = 110) -> pd.DataFrame:
-    rng = np.random.default_rng(7)
-    parts, p = [], 24000.0
+def demo_srt_bars(days: int = 110, seed: int = 7, start: float = 24000.0) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    parts, p = [], start
     for day in pd.bdate_range(end=pd.Timestamp.today().normalize(), periods=days):
         idx = pd.date_range(f"{day.date()} 09:15", periods=75, freq="5min")
         drift = rng.normal(0, 0.0004) * (3 if rng.random() < 0.3 else 1)
@@ -1296,25 +1299,77 @@ def demo_srt_bars(days: int = 110) -> pd.DataFrame:
     return SRT.to_5min(pd.concat(parts))
 
 
-def srt_data() -> tuple[pd.DataFrame, str]:
+def srt_data(symbol: str) -> dict:
+    """Bars, daily context, parameters and a source label for NIFTY or any NSE stock."""
+    if symbol in SRT_INDEX_NAMES:
+        p = SRT.Params()
+        if st.session_state.get("demo"):
+            return {"bars": demo_srt_bars(), "ctx": None, "params": p, "src": "Demo prices", "index": True}
+        base = srt_github_bars()
+        src = "GitHub NIFTY 1-min history (updated after each close)"
+        try:
+            live = get_intraday("^NSEI")
+        except Exception:  # noqa: BLE001
+            live = pd.DataFrame()
+        merged = SRT.merge_live(base, live)
+        if not base.empty and len(merged) > len(base):
+            src += f" + today live from {st.session_state.get('_intraday_source', 'Yahoo Finance')}"
+        return {"bars": merged, "ctx": None, "params": p, "src": src, "index": True}
+    p = SRT.Params(cost=SRT.STOCK_COST, expiry="monthly")
+    ticker = D.to_yahoo(symbol)
     if st.session_state.get("demo"):
-        return demo_srt_bars(), "Demo prices"
-    base = srt_github_bars()
-    src = "GitHub NIFTY 1-min history (updated after each close)"
+        seed = int(hashlib.md5(ticker.encode()).hexdigest()[:6], 16)
+        return {"bars": demo_srt_bars(seed=seed, start=200 + seed % 3000), "ctx": None, "params": p,
+                "src": "Demo prices", "index": False}
+    base = SRT.to_5min(D.history_intraday(ticker, period="60d"))
     try:
-        live = get_intraday("^NSEI")
+        live = get_intraday(ticker)
     except Exception:  # noqa: BLE001
         live = pd.DataFrame()
     merged = SRT.merge_live(base, live)
-    if not base.empty and len(merged) > len(base):
-        src += f" + today live from {st.session_state.get('_intraday_source', 'Yahoo Finance')}"
-    return merged, src
+    src = "Yahoo Finance 5-min (last ~60 days)"
+    if len(merged) > len(base):
+        src += f" + today from {st.session_state.get('_intraday_source', 'Yahoo Finance')}"
+    ctx = SRT.daily_context_from_daily(get_history(ticker, "2y"))
+    return {"bars": merged, "ctx": ctx, "params": p, "src": src + " · CPR from 2-year daily history",
+            "index": False}
 
 
-def srt_chart(b: pd.DataFrame, cx: pd.Series, show_cpr: bool) -> go.Figure:
+def srt_stock_test(symbol: str) -> dict | None:
+    f = Path(__file__).parent / "srt_stock_stats.json"
+    if not f.exists():
+        return None
+    try:
+        return json.loads(f.read_text()).get("results", {}).get(symbol)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def srt_test_banner(symbol: str):
+    r = srt_stock_test(symbol)
+    if r is None:
+        st.warning(f"**SRT has not been tested on {symbol}.** It was built and tested on NIFTY 50; the stock test "
+                   "covers NIFTY 50 stocks only. Treat these signals as untested and paper-trade first.")
+        return
+    s, ha = r["srt"], r["ha_3confirm"]
+    line = (f"60-day test on {symbol} ({r['from']} → {r['to']}, cost {SRT.STOCK_COST*100:.2f}%): "
+            f"SRT {s['trades']} trades, win {s['win_rate']:.0f}%, net **{s['net_pct']:+.2f}%**, max drawdown "
+            f"{s['max_dd_pct']:.2f}% · Heikin Ashi 3-confirm net {ha['net_pct']:+.2f}% on {ha['trades']} trades.")
+    v = r["verdict"]
+    if v == "held up":
+        st.success(f"**Held up in the 60-day test.** {line} 60 days is short — this rules nothing in for sure.")
+    elif v == "only at low cost":
+        st.warning(f"**Profitable only at low cost (0.05%: {s['net_at_0.05']:+.2f}%).** {line}")
+    elif v == "lost money":
+        st.error(f"**SRT lost money on {symbol} in the 60-day test.** {line} Consider not using SRT on this stock.")
+    else:
+        st.info(f"**Too few trades to judge.** {line}")
+
+
+def srt_chart(b: pd.DataFrame, cx: pd.Series, show_cpr: bool, name: str = "NIFTY") -> go.Figure:
     fig = go.Figure()
     fig.add_trace(go.Candlestick(x=b.index, open=b.Open, high=b.High, low=b.Low, close=b.Close,
-                                 name="NIFTY", increasing_line_color=UP, decreasing_line_color=DOWN))
+                                 name=name, increasing_line_color=UP, decreasing_line_color=DOWN))
     fig.add_trace(go.Scatter(x=b.index, y=b.TWAP, name="Session TWAP", line=dict(color="#f59e0b", width=2)))
     orb = b[b.bar >= SRT.Params().or_bars - 1]
     fig.add_trace(go.Scatter(x=orb.index, y=orb.OR_H, name="Opening range high",
@@ -1355,83 +1410,102 @@ def srt_chart(b: pd.DataFrame, cx: pd.Series, show_cpr: bool) -> go.Figure:
     return fig
 
 
+def srt_trades_table(t: pd.DataFrame, with_date: bool) -> pd.DataFrame:
+    show = t.sort_values("entry_time", ascending=not with_date).assign(
+        Side=lambda x: x.side.map({1: "LONG", -1: "SHORT"}),
+        Date=lambda x: x.date.dt.strftime("%d %b %Y"),
+        Entry=lambda x: x.entry_time.dt.strftime("%H:%M"),
+        Exit=lambda x: x.exit_time.dt.strftime("%H:%M").fillna("open"))
+    cols = (["Date"] if with_date else []) + ["Side", "Entry", "entry", "Exit", "exit", "points", "pct"]
+    return show[cols].rename(columns={"entry": "Entry price", "exit": "Exit price",
+                                      "points": "Points", "pct": "Net %"})
+
+
 def page_srt():
-    st.title("🧭 SRT regime — NIFTY 50")
+    st.title("🧭 SRT regime")
     st.caption("Session Regime Trend: trades only when the day (narrow CPR), the move (efficiency ratio) "
                "and the structure (opening-range breakout on the right side of TWAP) all agree. "
                "Built to avoid the sideways whipsaws where Heikin Ashi loses. Research tool — not advice.")
+    st.session_state.setdefault("srt_symbol", "NIFTY 50")
+    raw = st.text_input("Index or NSE stock", key="srt_symbol", help="NIFTY 50 (tested 9 years) or any NSE stock, e.g. INFY, RELIANCE").strip().upper()
+    symbol = "NIFTY 50" if raw in SRT_INDEX_NAMES or not raw else raw
+    if symbol not in SRT_INDEX_NAMES:
+        srt_test_banner(symbol)
+        st.caption(f"Stock settings: cost {SRT.STOCK_COST*100:.2f}% per round trip (fees + slippage) · "
+                   "no entries after 13:30 on monthly F&O expiry day.")
     tab_today, tab_recent, tab_test, tab_how = st.tabs(
         ["📡 Today", "📜 Recent trades", "📊 Backtest vs Heikin Ashi", "📘 How it works"])
 
     with tab_today:
         @st.fragment(run_every="60s")
         def live():
-            d, src = srt_data()
-            if d.empty or d.date.nunique() < 62:
-                st.error("Couldn't load enough NIFTY history (needs ~3 months). "
-                         "Check the internet connection or switch on Demo data.")
+            x = srt_data(symbol)
+            d = x["bars"]
+            need = 62 if x["ctx"] is None else 2
+            if d.empty or d.date.nunique() < need:
+                st.error(f"Couldn't load enough 5-minute data for **{symbol}**. Check the symbol, try again in a "
+                         "minute (Yahoo may be limiting requests), or switch on Demo data.")
                 return
-            bars, trades, ctx = SRT.compute(d)
-            days = [x for x in ctx.index[::-1] if ctx.loc[x, "cpr_valid"]][:40]
-            day = st.selectbox("Day", days, format_func=lambda x: f"{x:%a %d %b %Y}", key="srt_day")
-            stt = SRT.day_status(bars, ctx, day)
+            bars, trades, ctx = SRT.compute(d, x["params"], x["ctx"])
+            days = [dd for dd in ctx.index[::-1] if dd in set(bars.date) and ctx.loc[dd, "cpr_valid"]][:40]
+            if not days:
+                st.error(f"Not enough daily history for **{symbol}** to judge the day type (needs ~3 months).")
+                return
+            day = st.selectbox("Day", days, format_func=lambda v: f"{v:%a %d %b %Y}", key=f"srt_day_{symbol}")
+            stt = SRT.day_status(bars, ctx, day, x["params"])
             cx = ctx.loc[day]
-            st.caption(f"Data: {src} · last candle {stt['time']:%d %b %H:%M} IST")
+            st.caption(f"Data: {x['src']} · last candle {stt['time']:%d %b %H:%M} IST")
             if stt["position"] != "FLAT":
-                st.success(f"**In a {stt['position']} position** · trailing stop {stt['stop']:,.1f} · "
-                           f"NIFTY {stt['close']:,.1f}")
+                st.success(f"**In a {stt['position']} position** · trailing stop {stt['stop']:,.2f} · "
+                           f"{symbol} {stt['close']:,.2f}")
             elif not stt["narrow"]:
                 st.info("**Range-day — stand aside.** Today's CPR is wide versus the last 60 days, "
                         "so SRT expects a sideways day and takes no trades.")
             elif not stt["trending"]:
                 st.warning("**Trend-day candidate, but price is choppy right now.** Waiting for a clean move "
-                           f"through the opening range ({stt['or_l']:,.1f} – {stt['or_h']:,.1f}).")
+                           f"through the opening range ({stt['or_l']:,.2f} – {stt['or_h']:,.2f}).")
             else:
-                st.info(f"**Trend-day candidate and trending.** Watching for a close above {max(stt['or_h'], stt['twap']):,.1f} "
-                        f"(BUY) or below {min(stt['or_l'], stt['twap']):,.1f} (SELL).")
+                st.info(f"**Trend-day candidate and trending.** Watching for a close above "
+                        f"{max(stt['or_h'], stt['twap']):,.2f} (BUY) or below {min(stt['or_l'], stt['twap']):,.2f} (SELL).")
             k = st.columns(4)
             k[0].metric("Day type", "Trend day" if stt["narrow"] else "Range day",
                         f"CPR width percentile {stt['cpr_pct']:.0f}", delta_color="off")
             k[1].metric("Efficiency ratio", f"{stt['er']:.2f}" if pd.notna(stt["er"]) else "—",
                         "trending" if stt["trending"] else "choppy", delta_color="off")
             k[2].metric("Position", stt["position"],
-                        f"stop {stt['stop']:,.1f}" if stt["stop"] else None, delta_color="off")
+                        f"stop {stt['stop']:,.2f}" if stt["stop"] else None, delta_color="off")
             k[3].metric("Signals this day", stt["signals_today"],
-                        "weekly expiry day" if stt["expiry"] else None, delta_color="off")
+                        "expiry day" if stt["expiry"] else None, delta_color="off")
             show_cpr = st.toggle("Show CPR lines", value=True, key="srt_cpr")
             b = bars[bars.date == day]
-            st.plotly_chart(srt_chart(b, cx, show_cpr), width="stretch")
+            st.plotly_chart(srt_chart(b, cx, show_cpr, symbol), width="stretch")
             st.caption("Grey bands = no-trade regime (wide CPR or choppy). Signals appear at candle close; "
                        "the trade is taken at the next candle's open.")
             dt = trades[trades.date == day]
             if len(dt):
-                show = dt.assign(Side=dt.side.map({1: "LONG", -1: "SHORT"}),
-                                 Entry=dt.entry_time.dt.strftime("%H:%M"),
-                                 Exit=dt.exit_time.dt.strftime("%H:%M").fillna("open"))
-                st.dataframe(show[["Side", "Entry", "entry", "Exit", "exit", "points", "pct"]]
-                             .rename(columns={"entry": "Entry price", "exit": "Exit price",
-                                              "points": "Points", "pct": "Net %"})
-                             .style.format(precision=2), hide_index=True, width="stretch")
+                st.dataframe(srt_trades_table(dt, False).style.format(precision=2),
+                             hide_index=True, width="stretch")
         live()
 
     with tab_recent:
-        d, src = srt_data()
+        x = srt_data(symbol)
+        d = x["bars"]
         if d.empty:
             st.error("No data.")
         else:
-            bars, trades, ctx = SRT.compute(d)
-            valid = ctx.index[ctx.cpr_valid]
+            bars, trades, ctx = SRT.compute(d, x["params"], x["ctx"])
+            valid = ctx.index[ctx.cpr_valid & ctx.index.isin(d.date.unique())]
             t = trades[trades.date.isin(valid)] if len(valid) else trades.iloc[0:0]
             sm = SRT.summary(t)
             if len(valid):
                 st.caption(f"Trades from {valid.min():%d %b %Y} to {valid.max():%d %b %Y} on the data loaded here "
-                           f"(cost {SRT.Params().cost*100:.2f}% per round trip). A few months is too short to judge — "
-                           "see the Backtest tab for 9 years.")
+                           f"(cost {x['params'].cost*100:.2f}% per round trip). A few months is too short to judge — "
+                           "see the Backtest tab.")
             k = st.columns(5)
             k[0].metric("Trades", sm["trades"])
             k[1].metric("Win rate", f"{sm['win_rate']:.0f}%")
             k[2].metric("Net", f"{sm['net_pct']:+.2f}%")
-            k[3].metric("NIFTY points (gross)", f"{sm['net_points']:+,.0f}")
+            k[3].metric("Points (gross)", f"{sm['net_points']:+,.1f}")
             k[4].metric("Max drawdown", f"{sm['max_dd_pct']:.2f}%")
             if len(t):
                 closed = t[~t.open]
@@ -1439,19 +1513,13 @@ def page_srt():
                 fig = go.Figure(go.Scatter(x=eq.index, y=eq.values, mode="lines", line=dict(color=UP, width=2)))
                 fig.update_layout(height=260, margin=dict(l=10, r=10, t=10, b=10), yaxis_title="Cumulative net %")
                 st.plotly_chart(fig, width="stretch")
-                show = t.sort_values("entry_time", ascending=False).assign(
-                    Side=lambda x: x.side.map({1: "LONG", -1: "SHORT"}),
-                    Date=lambda x: x.date.dt.strftime("%d %b %Y"),
-                    Entry=lambda x: x.entry_time.dt.strftime("%H:%M"),
-                    Exit=lambda x: x.exit_time.dt.strftime("%H:%M").fillna("open"))
-                st.dataframe(show[["Date", "Side", "Entry", "entry", "Exit", "exit", "points", "pct"]]
-                             .rename(columns={"entry": "Entry price", "exit": "Exit price",
-                                              "points": "Points", "pct": "Net %"})
-                             .style.format(precision=2), hide_index=True, width="stretch")
-                st.download_button("Download trades CSV", show.to_csv(index=False), "srt_trades.csv")
+                tb = srt_trades_table(t, True)
+                st.dataframe(tb.style.format(precision=2), hide_index=True, width="stretch")
+                st.download_button("Download trades CSV", tb.to_csv(index=False), f"srt_trades_{symbol}.csv")
 
     with tab_test:
         f = Path(__file__).parent / "srt_stats.json"
+        st.subheader("NIFTY 50 — 9 years")
         if not f.exists():
             st.info("Run `python scripts/srt_research.py` to create the backtest.")
         else:
@@ -1459,7 +1527,7 @@ def page_srt():
             st.caption(f"NIFTY 50 5-minute bars, {o['data_from']} → {o['data_to']}, cost {o['cost_pct']:.2f}% per round trip. "
                        f"Rules chosen on data before {o['split']}; the test period was never used for tuning.")
             for per, title in (("test", f"Test period ({o['split'][:4]} onward) — the honest result"), ("full", "Full period")):
-                st.subheader(title)
+                st.markdown(f"**{title}**")
                 tb = pd.DataFrame(o["periods"][per]).T[["net_pct", "max_dd_pct", "trades", "win_rate",
                                                          "profit_factor", "losing_days_pct", "worst_day_pct"]]
                 tb.columns = ["Net %", "Max drawdown %", "Trades", "Win %", "Profit factor", "Losing days %", "Worst day %"]
@@ -1480,8 +1548,40 @@ def page_srt():
                        f"period it is roughly breakeven, and costs matter a lot (test-period net by cost: {sens}).")
             rep = Path(__file__).parent / "reports" / "srt_research.md"
             if rep.exists():
-                with st.expander("Full research report"):
+                with st.expander("Full NIFTY research report"):
                     st.markdown(rep.read_text())
+
+        st.subheader("NIFTY 50 stocks — 60-day test")
+        fs = Path(__file__).parent / "srt_stock_stats.json"
+        if not fs.exists():
+            st.info("The stock test runs on GitHub Actions (mode `srt_stocks`). Results appear here after its first run.")
+        else:
+            so = json.loads(fs.read_text())
+            a = so.get("aggregate", {})
+            if not so.get("stocks"):
+                st.info("The last stock test downloaded no data.")
+            else:
+                r0 = next(iter(so["results"].values()))
+                st.caption(f"{so['stocks']} stocks · ≈ {r0['from']} → {r0['to']} · cost {so['cost_pct']:.2f}% per round trip · "
+                           "same SRT rules, nothing re-tuned. 60 days can rule a stock out, not prove one is good.")
+                ag = pd.DataFrame({n: a[k] for k, n in (("srt", "SRT"), ("ha_flip", "Heikin Ashi flip"),
+                                                       ("ha_3confirm", "Heikin Ashi 3-confirm"))}).T
+                ag.columns = ["Avg net % per stock", "Avg max drawdown %", "Total trades", "Stocks with profit"]
+                st.dataframe(ag.style.format({"Total trades": "{:,.0f}", "Stocks with profit": "{:,.0f}"}, precision=2),
+                             width="stretch")
+                v = a.get("verdicts", {})
+                k = st.columns(4)
+                k[0].metric("Held up", v.get("held up", 0))
+                k[1].metric("Only at 0.05% cost", v.get("only at low cost", 0))
+                k[2].metric("Lost money", v.get("lost money", 0))
+                k[3].metric("Too few trades", v.get("too few trades", 0))
+                st.caption(f"SRT lost less than Heikin Ashi 3-confirm on {a.get('srt_beats_ha3_loss', 0)} of {so['stocks']} stocks.")
+                rows = [{"Stock": s, "Verdict": r["verdict"], "SRT trades": r["srt"]["trades"],
+                         "SRT win %": r["srt"]["win_rate"], "SRT net %": r["srt"]["net_pct"],
+                         "SRT net @0.05%": r["srt"]["net_at_0.05"], "SRT max DD %": r["srt"]["max_dd_pct"],
+                         "HA 3-confirm net %": r["ha_3confirm"]["net_pct"], "HA flip net %": r["ha_flip"]["net_pct"]}
+                        for s, r in so["results"].items()]
+                st.dataframe(pd.DataFrame(rows).style.format(precision=2), hide_index=True, width="stretch")
 
     with tab_how:
         st.markdown("""
@@ -1491,12 +1591,15 @@ def page_srt():
 | 2. Wait | Mark the **opening range** 09:15–09:45; no entries before 09:45 | The first 30 minutes are noisy |
 | 3. Trend strength | **Efficiency ratio** (12 bars) ≥ 0.50 | Skips churning, back-and-forth price |
 | 4. Entry | **BUY**: close above opening-range high *and* above session TWAP · **SELL**: mirror | Breakout on the right side of the day's average price |
-| 5. Timing | No entries 12:00–13:15 (lunch lull) or after 13:30 on **weekly expiry** (Tuesday) · max 2 entries a day | Avoids NSE-specific noise and over-trading |
+| 5. Timing | No entries 12:00–13:15 (lunch lull) or after 13:30 on **expiry day** (NIFTY: weekly Tuesday · stocks: monthly) · max 2 entries a day | Avoids NSE-specific noise and over-trading |
 | 6. Exit | Trailing stop **3.5 × ATR(14)**; everything closed by **15:10** | Lets trends run, no overnight risk |
 
-TradingView version: `srt_indicator.pine` in the anucreations repo (`indicators/srt/`). Rules and test: `srt.py`, `scripts/srt_research.py`.
-""")
+**Stocks:** same rules; the CPR filter uses 2 years of daily prices, costs are 0.10% per round trip (vs 0.03% for NIFTY futures),
+and only ~60 days of 5-minute data are available, so the stock test is much weaker than NIFTY's 9-year test.
 
+TradingView version: `srt_indicator.pine` in the anucreations repo (`indicators/srt/`). Rules and tests: `srt.py`,
+`scripts/srt_research.py` (NIFTY), `scripts/srt_stock_research.py` (stocks).
+""")
 
 
 # ------------------------------------------------------------- risk manager
