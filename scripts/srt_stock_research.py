@@ -7,6 +7,10 @@ The CPR filter uses 2 years of daily history so every intraday day can be judged
 60 days is a thin sample: use it to rule stocks OUT, not to prove one is good.
 Runs on GitHub Actions (Yahoo works there):  python scripts/srt_stock_research.py
 Outputs: srt_stock_stats.json, reports/srt_stock_research.md
+
+Persistence check:  python scripts/srt_stock_research.py halves
+Splits each stock's days into two halves: do stocks that did well in the first half also do well in the
+second? Outputs: srt_stock_halves.json, reports/srt_stock_halves.md
 """
 
 from __future__ import annotations
@@ -84,6 +88,91 @@ def verdict(r: dict) -> str:
     if s["net_at_0.05"] > 0:
         return "only at low cost"
     return "lost money"
+
+
+def split_halves(symbol: str, intraday: pd.DataFrame, daily: pd.DataFrame) -> dict | None:
+    """SRT net % in the first and second half of a stock's days (indicators computed on all days)."""
+    d = srt.to_5min(intraday[["Open", "High", "Low", "Close"]])
+    ctx = srt.daily_context_from_daily(daily)
+    if d.empty or ctx.empty:
+        return None
+    p = srt.Params(cost=srt.STOCK_COST, expiry="monthly")
+    _, tr, ctx = srt.compute(d, p, ctx)
+    days = sorted(set(d.date.unique()) & set(ctx.index[ctx.cpr_valid]))
+    if len(days) < 20:
+        return None
+    mid = days[len(days) // 2]
+    tr = tr[~tr.open & tr.date.isin(days)]
+    a, b = tr[tr.date < mid], tr[tr.date >= mid]
+    return {"symbol": symbol, "split": str(pd.Timestamp(mid).date()),
+            "first_from": str(pd.Timestamp(days[0]).date()), "second_to": str(pd.Timestamp(days[-1]).date()),
+            "first_net": round(float(a.pct.sum()), 3), "first_trades": int(len(a)),
+            "second_net": round(float(b.pct.sum()), 3), "second_trades": int(len(b))}
+
+
+def persistence(rows: list[dict], top: int = 10) -> dict:
+    """Does first-half performance predict second-half performance across stocks?"""
+    df = pd.DataFrame(rows)
+    if len(df) < top * 2:
+        return {"stocks": len(df)}
+    rho = float(df.first_net.rank().corr(df.second_net.rank()))
+    best = df.nlargest(top, "first_net")
+    worst = df.nsmallest(top, "first_net")
+    rest = df.drop(best.index)
+    win1 = df[df.first_net > 0]
+    # how often a random set of `top` stocks beats the top-10 pick's second-half average (shuffle test)
+    rng = np.random.default_rng(0)
+    sims = np.array([df.second_net.sample(top, random_state=int(rng.integers(1e9))).mean() for _ in range(5000)])
+    return {
+        "stocks": int(len(df)), "rank_correlation": round(rho, 3),
+        "top_first_half": best.symbol.tolist(),
+        "top_second_half_avg": round(float(best.second_net.mean()), 3),
+        "top_second_half_positive": int((best.second_net > 0).sum()),
+        "worst_first_half": worst.symbol.tolist(),
+        "worst_second_half_avg": round(float(worst.second_net.mean()), 3),
+        "rest_second_half_avg": round(float(rest.second_net.mean()), 3),
+        "all_second_half_avg": round(float(df.second_net.mean()), 3),
+        "first_winners": int(len(win1)), "first_winners_also_second": int((win1.second_net > 0).sum()),
+        "random_pick_beats_top_pct": round(float((sims >= best.second_net.mean()).mean() * 100), 1),
+        "consistent_both_halves": df[(df.first_net > 0) & (df.second_net > 0)]
+            .sort_values("second_net", ascending=False).symbol.tolist(),
+    }
+
+
+def write_halves_report(o: dict):
+    s = o["summary"]
+    if "rank_correlation" not in s:
+        (REPORTS / "srt_stock_halves.md").write_text("# SRT stock persistence check\n\nNot enough stocks.\n")
+        return
+    r0 = o["rows"][0]
+    lines = ["# SRT on stocks — does the best list persist?", "",
+             f"{s['stocks']} NIFTY 50 stocks · first half {r0['first_from']} → before {r0['split']} · second half "
+             f"{r0['split']} → {r0['second_to']} · cost {srt.STOCK_COST*100:.2f}% per round trip. Same SRT rules throughout.", "",
+             "## Answer", "",
+             f"- Rank correlation between first-half and second-half results: **{s['rank_correlation']:+.2f}** "
+             "(+1 = same order, 0 = no relation, −1 = reversed)",
+             f"- Top 10 of the first half → second-half average **{s['top_second_half_avg']:+.2f}%** "
+             f"({s['top_second_half_positive']}/10 positive), vs the other stocks {s['rest_second_half_avg']:+.2f}% "
+             f"and all stocks {s['all_second_half_avg']:+.2f}%",
+             f"- Bottom 10 of the first half → second-half average {s['worst_second_half_avg']:+.2f}%",
+             f"- Of {s['first_winners']} stocks that made money in the first half, "
+             f"**{s['first_winners_also_second']}** also made money in the second",
+             f"- A random 10 stocks did at least as well as the first-half top 10 in "
+             f"**{s['random_pick_beats_top_pct']:.0f}%** of 5,000 shuffles (below ~5% would suggest a real effect)", "",
+             f"Profitable in both halves: {', '.join(s['consistent_both_halves']) or 'none'}", "",
+             "## Per stock", "",
+             "| Stock | First half net % | Trades | Second half net % | Trades |", "|---|---|---|---|---|"]
+    for r in sorted(o["rows"], key=lambda r: r["first_net"], reverse=True):
+        lines.append(f"| {r['symbol']} | {r['first_net']:+.2f} | {r['first_trades']} | {r['second_net']:+.2f} | {r['second_trades']} |")
+    lines += ["", f"_Generated {o['generated']} by scripts/srt_stock_research.py halves_", ""]
+    (REPORTS / "srt_stock_halves.md").write_text("\n".join(lines))
+
+
+def run_halves(intraday: dict[str, pd.DataFrame], daily: dict[str, pd.DataFrame]) -> dict:
+    rows = [r for t, df in intraday.items() if t in daily
+            for r in [split_halves(t.replace(".NS", ""), df, daily[t])] if r]
+    return {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "summary": persistence(rows), "rows": rows}
 
 
 def download(tickers: list[str], period: str, interval: str) -> dict[str, pd.DataFrame]:
@@ -184,6 +273,12 @@ def main():
     print("intraday:", len(intraday), "daily:", len(daily))
     if not intraday:
         raise SystemExit("No intraday data")
+    if len(sys.argv) > 1 and sys.argv[1] == "halves":
+        h = run_halves(intraday, daily)
+        (ROOT / "srt_stock_halves.json").write_text(json.dumps(h, indent=1))
+        write_halves_report(h)
+        print(json.dumps(h["summary"], indent=1))
+        return
     o = run(intraday, daily)
     (ROOT / "srt_stock_stats.json").write_text(json.dumps(o, indent=1))
     write_report(o)
