@@ -72,13 +72,20 @@ def main():
     today = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None).normalize()
     daily = download(tickers, "2y", "1d")
     intraday = download(tickers, "5d", "5m")
+    for t in tickers:
+        if t in daily:
+            print(t, "daily tail:\n", daily[t].tail(3))
+        if t in intraday:
+            print(t, "5m tail:\n", intraday[t].tail(3))
     rows = []
     for t in tickers:
         if t in daily:
             try:
                 rows.append(setup(t[:-3], intraday.get(t), daily[t], today))
             except Exception as e:  # noqa: BLE001
-                print("skip", t, e)
+                import traceback
+                print("skip", t, repr(e))
+                traceback.print_exc()
     (ROOT / "srt_today.json").write_text(json.dumps(rows, indent=1, default=str))
     (ROOT / "reports" / "srt_today.md").write_text(report(rows))
     print(json.dumps(rows, indent=1, default=str))
