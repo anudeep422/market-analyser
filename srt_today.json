@@ -1,1 +1,31 @@
-[]
+[
+ {
+  "symbol": "ADANIENT",
+  "date": "2026-12-02",
+  "prev_date": "2026-12-01",
+  "cpr_pct": 66.1,
+  "narrow": false,
+  "cpr_width_pct": 0.584,
+  "pivot": 2633.37,
+  "cpr_bc": 2625.68,
+  "cpr_tc": 2641.05,
+  "prev_h": 2684.0,
+  "prev_l": 2598.1,
+  "prev_c": 2618.0,
+  "avg_range_20d_pct": 2.68,
+  "expiry_today": false,
+  "live": {
+   "time": "2026-12-02 09:45:00",
+   "close": 2615.0,
+   "er": 0.29,
+   "trending": false,
+   "position": "FLAT",
+   "stop": null,
+   "or_h": 2634.7,
+   "or_l": 2608.2,
+   "twap": 2618.85,
+   "or_complete": true,
+   "signals": []
+  }
+ }
+]
