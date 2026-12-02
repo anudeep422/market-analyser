@@ -23,6 +23,11 @@ from scripts.srt_stock_research import download  # noqa: E402
 def setup(symbol: str, intraday: pd.DataFrame | None, daily: pd.DataFrame, today: pd.Timestamp) -> dict:
     p = srt.Params(cost=srt.STOCK_COST, expiry="monthly")
     ctx = srt.daily_context_from_daily(daily)
+    d = srt.to_5min(intraday[["Open", "High", "Low", "Close"]]) if intraday is not None and len(intraday) else None
+    if d is not None and len(d):
+        done = d[d.date < today]
+        if len(done):
+            ctx = srt.extend_context(ctx, done, p.cpr_len)   # fill days the daily feed skipped
     D = pd.DataFrame({"H": ctx.day_high, "L": ctx.day_low, "C": ctx.day_close}).dropna()
     D = D[D.index < today]
     nan = float("nan")
@@ -37,9 +42,8 @@ def setup(symbol: str, intraday: pd.DataFrame | None, daily: pd.DataFrame, today
            "prev_h": round(float(r.prev_h), 2), "prev_l": round(float(r.prev_l), 2), "prev_c": round(float(r.prev_c), 2),
            "avg_range_20d_pct": round(float(((D.H - D.L) / D.C).tail(20).mean() * 100), 2),
            "expiry_today": today in srt.monthly_expiry_dates(list(D.index) + [today])}
-    if intraday is not None and len(intraday):
-        d = srt.to_5min(intraday[["Open", "High", "Low", "Close"]])
-        if len(d) and d.date.max() == today:
+    if d is not None and len(d):
+        if d.date.max() == today:
             bars, trades, cx = srt.compute(d, p, ctx)
             st = srt.day_status(bars, cx, today, p)
             out["live"] = {"time": str(st["time"]), "close": round(st["close"], 2), "er": round(st["er"], 2),

@@ -169,3 +169,20 @@ def test_stock_halves_persistence_on_synthetic_data():
     assert len(s["top_first_half"]) == 10 and 0 <= s["random_pick_beats_top_pct"] <= 100
     r = h["rows"][0]
     assert r["first_trades"] + r["second_trades"] >= 0 and r["split"] > r["first_from"]
+
+
+def test_daily_feed_missing_yesterday_is_filled_from_intraday():
+    """Yahoo daily sometimes skips a day (seen: ADANIENT 1 Dec 2026) while 5-min data has it."""
+    from scripts import srt_today as T
+    d = make_days(120, seed=21)
+    days = d.date.unique()
+    today, yday = days[-1], days[-2]
+    partial = d[(d.date < today) | (d.index < d.index[d.date == today][8])]
+    daily = daily_of(partial).drop(yday)              # daily feed skipped yesterday, has today's partial bar
+    bars, _, ctx = SRT.compute(partial, ctx=SRT.daily_context_from_daily(daily))
+    assert yday in ctx.index and today in ctx.index
+    r = T.setup("X", partial[["Open", "High", "Low", "Close"]], daily, today)
+    y = partial[partial.date == yday]
+    assert r["prev_date"] == str(pd.Timestamp(yday).date())
+    assert np.isclose(r["prev_h"], round(y.High.max(), 2)) and np.isclose(r["prev_c"], round(y.Close.iloc[-1], 2))
+    assert "live" in r

@@ -177,15 +177,15 @@ def daily_context_from_daily(daily: pd.DataFrame, cpr_len: int = 60) -> pd.DataF
 
 
 def extend_context(ctx: pd.DataFrame, d: pd.DataFrame, cpr_len: int = 60) -> pd.DataFrame:
-    """Add rows for intraday days missing from a daily context (e.g. today before the daily bar updates)
-    by appending those days' intraday H/L/C to the daily history and recomputing."""
+    """Add rows for intraday days missing from a daily context (e.g. today before the daily bar updates,
+    or a day the daily feed skipped) using those days' intraday H/L/C, and recompute."""
     missing = sorted(set(d.date.unique()) - set(ctx.index))
     if not missing:
         return ctx
     g = d[d.date.isin(missing)].groupby("date")
     extra = pd.DataFrame({"H": g.High.max(), "L": g.Low.min(), "C": g.Close.last()})
     base = pd.DataFrame({"H": ctx.day_high, "L": ctx.day_low, "C": ctx.day_close}).dropna()
-    D = pd.concat([base[base.index < min(missing)], extra]).sort_index()
+    D = pd.concat([base[~base.index.isin(extra.index)], extra]).sort_index()   # fill gaps anywhere, keep later days
     return _ctx_from_daily_ohlc(D, cpr_len)
 
 
