@@ -41,7 +41,7 @@ LIQUID_EXTRA = [
     "DMART", "PIDILITIND", "SIEMENS", "HAVELLS", "DLF", "GODREJCP", "DABUR", "BRITANNIA",
     "TVSMOTOR", "HEROMOTOCO", "DIVISLAB", "LUPIN", "TORNTPHARM", "BANKBARODA", "PNB",
     "CANBK", "INDUSINDBK", "FEDERALBNK", "CHOLAFIN", "ICICIGI", "ICICIPRULI", "SBICARD",
-    "LTIM", "PERSISTENT", "COFORGE", "MPHASIS", "NAUKRI", "TATAPOWER", "GAIL", "IOC",
+    "LTM", "PERSISTENT", "COFORGE", "MPHASIS", "NAUKRI", "TATAPOWER", "GAIL", "IOC",
     "BPCL", "HINDPETRO", "VEDL", "JINDALSTEL", "SAIL", "AMBUJACEM", "SHREECEM", "ACC",
     "UPL", "SRF", "PAGEIND", "COLPAL", "MARICO", "BERGEPAINT", "BOSCHLTD", "MOTHERSON",
     "ASHOKLEY", "CUMMINSIND", "POLYCAB", "ABB", "HAL", "BHEL", "IRCTC", "MUTHOOTFIN",
@@ -313,7 +313,12 @@ JOURNAL = REPORTS / "journal.csv"
 
 def update_journal(rows: list[dict], data: dict, params) -> None:
     """Add today's fresh, filter-passing signals and update every open one."""
-    j = pd.read_csv(JOURNAL, parse_dates=["Signal date"]) if JOURNAL.exists() else pd.DataFrame()
+    j = pd.read_csv(JOURNAL) if JOURNAL.exists() else pd.DataFrame()
+    # pandas 3 reads text columns as strict strings; keep every date column a real datetime
+    # so track_trade's Timestamps can be written back into it
+    for c in ("Signal date", "Entry date", "Exit date"):
+        if c in j.columns:
+            j[c] = pd.to_datetime(j[c], errors="coerce")
     have = set() if j.empty else set(zip(j["Symbol"], j["Signal date"].dt.date))
     new = []
     for r in rows:
