@@ -31,11 +31,12 @@ import balanced_intraday as BI
 import intraday_risk as IR
 import liquidity_trap as LTR
 import srt as SRT
+import confluence as CF
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, CF)
 _fresh = []
 for _m in _MODS:
     try:
@@ -46,7 +47,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, CF = _fresh
 
 st.set_page_config(page_title="Indian Market Analyser", page_icon="📈", layout="wide")
 
@@ -245,7 +246,7 @@ if quick.strip() and quick != st.session_state.get("_last_quick"):
     st.session_state["_last_quick"] = quick
     st.session_state["symbol"] = quick.strip().upper()
     st.session_state["page"] = "Stock analysis"
-page = st.sidebar.radio("Go to", ["Market overview", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
+page = st.sidebar.radio("Go to", ["Market overview", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "🎯 Intraday setup", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
 st.sidebar.toggle("Demo data (offline)", key="demo",
                   help="Use generated sample prices when live data is unavailable.")
 st.sidebar.caption(("Data: Yahoo Finance history + Paytm Money live price. "
@@ -2113,6 +2114,287 @@ def page_momentum():
             st.markdown(rf.read_text())
 
 
+# ----------------------------------------------------------- Confluence intraday setup page
+
+def conf_data(symbol: str) -> dict:
+    """5-min bars (with Volume for stocks), daily context and parameters for the Confluence page."""
+    if symbol in SRT_INDEX_NAMES:
+        if st.session_state.get("demo"):
+            return {"bars": demo_srt_bars(), "ctx": None, "params": CF.Params(), "src": "Demo prices", "index": True}
+        base = srt_github_bars()
+        src = "GitHub NIFTY 1-min history"
+        try:
+            live = get_intraday("^NSEI")
+        except Exception:  # noqa: BLE001
+            live = pd.DataFrame()
+        merged = SRT.merge_live(base, live)
+        if not base.empty and len(merged) > len(base):
+            src += f" + today live from {st.session_state.get('_intraday_source', 'Yahoo Finance')}"
+        return {"bars": merged, "ctx": None, "params": CF.Params(), "src": src, "index": True}
+    ticker = D.to_yahoo(symbol)
+    if st.session_state.get("demo"):
+        seed = int(hashlib.md5(ticker.encode()).hexdigest()[:6], 16)
+        return {"bars": demo_srt_bars(seed=seed, start=200 + seed % 3000), "ctx": None, "params": CF.STOCK,
+                "src": "Demo prices", "index": False}
+    raw = D.history_intraday(ticker, period="60d")
+    base = CF.to_5min(raw) if not raw.empty else pd.DataFrame()
+    try:
+        live = get_intraday(ticker)
+    except Exception:  # noqa: BLE001
+        live = pd.DataFrame()
+    src = "Yahoo Finance 5-min (last ~60 days)"
+    if live is not None and not live.empty:
+        l5 = CF.to_5min(live)
+        if base.empty:
+            base = l5
+        else:
+            l5 = l5[l5.date > base.date.max()]
+            if len(l5):
+                base = pd.concat([base, l5]).sort_index()
+                src += f" + today from {st.session_state.get('_intraday_source', 'Yahoo Finance')}"
+    ctx = SRT.daily_context_from_daily(get_history(ticker, "2y"))
+    return {"bars": base, "ctx": ctx, "params": CF.STOCK, "src": src + " · CPR from 2-year daily history",
+            "index": False}
+
+
+def conf_stats(name: str) -> dict | None:
+    f = Path(__file__).parent / name
+    try:
+        return json.loads(f.read_text()) if f.exists() else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def conf_track_record(symbol: str, index: bool):
+    if index:
+        s = conf_stats("confluence_stats.json")
+        if not s:
+            st.info("NIFTY research report not generated yet (run scripts/confluence_research.py nifty).")
+            return
+        o, i = s["out_of_sample"], s["in_sample"]
+        st.markdown(f"**Tested on NIFTY {s['data']}.** Settings chosen on data before {s['split'][:4]}; "
+                    f"{s['split'][:4]} onward is the untouched test (0.03% cost, futures).")
+        c = st.columns(4)
+        c[0].metric("Test trades", o["trades"])
+        c[1].metric("Win rate", f"{o['win_rate']:.0f}%")
+        c[2].metric("Profit factor", f"{o['profit_factor']:.2f}", f"tuning {i['profit_factor']:.2f}", delta_color="off")
+        c[3].metric("Test total", f"{o['net_pct']:+.1f}%", f"worst DD {o['max_dd_pct']:.1f}%", delta_color="off")
+        yrs = pd.DataFrame(s["years"]).T[["trades", "win_rate", "net_pct", "profit_factor"]]
+        yrs.columns = ["Trades", "Win %", "Net %", "Profit factor"]
+        st.dataframe(yrs.round(2), use_container_width=True)
+        cs = s["cost_sensitivity_oos_net_pct"]
+        st.caption("Cost sensitivity on the test period (total net %): " +
+                   " · ".join(f"{k}% → {v:+.1f}%" for k, v in cs.items()) +
+                   ". The edge is small: it only survives at futures-level costs, and 2025–26 were negative.")
+        return
+    s = conf_stats("confluence_stock_stats.json")
+    r = (s or {}).get("results", {}).get(symbol)
+    if r is None:
+        st.warning(f"**Confluence has not been tested on {symbol} yet.** The stock test covers NIFTY 50 stocks "
+                   "(GitHub Actions → mode `confluence_stocks`). Treat signals as untested — paper-trade first.")
+        return
+    line = (f"60-day test on {symbol} (cost 0.10%): {r['trades']} trades · win {r['win_rate']:.0f}% · "
+            f"net **{r['net_pct']:+.2f}%** · PF {r['profit_factor']:.2f} · worst drawdown {r['max_dd_pct']:.2f}%")
+    v = r["verdict"]
+    (st.success if v == "held up" else st.warning if v in ("only at low cost", "too few trades") else st.error)(
+        f"**{v.capitalize()}.** {line}. 60 days is short — it can rule a stock out, not prove it.")
+    a = s["aggregate"]
+    st.caption(f"All tested stocks: {a['stocks_positive']} of {a['stocks']} made money · average {a['avg_net_pct']:+.2f}% per stock.")
+
+
+def conf_chart(b: pd.DataFrame, stt: dict, name: str) -> go.Figure:
+    fig = go.Figure()
+    fig.add_trace(go.Candlestick(x=b.index, open=b.Open, high=b.High, low=b.Low, close=b.Close, name=name,
+                                 increasing_line_color=UP, decreasing_line_color=DOWN))
+    fig.add_trace(go.Scatter(x=b.index, y=b.VWAP, name="VWAP", line=dict(color="#f59e0b", width=2)))
+    fig.add_trace(go.Scatter(x=b.index, y=b.EMA9, name="EMA 9", line=dict(color="#2563eb", width=1.2)))
+    fig.add_trace(go.Scatter(x=b.index, y=b.EMA21, name="EMA 21", line=dict(color="#7c3aed", width=1.2)))
+    last = b.iloc[-1]
+    for k, colr in (("R2", DOWN), ("R1", DOWN), ("prev_h", DOWN), ("cpr_tc", "#2563eb"), ("cpr_bc", "#2563eb"),
+                    ("prev_l", UP), ("S1", UP), ("S2", UP)):
+        v = last[k]
+        if pd.notna(v):
+            fig.add_hline(y=v, line=dict(color=colr, width=1, dash="dot"),
+                          annotation_text=f"{CF.LEVEL_NAMES[k]} {v:,.1f}", annotation_position="right",
+                          annotation_font_size=10)
+    pl = stt.get("plan")
+    if pl and stt["action"] in ("BUY", "SELL"):
+        for k, colr, nm in (("entry", "#0f172a", "Entry"), ("stop", DOWN, "Stop"), ("t1", UP, "Target 1"),
+                            ("t2", UP, "Target 2")):
+            fig.add_hline(y=pl[k], line=dict(color=colr, width=2), annotation_text=f"{nm} {pl[k]:,.1f}",
+                          annotation_position="left", annotation_font_size=11)
+    marks = {"buy": ("triangle-up", UP, b.Low * 0.9995, "BUY"), "sell": ("triangle-down", DOWN, b.High * 1.0005, "SELL"),
+             "exit": ("x", NEUTRAL, b.High * 1.0005, "Exit"), "target": ("star", UP, b.High * 1.0005, "Target"),
+             "flat": ("x", NEUTRAL, b.High * 1.0005, "15:10 exit")}
+    for s, (sym, colr, y, nm) in marks.items():
+        m = b.signal == s
+        if m.any():
+            fig.add_trace(go.Scatter(x=b.index[m], y=y[m], mode="markers", marker=dict(symbol=sym, size=13, color=colr),
+                                     name=nm))
+    lo, hi = float(b.Low.min()), float(b.High.max())
+    pad = (hi - lo) * 0.3 or hi * 0.005
+    fig.update_yaxes(range=[lo - pad, hi + pad])
+    fig.update_layout(height=540, xaxis_rangeslider_visible=False, margin=dict(l=10, r=120, t=10, b=10),
+                      legend=dict(orientation="h", y=1.02, x=0))
+    return fig
+
+
+def page_confluence():
+    st.title("🎯 Intraday setup")
+    st.caption("BUY / SELL / NO TRADE at any moment of the session, from nine indicators voting together "
+               "(VWAP, EMA 9/21, 15-min trend, Supertrend, RSI, MACD, CPR, yesterday's high/low, opening range), "
+               "filtered by trend strength and day type, with entry, stop-loss, targets and quantity. "
+               "Refreshes every minute. Research tool — not advice.")
+    st.session_state.setdefault("conf_symbol", "NIFTY 50")
+    c0 = st.columns([2, 1, 1, 1])
+    raw = c0[0].text_input("Index or NSE stock", key="conf_symbol",
+                           help="NIFTY 50 (tested 2017–2026) or any NSE stock, e.g. ADANIENT, RELIANCE").strip().upper()
+    capital = c0[1].number_input("Capital (₹)", min_value=1000, value=100000, step=10000, key="conf_cap")
+    risk_pct = c0[2].number_input("Risk per trade (%)", min_value=0.1, max_value=5.0, value=1.0, step=0.25,
+                                  key="conf_risk")
+    sides = c0[3].radio("Trades", ["BUY & SELL", "BUY only"], key="conf_sides",
+                        help="SELL = intraday short (cash-market shorts must be squared off the same day).")
+    symbol = "NIFTY 50" if raw in SRT_INDEX_NAMES or not raw else raw
+    tab_now, tab_trades, tab_test, tab_how = st.tabs(["📡 Now", "📜 Trades", "📊 Track record", "📘 How it works"])
+
+    with tab_now:
+        @st.fragment(run_every="60s")
+        def live():
+            x = conf_data(symbol)
+            d = x["bars"]
+            need = 62 if x["ctx"] is None else 2
+            if d is None or d.empty or d.date.nunique() < need:
+                st.error(f"Couldn't load enough 5-minute data for **{symbol}**. Check the symbol, try again in a minute "
+                         "(Yahoo may be limiting requests), or switch on Demo data.")
+                return
+            p = CF.with_params(x["params"], sides="long" if sides == "BUY only" else "both")
+            bars, trades, ctx = CF.compute(d, p, x["ctx"])
+            st.session_state["_conf_trades"] = (symbol, trades)
+            stt = CF.status(bars, trades, p)
+            st.caption(f"Data: {x['src']} · last candle {stt['time']:%a %d %b %H:%M} IST")
+            act = stt["action"]
+            colr = {"BUY": UP, "SELL": DOWN, "HOLD LONG": UP, "HOLD SHORT": DOWN}.get(act, NEUTRAL)
+            st.markdown(f'<div style="border-left:8px solid {colr};background:#fff;padding:14px 18px;border-radius:10px;'
+                        f'margin:6px 0 12px 0"><div style="font-size:30px;font-weight:800;color:{colr}">{act}</div>'
+                        f'<div style="font-size:15px">{symbol} {stt["close"]:,.2f} · score <b>{stt["score"]:+.0f}</b> '
+                        f'· {stt["why"]}</div></div>', unsafe_allow_html=True)
+            pl = stt["plan"]
+            if act in ("HOLD LONG", "HOLD SHORT"):
+                o = trades[trades.open].iloc[-1]
+                st.info(f"Entered {'BUY' if o.side == 1 else 'SELL'} at {o.entry:,.2f} ({o.entry_time:%H:%M}). "
+                        f"Now {stt['close']:,.2f} → {o.side * (stt['close'] - o.entry):+,.2f} points. "
+                        "Exit on the stop, target 2, a score flip, or at 15:10.")
+            elif pl:
+                lab = "BUY" if pl["side"] == 1 else "SELL"
+                head = "Trade plan" if act in ("BUY", "SELL") else f"If a {lab} triggers from here (not valid yet)"
+                st.markdown(f"**{head}**")
+                k = st.columns(5)
+                k[0].metric("Entry", f"{pl['entry']:,.2f}")
+                k[1].metric("Stop-loss", f"{pl['stop']:,.2f}", f"{-pl['risk']:,.2f} pts", delta_color="off")
+                k[2].metric("Target 1", f"{pl['t1']:,.2f}", pl["t1_name"], delta_color="off")
+                k[3].metric("Target 2", f"{pl['t2']:,.2f}", pl["t2_name"], delta_color="off")
+                k[4].metric("Reward : risk", f"{pl['rr']:.1f} : 1")
+                qty = int(capital * risk_pct / 100 // pl["risk"]) if pl["risk"] > 0 else 0
+                if x["index"]:
+                    st.caption(f"Risk {pl['risk']:,.1f} points per unit. With ₹{capital:,.0f} and {risk_pct}% risk "
+                               f"(₹{capital * risk_pct / 100:,.0f}) that's up to **{qty} units** of NIFTY futures — "
+                               "round down to whole lots; if one lot risks more than your limit, skip the trade.")
+                else:
+                    cap_qty = int(capital // pl["entry"])
+                    st.caption(f"Quantity: **{min(qty, cap_qty)} shares** (risk ₹{min(qty, cap_qty) * pl['risk']:,.0f} "
+                               f"of your ₹{capital * risk_pct / 100:,.0f} limit"
+                               + ("; capped by capital" if cap_qty < qty else "") + "). Move the stop to entry after Target 1.")
+            g = stt["gates"]
+            c = st.columns(2)
+            with c[0]:
+                st.markdown("**Indicator votes**")
+                rows = [{"Indicator": CF.LABELS[k], "Vote": {1: "🟢 Buy", -1: "🔴 Sell", 0: "⚪ Neutral"}[v],
+                         "Weight": CF.WEIGHTS[k]} for k, v in stt["votes"].items()]
+                st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            with c[1]:
+                st.markdown("**Filters**")
+                er_txt = f"{stt['er']:.2f}" if np.isfinite(stt["er"]) else "—"
+                cpr_txt = f"{stt['cpr_pct']:.0f}" if np.isfinite(stt["cpr_pct"]) else "—"
+                fl = [{"Check": "Score strong enough", "Status": "✅" if abs(stt["score"]) >= p.threshold else "❌",
+                       "Value": f"{stt['score']:+.0f} (needs ±{p.threshold:.0f})"},
+                      {"Check": "Price trending, not choppy", "Status": "✅" if g["strength"] else "❌",
+                       "Value": f"efficiency {er_txt} (needs {p.er_th:.2f})"},
+                      {"Check": "Trend day (narrow CPR)", "Status": "✅" if g["day"] else "❌",
+                       "Value": f"CPR percentile {cpr_txt} (needs ≤ {p.cpr_q * 100:.0f})"},
+                      {"Check": "Entry hours", "Status": "✅" if g["time"] else "❌",
+                       "Value": "09:45–14:45, not 12:00–13:15"},
+                      {"Check": "Room to target", "Status": "✅" if pl and pl["ok"] else "❌",
+                       "Value": f"{pl['rr']:.1f}× risk (needs {p.min_rr:.1f}×)" if pl else "—"}]
+                st.dataframe(pd.DataFrame(fl), hide_index=True, use_container_width=True)
+                lv = pd.DataFrame(stt["levels"], columns=["Price", "Level"]).drop_duplicates("Level")
+                lv["Distance"] = lv.Price - stt["close"]
+                lv["Side"] = np.where(lv.Distance > 0, "Resistance", "Support")
+                st.markdown("**Support & resistance now**")
+                st.dataframe(lv.sort_values("Price", ascending=False)[["Side", "Level", "Price", "Distance"]].round(2),
+                             hide_index=True, use_container_width=True, height=300)
+            today = bars[bars.date == bars.date.max()]
+            st.plotly_chart(conf_chart(today, stt, symbol), use_container_width=True)
+            tt = trades[trades.date == bars.date.max()]
+            if len(tt):
+                st.markdown("**Today's trades**")
+                show = tt.assign(Side=tt.side.map({1: "BUY", -1: "SELL"}), Entry=tt.entry_time.dt.strftime("%H:%M"),
+                                 Exit=tt.exit_time.dt.strftime("%H:%M").fillna("open"))
+                st.dataframe(show[["Side", "Entry", "entry", "Exit", "exit", "reason", "points", "pct"]].rename(
+                    columns={"entry": "Entry price", "exit": "Exit price", "reason": "Why exit", "points": "Points",
+                             "pct": "Net %"}).round(2), hide_index=True, use_container_width=True)
+        live()
+
+    with tab_trades:
+        got = st.session_state.get("_conf_trades")
+        if not got or got[0] != symbol or got[1].empty:
+            st.info("No trades in the loaded history yet (open the Now tab first).")
+        else:
+            t = got[1]
+            s = CF.summary(t)
+            c = st.columns(4)
+            c[0].metric("Trades", s["trades"])
+            c[1].metric("Win rate", f"{s['win_rate']:.0f}%")
+            c[2].metric("Net (sum of %)", f"{s['net_pct']:+.2f}%")
+            c[3].metric("Profit factor", f"{s['profit_factor']:.2f}")
+            show = t.sort_values("entry_time", ascending=False).assign(
+                Date=lambda z: z.date.dt.strftime("%d %b %Y"), Side=lambda z: z.side.map({1: "BUY", -1: "SELL"}),
+                Entry=lambda z: z.entry_time.dt.strftime("%H:%M"),
+                Exit=lambda z: pd.to_datetime(z.exit_time).dt.strftime("%H:%M").fillna("open"))
+            st.dataframe(show[["Date", "Side", "Entry", "entry", "Exit", "exit", "reason", "points", "pct"]].rename(
+                columns={"entry": "Entry price", "exit": "Exit price", "reason": "Why exit", "points": "Points",
+                         "pct": "Net %"}).round(2).head(60), hide_index=True, use_container_width=True)
+            st.caption("Trades over the loaded history (NIFTY ~5 months, stocks ~60 days), same rules as live.")
+
+    with tab_test:
+        conf_track_record(symbol, symbol in SRT_INDEX_NAMES)
+
+    with tab_how:
+        st.markdown("""
+**1. Nine indicators vote** every 5 minutes: +1 buy, −1 sell, 0 neutral. Weighted into a **score from −100 to +100**.
+
+| Group | Indicators |
+|---|---|
+| Trend | Price vs VWAP · EMA 9 vs EMA 21 · price vs EMA 60 (≈ 15-min trend) · Supertrend (10, 3) |
+| Momentum | RSI(14) above 55 / below 45 · MACD histogram |
+| Structure | Price vs today's CPR · above yesterday's high / below yesterday's low · outside the 30-min opening range |
+
+**2. Two filters** stop trades in sideways markets:
+- **Strength** — efficiency ratio ≥ 0.50 (price is moving in a line, not zig-zagging)
+- **Day type** — narrow CPR (bottom half of the last 60 days), the SRT trend-day filter
+
+**3. Room check** — the next support/resistance must be at least **1.5× the risk** away. A good signal right under resistance is skipped.
+
+**4. Levels**
+- **Entry:** next candle's open after the signal candle closes
+- **Stop-loss:** recent swing low (BUY) / high (SELL) of the last 30 minutes ± 0.2 ATR, kept between 0.5 and 2.5 ATR
+- **Target 1 / 2:** the next two levels (R1/R2/yesterday's high, or S1/S2/yesterday's low, CPR, opening range)
+- Stop moves to **breakeven** at Target 1 · exit at Target 2, on a **score flip**, or at **15:10**
+
+**5. Timing** — entries 09:45–14:45, none in the 12:00–13:15 lunch lull, max 3 trades a day.
+
+**How the settings were chosen:** 144 combinations tested on NIFTY 2017–2022; the best was checked once on 2023–2026 (never used for choosing). Full report: `reports/confluence_research.md`.
+""")
+
 # ------------------------------------------------------------------------ main
 
 from datetime import datetime
@@ -2141,6 +2423,7 @@ st.markdown(
  "📈 Momentum portfolio": page_momentum,
  "🛡️ Risk Manager": page_risk,
  "⭐ Pro signals": page_pro,
+ "🎯 Intraday setup": page_confluence,
  "⏱️ Intraday levels": page_intraday,
  "🧭 SRT regime": page_srt,
  "⚖️ Balanced intraday": page_balanced_intraday,
