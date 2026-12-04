@@ -8,7 +8,7 @@ on:
         required: true
         default: research
         type: choice
-        options: [research, daily, intraday, momentum, intralab, meanrev, srt_stocks, srt_halves, srt_today]
+        options: [research, daily, intraday, momentum, intralab, meanrev, srt_stocks, srt_halves, srt_today, confluence_stocks, confluence_nifty]
       symbols:
         description: "srt_today only: space-separated NSE symbols (blank = NIFTY 50)"
         required: false
@@ -21,7 +21,8 @@ on:
             "momentum.py", "scripts/momentum_research.py", "run-momentum.txt",
             "intralab.py", "scripts/intralab_research.py", "run-intralab.txt",
             "meanrev.py", "scripts/meanrev_research.py", "run-meanrev.txt",
-            "srt.py", "scripts/srt_stock_research.py", "run-srt-stocks.txt"]
+            "srt.py", "scripts/srt_stock_research.py", "run-srt-stocks.txt",
+            "confluence.py", "scripts/confluence_research.py", "run-confluence.txt"]
   schedule:
     - cron: "47 10 * * 1-5"   # 16:17 IST Mon-Fri, after market close -> daily scan
     - cron: "23 3 * * 0"      # 08:53 IST Sunday -> full research refresh
@@ -59,6 +60,7 @@ jobs:
             elif echo "$changed" | grep -qE "^(intralab.py|scripts/intralab_research.py|run-intralab.txt)$"; then mode=intralab
             elif echo "$changed" | grep -qE "^(momentum.py|scripts/momentum_research.py|run-momentum.txt)$"; then mode=momentum
             elif echo "$changed" | grep -qE "^(intraday.py|scripts/intraday_research.py|run-intraday.txt)$"; then mode=intraday
+            elif echo "$changed" | grep -qE "^(confluence.py|scripts/confluence_research.py|run-confluence.txt)$"; then mode=confluence_stocks
             elif echo "$changed" | grep -qE "^(srt.py|scripts/srt_stock_research.py|run-srt-stocks.txt)$"; then mode=srt_stocks
             elif echo "$changed" | grep -qx "run-daily.txt"; then mode=daily
             else mode=research; fi
@@ -78,6 +80,10 @@ jobs:
             python scripts/meanrev_research.py
           elif [ "$mode" = "intralab" ]; then
             python scripts/intralab_research.py
+          elif [ "$mode" = "confluence_stocks" ]; then
+            python scripts/confluence_research.py stocks
+          elif [ "$mode" = "confluence_nifty" ]; then
+            python scripts/confluence_research.py nifty
           elif [ "$mode" = "srt_stocks" ]; then
             python scripts/srt_stock_research.py
           elif [ "$mode" = "srt_today" ]; then
@@ -91,13 +97,14 @@ jobs:
             # keep the momentum list fresh: full research on Sundays, list on weekdays
             if [ "$mode" = "research" ]; then python scripts/momentum_research.py research || true
               python scripts/srt_stock_research.py || true
+              python scripts/confluence_research.py stocks || true
             else python scripts/momentum_research.py now || true; fi
           fi
       - name: Commit results
         run: |
           git config user.name "market-analyser-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add pro_stats.json intraday_stats.json momentum_stats.json intralab_stats.json meanrev_stats.json srt_stock_stats.json srt_stock_halves.json srt_today.json reports/ 2>/dev/null || true
+          git add pro_stats.json intraday_stats.json momentum_stats.json intralab_stats.json meanrev_stats.json srt_stock_stats.json srt_stock_halves.json srt_today.json confluence_stats.json confluence_stock_stats.json reports/ 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes"
           else
