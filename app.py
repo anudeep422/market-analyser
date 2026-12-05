@@ -2218,6 +2218,18 @@ st.markdown(
     f'</section>',
     unsafe_allow_html=True,
 )
+if page == "Market overview":
+    _t, _m, _ex, _n, _tot = LEARN.term_of_the_day(_now_ist.date())
+    st.markdown(
+        f'<div style="border:1px solid rgba(37,99,235,.35);border-left:6px solid #2563eb;'
+        f'border-radius:8px;padding:10px 14px;margin:6px 0 12px;background:rgba(37,99,235,.06)">'
+        f'<div style="font-size:12px;opacity:.7">📖 TERM OF THE DAY · {_n}/{_tot}</div>'
+        f'<div style="font-size:20px;font-weight:700">{_t}</div>'
+        f'<div>{_m}</div>'
+        + (f'<div style="opacity:.8;font-style:italic">Example: {_ex}</div>' if _ex else '')
+        + '</div>', unsafe_allow_html=True)
+    st.caption("All terms, strategies and safety rules: **📚 Learn** in the menu.")
+
 {"📚 Learn": page_learn,
  "Market overview": page_overview,
  "Stock analysis": page_stock,

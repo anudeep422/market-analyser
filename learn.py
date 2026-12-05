@@ -49,23 +49,30 @@ TERMS = [
     ("EMA", "A moving average that reacts faster to recent prices.", "EMA 9 above EMA 20 = short-term uptrend."),
     ("RSI", "A 0–100 number: low = fell too much (oversold), high = rose too much (overbought).",
      "RSI 25 = oversold; RSI 75 = overbought."),
-    ("MACD", "Momentum indicator; MACD above its signal line = momentum improving.", ""),
+    ("MACD", "Shows whether a stock's push up or down is getting stronger or weaker.",
+     "MACD line crossing above its signal line = the upward push is starting to grow."),
     ("ATR", "The stock's normal daily move. Keep stop-losses wider than this.", "ATR ₹35 → don't put a ₹10 stop."),
     ("Volume", "How many shares traded. Big moves on big volume are more reliable.", "3× normal volume = strong interest."),
     ("VWAP", "The day's average price weighted by volume. Above it = buyers in control today.",
      "Used only for intraday."),
     ("Opening range", "The high and low of the first 15 minutes (9:15–9:30).", "Breaking above it = possible up-move."),
     ("Gap up / gap down", "Opening well above / below yesterday's close.", "Closed ₹3,000, opened ₹3,045 = 1.5% gap up."),
-    ("Uptrend / downtrend", "Prices making higher highs / lower lows over time.", ""),
-    ("Market regime", "Whether NIFTY overall is rising, mixed or falling. Most stocks follow it.", ""),
-    ("Backtest", "Testing a strategy on past prices to see how it would have done.", ""),
+    ("Uptrend / downtrend", "Prices making higher highs / lower lows over time.",
+     "₹100 → ₹110 → ₹105 → ₹120: each high and low is higher = uptrend."),
+    ("Market regime", "Whether NIFTY overall is rising, mixed or falling. Most stocks follow it.",
+     "NIFTY above its 200-day average = bull regime; buying is safer."),
+    ("Backtest", "Testing a strategy on past prices to see how it would have done.",
+     "Applying today's rules to 2015–2026 prices to count wins, losses and profit."),
     ("In-sample / out-of-sample", "Rules are set on older years (practice papers), then checked on newer "
      "years they never saw (the real exam).", "Tuned on 2012–2020, judged on 2021–2026."),
     ("Survivorship bias", "Testing only on today's big companies, which ignores the ones that collapsed — "
-     "makes past results look better than reality.", ""),
+     "makes past results look better than reality.",
+     "A test from 2012 that leaves out companies which later went bankrupt."),
     ("Paper trading", "Practising with imaginary money and writing every trade down.", "Do this for 4–6 weeks first."),
-    ("Delivery vs intraday", "Delivery = keep shares overnight or longer. Intraday = buy and sell the same day.", ""),
-    ("F&O (futures & options)", "Leveraged contracts. Most retail traders lose money here.", ""),
+    ("Delivery vs intraday", "Delivery = keep shares overnight or longer. Intraday = buy and sell the same day.",
+     "Buy Monday, sell Friday = delivery. Buy 10 AM, sell 2 PM = intraday."),
+    ("F&O (futures & options)", "Leveraged contracts. Most retail traders lose money here.",
+     "About 9 in 10 individual F&O traders lost money in SEBI's FY26 study."),
 ]
 
 STRATEGIES = {
@@ -174,6 +181,15 @@ SEBI = """
 - In futures & options, about **9 out of 10** individual traders lost money (FY26 study: 87.7%).
 - Selling buy/sell tips to others needs SEBI Research Analyst registration. This app is for your own learning.
 """
+
+
+def term_of_the_day(day=None) -> tuple[str, str, str, int, int]:
+    """Same term all day, a new one each day, cycling through every term."""
+    from datetime import date
+    day = day or date.today()
+    i = day.toordinal() % len(TERMS)
+    term, meaning, example = TERMS[i]
+    return term, meaning, example, i + 1, len(TERMS)
 
 
 def _load(name: str) -> dict | None:
