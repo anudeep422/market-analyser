@@ -96,6 +96,26 @@ def history_intraday(ticker: str, period: str = "5d", interval: str = "5m") -> p
     return _clean(df)
 
 
+@st.cache_data(ttl=120, show_spinner=False)
+def intraday_many(tickers: tuple[str, ...], period: str = "5d") -> dict[str, pd.DataFrame]:
+    """5-minute bars for many tickers in one request (cached 2 minutes)."""
+    out: dict[str, pd.DataFrame] = {}
+    try:
+        raw = yf.download(list(tickers), period=period, interval="5m", group_by="ticker",
+                          auto_adjust=False, progress=False, threads=True)
+    except Exception:
+        return out
+    for t in tickers:
+        try:
+            df = raw[t] if isinstance(raw.columns, pd.MultiIndex) else raw
+        except KeyError:
+            continue
+        df = _clean(df)
+        if not df.empty:
+            out[t] = df
+    return out
+
+
 @st.cache_data(ttl=300, show_spinner=False)
 def history_many(tickers: tuple[str, ...], period: str = "1y") -> dict[str, pd.DataFrame]:
     """Download many tickers in one request; returns {ticker: DataFrame}."""

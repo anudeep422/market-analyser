@@ -32,11 +32,12 @@ import intraday_risk as IR
 import liquidity_trap as LTR
 import srt as SRT
 import learn as LEARN
+import india_pulse as IP
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP)
 _fresh = []
 for _m in _MODS:
     try:
@@ -47,7 +48,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP = _fresh
 
 st.set_page_config(page_title="Indian Market Analyser", page_icon="📈", layout="wide")
 
@@ -1172,6 +1173,98 @@ def intraday_chart(t: pd.DataFrame, levels: dict, show: set[str]) -> go.Figure:
     return fig
 
 
+def india_pulse_section(ticker: str):
+    """🇮🇳 India Pulse: NIFTY breadth (NBP) and this stock's pulse score (SPS)."""
+    st.markdown("### 🇮🇳 India Pulse")
+    st.caption("NBP = weighted % of NIFTY 50 stocks above their own VWAP (0–100). "
+               "SPS = this stock's pulse score (−100 to +100). Use them as a **filter**, not as buy/sell signals.")
+
+    @st.fragment(run_every="120s")
+    def pulse():
+        syms = [s for s in D.UNIVERSES["NIFTY 50"]]
+        tick = tuple(D.to_yahoo(s) for s in syms)
+        if st.session_state.get("demo"):
+            raw = {t: demo_intraday(t) for t in tick}
+            nraw = demo_intraday("^NSEI")
+        else:
+            raw = D.intraday_many(tick)
+            nraw = get_intraday("^NSEI")
+        if len(raw) < 25 or nraw.empty:
+            st.info(f"Breadth needs 5-minute data for most NIFTY 50 stocks — got {len(raw)}. "
+                    "Yahoo may be limiting requests; it retries every 2 minutes.")
+            return
+        feats = {t.replace(".NS", ""): I.features(df) for t, df in raw.items()}
+        w = IP.weights_from({t.replace(".NS", ""): I.to_ist(df) for t, df in raw.items()})
+        nb = IP.nbp(feats, w)
+        nf = I.features(nraw)
+        day = nf["Day"].iloc[-1]
+        nb_today = nb[nb.index.normalize() == day]
+        if nb_today.empty:
+            st.info("No breadth data for the latest session yet.")
+            return
+        v, pu = float(nb_today["NBP"].iloc[-1]), nb_today["NBP_Pulse"].iloc[-1]
+        n_last = nf[nf["Day"] == day].iloc[-1]
+        n_chg = (n_last["Close"] / n_last["PDC"] - 1) * 100 if pd.notna(n_last["PDC"]) else None
+        c = st.columns(3)
+        c[0].metric("NBP (breadth)", f"{v:.0f} / 100",
+                    f"{pu:+.0f} in 15 min" if pd.notna(pu) else None)
+        c[1].metric("Reading", IP.nbp_label(v, pu if pd.notna(pu) else None).split(" — ")[0])
+        c[2].metric("NIFTY today", fmt(n_chg, 2, suffix="%") if n_chg is not None else "—")
+        if n_chg is not None and n_chg > 0.2 and v < 45:
+            st.warning("⚠️ NIFTY is up but most stocks are below VWAP — a few heavyweights are holding "
+                       "the index up. Up-moves like this often fail.")
+        elif n_chg is not None and n_chg < -0.2 and v > 55:
+            st.warning("⚠️ NIFTY is down but most stocks are above VWAP — the fall is narrow.")
+        if 30 < v < 70:
+            st.info("Mixed breadth: in testing, trend trades did worst on days like this. "
+                    "Consider not trading intraday right now.")
+        fig = go.Figure(go.Scatter(x=nb_today.index, y=nb_today["NBP"], name="NBP",
+                                   line=dict(color="#2563eb", width=2)))
+        for y, col in ((70, UP), (30, DOWN)):
+            fig.add_hline(y=y, line=dict(color=col, width=1, dash="dot"))
+        fig.update_layout(height=220, margin=dict(l=10, r=10, t=10, b=10), yaxis=dict(range=[0, 100]),
+                          yaxis_title="NBP")
+        st.plotly_chart(fig, width="stretch")
+
+        sym = ticker.replace(".NS", "")
+        if not ticker.startswith("^"):
+            d = feats.get(sym)
+            if d is None:
+                one = get_intraday(ticker)
+                d = I.features(one) if not one.empty else None
+            if d is not None and len(d) > 20:
+                nchg = (nf["Close"] / nf["PDC"] - 1) * 100
+                s = IP.sps(d, nchg, nb["NBP"]).iloc[-1]
+                st.markdown(f"**{sym} — Stock Pulse Score: {s['SPS']:+.0f}**")
+                parts = {"Strength vs NIFTY": s["RS"], "Distance from VWAP": s["VWAPd"],
+                         "Breadth agreement": s["Breadth"], "Volume vs usual": s["Volume"]}
+                pc = st.columns(4)
+                for col, (k, val) in zip(pc, parts.items()):
+                    col.metric(k, "—" if pd.isna(val) else f"{val:+.2f}")
+                side = "up" if s["SPS"] > 0 else "down"
+                agree = (s["SPS"] > 0 and v >= 60) or (s["SPS"] < 0 and v <= 40)
+                st.caption(("✅ Stock and breadth point the same way (" + side + ")." if agree else
+                            "⚠️ Stock and breadth disagree — trend trades against breadth lost money in testing."))
+
+        js = None
+        try:
+            js = json.loads((Path(__file__).resolve().parent / "pulse_stats.json").read_text())
+        except Exception:
+            pass
+        if js and js.get("filter_rows"):
+            rs = next((r for r in js["filter_rows"] if r["label"].startswith("Relative-strength leader · target 1R")), None)
+            if rs and rs["agree"][1].get("n") and rs["agree"][0].get("n"):
+                a1, x1 = rs["agree"][0], rs["against"][0]
+                a2, x2 = rs["agree"][1], rs["against"][1]
+                st.caption(f"Tested on {js['days']} days ({js['first_day']} → {js['last_day']}), both halves: "
+                           f"relative-strength trades **with** NBP made {a1['avg_net_pct']:+.2f}% and "
+                           f"{a2['avg_net_pct']:+.2f}% per trade after costs; **against** NBP lost "
+                           f"{x1['avg_net_pct']:+.2f}% and {x2['avg_net_pct']:+.2f}%. "
+                           "NBP/SPS on their own did not make money — use them as a filter. Small sample: paper trade first.")
+
+    pulse()
+
+
 def page_intraday():
     st.title("⏱️ Intraday levels")
     st.caption("Analysis only — no buy/sell calls. In a 60-day test the intraday breakout "
@@ -1274,6 +1367,7 @@ def page_intraday():
                    "Check your broker's chart before acting.")
 
     live()
+    india_pulse_section(ticker)
 
 
 # ------------------------------------------------------------- SRT regime page
