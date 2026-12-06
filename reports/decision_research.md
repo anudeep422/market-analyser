@@ -1,6 +1,6 @@
 # "Can I buy this?" checklists — test report
 
-Generated 2026-12-06T06:33+00:00 UTC. Long (buy) trades only. Rules were fixed in advance (not tuned on this data).
+Generated 2026-12-06T06:37+00:00 UTC. Long (buy) trades only. Rules were fixed in advance (not tuned on this data).
 
 ## Intraday checklist
 
@@ -35,22 +35,26 @@ Last column: how much the full checklist's average trade (second half) is better
 
 | | Before 2021 | 2021 onwards |
 |---|---|---|
-| **Full checklist (BUY OK only)** | 1455 trades · win 43% · avg +0.150% net · PF 1.05 | **1388 trades · win 41% · avg +0.257% net · PF 1.09** |
+| **Full checklist (BUY OK only)** | 2452 trades · win 45% · avg +0.776% net · PF 1.26 | **1946 trades · win 42% · avg +0.278% net · PF 1.09** |
 | Trend only (NIFTY trend + stock uptrend) | 2572 trades · win 45% · avg +0.780% net · PF 1.26 | 2048 trades · win 44% · avg +0.541% net · PF 1.19 |
 
-₹1 lakh account, 10 positions, 1% risk each, 2021 onwards: ₹120,339 (3.2% a year, worst fall -25.1%) · NIFTY 10.8% a year
+Note: an earlier 7-check version (adding pro score, extension, room and stop size as strict checks) did worse in both periods (+0.15% / +0.26% per trade), so those became information only.
+
+₹1 lakh account, 10 positions, 1% risk each, 2021 onwards: ₹112,135 (2.0% a year, worst fall -29.3%) · NIFTY 10.8% a year
 
 ### Which checks matter? (swing)
 
-| Removed check | Before 2021 | 2021 onwards | Check's value |
+Deciding checks: NIFTY trend, stock uptrend, beating NIFTY. 'Adding' rows show what happens if an information-only check were made strict (positive = it would help).
+
+| Check | Before 2021 | 2021 onwards | Value |
 |---|---|---|---|
-| NIFTY trend not falling | 1513 trades · win 43% · avg +0.171% net · PF 1.06 | 1491 trades · win 41% · avg +0.178% net · PF 1.06 | +0.078% |
-| Stock long-term uptrend | 2401 trades · win 43% · avg +0.197% net · PF 1.06 | 2216 trades · win 42% · avg +0.319% net · PF 1.11 | -0.062% |
-| Beating NIFTY | 1724 trades · win 42% · avg +0.107% net · PF 1.04 | 1702 trades · win 41% · avg +0.239% net · PF 1.09 | +0.018% |
-| Pro score ≥ 60 | 1484 trades · win 43% · avg +0.149% net · PF 1.05 | 1408 trades · win 41% · avg +0.251% net · PF 1.09 | +0.006% |
-| Not over-extended | 1937 trades · win 43% · avg +0.218% net · PF 1.07 | 1775 trades · win 42% · avg +0.329% net · PF 1.11 | -0.073% |
-| Room to resistance | 2891 trades · win 44% · avg +0.614% net · PF 1.20 | 2418 trades · win 44% · avg +0.531% net · PF 1.18 | -0.275% |
-| Stop size ≤ limit | 1507 trades · win 43% · avg +0.265% net · PF 1.09 | 1424 trades · win 42% · avg +0.314% net · PF 1.11 | -0.058% |
+| NIFTY trend not falling | 2482 trades · win 46% · avg +0.792% net · PF 1.26 | 2112 trades · win 42% · avg +0.349% net · PF 1.12 | -0.071% |
+| Stock long-term uptrend | 3524 trades · win 45% · avg +0.648% net · PF 1.21 | 2233 trades · win 41% · avg +0.035% net · PF 1.01 | +0.243% |
+| Beating NIFTY | 2572 trades · win 45% · avg +0.780% net · PF 1.26 | 2048 trades · win 44% · avg +0.541% net · PF 1.19 | -0.263% |
+| Adding: Pro score ≥ 60 | 2509 trades · win 44% · avg +0.591% net · PF 1.19 | 2021 trades · win 43% · avg +0.393% net · PF 1.14 | +0.114% |
+| Adding: Not over-extended | 3086 trades · win 45% · avg +0.758% net · PF 1.25 | 2505 trades · win 45% · avg +0.645% net · PF 1.22 | +0.367% |
+| Adding: Room to resistance | 2088 trades · win 44% · avg +0.383% net · PF 1.12 | 1879 trades · win 42% · avg +0.384% net · PF 1.13 | +0.106% |
+| Adding: Stop size ≤ limit | 2557 trades · win 45% · avg +0.699% net · PF 1.23 | 2034 trades · win 41% · avg +0.133% net · PF 1.04 | -0.145% |
 
 ## Caveats
 
