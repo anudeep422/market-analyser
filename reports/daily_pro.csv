@@ -1,3 +1,4 @@
 Symbol,Setup,Signal date,Score,Passes filter,Entry,Stop,Target 1,Target 2,Risk %,Hist win %,Hist avg R,Hist trades
-INDIGO,Breakout,2026-11-25,62.0,True,5625.0,5394.25,5855.75,6086.5,4.1,47.1,0.13,51
-TRENT,Breakout,2026-11-25,54.0,True,3262.6,3134.82,3390.38,3518.16,3.92,47.1,0.13,51
+TRENT,Breakout,2026-12-02,76.0,True,3445.0,3270.17,3619.83,3794.66,5.07,36.9,-0.03,203
+BOSCHLTD,Breakout,2026-12-01,59.0,True,53415.0,50819.06,56010.94,58606.88,4.86,47.1,0.13,51
+HAL,Breakout,2026-12-01,59.0,True,5470.0,5204.2,5735.8,6001.6,4.86,47.1,0.13,51

@@ -1604,25 +1604,25 @@
     ]
   ],
   "now": {
-    "date": "2026-11-27",
+    "date": "2026-12-03",
     "market_ok": true,
     "hold": true,
     "stocks": [
-      "FEDERALBNK",
-      "BHEL",
       "DIVISLAB",
       "AUROPHARMA",
+      "FEDERALBNK",
+      "BHEL",
       "MOTHERSON",
       "TORNTPHARM",
+      "ADANIPORTS",
+      "ZYDUSLIFE",
       "TECHM",
       "ABB",
       "TITAN",
-      "ZYDUSLIFE",
-      "ADANIPORTS",
       "BOSCHLTD",
-      "BAJAJ-AUTO",
       "TVSMOTOR",
-      "INDHOTEL"
+      "JSWSTEEL",
+      "MARICO"
     ]
   }
 }
