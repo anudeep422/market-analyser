@@ -35,7 +35,8 @@ from scripts.pro_research import NIFTY50, UNIVERSE, download  # noqa: E402
 
 REPORTS = ROOT / "reports"
 INTRA_KEYS = ["market", "nifty", "regime", "trend", "sps", "vwap", "time", "orb", "rsi", "room", "risk"]
-SWING_KEYS = ["regime", "trend", "rs", "score", "ext", "room", "risk"]
+SWING_KEYS = ["regime", "trend", "rs"]                 # checks that decide the swing verdict
+SWING_INFO = ["score", "ext", "room", "risk"]          # shown as information only
 KEY_NAMES = {"market": "India Pulse ≥ 60", "nifty": "NIFTY above VWAP", "regime": "NIFTY trend not falling",
              "trend": "Stock long-term uptrend", "sps": "Stock Pulse ≥ 40", "vwap": "Above VWAP + EMA up",
              "time": "Time window", "orb": "Above opening range", "rsi": "RSI 50–75",
@@ -192,6 +193,9 @@ def swing_part() -> dict:
     for k in SWING_KEYS:
         abl[k] = split_stats(run(set(SWING_KEYS) - {k}))
         print("swing without", k, "|", fmt(abl[k][0]), "|", fmt(abl[k][1]))
+    for k in SWING_INFO:                                   # what if an info check were made strict?
+        abl["+" + k] = split_stats(run(set(SWING_KEYS) | {k}))
+        print("swing plus", k, "|", fmt(abl["+" + k][0]), "|", fmt(abl["+" + k][1]))
     print("swing FULL", fmt(res["full"][0]), "|", fmt(res["full"][1]))
     n_oos = nifty["Close"][nifty.index >= split]
     yrs = (n_oos.index[-1] - n_oos.index[0]).days / 365.25
@@ -213,8 +217,9 @@ def main():
         rows = []
         for k, (a1, a2) in abl.items():
             d2 = (a2.get("avg_net_pct", 0) - full[1].get("avg_net_pct", 0)) if a2.get("n") and full[1].get("n") else None
-            rows.append(f"| {KEY_NAMES[k]} | {fmt(a1)} | {fmt(a2)} | "
-                        + (f"{-d2:+.3f}%" if d2 is not None else "—") + " |")
+            name = ("Adding: " + KEY_NAMES[k[1:]]) if k.startswith("+") else KEY_NAMES[k]
+            val = (f"{d2:+.3f}%" if k.startswith("+") else f"{-d2:+.3f}%") if d2 is not None else "—"
+            rows.append(f"| {name} | {fmt(a1)} | {fmt(a2)} | {val} |")
         return rows
 
     lines = [
@@ -237,11 +242,15 @@ def main():
         "| | Before 2021 | 2021 onwards |", "|---|---|---|",
         f"| **Full checklist (BUY OK only)** | {fmt(swing['full'][0])} | **{fmt(swing['full'][1])}** |",
         f"| Trend only (NIFTY trend + stock uptrend) | {fmt(swing['baseline'][0])} | {fmt(swing['baseline'][1])} |", "",
+        "Note: an earlier 7-check version (adding pro score, extension, room and stop size as strict checks) "
+        "did worse in both periods (+0.15% / +0.26% per trade), so those became information only.", "",
         (f"₹1 lakh account, 10 positions, 1% risk each, 2021 onwards: ₹{acc['end_capital']:,.0f} "
          f"({acc['cagr_pct']:.1f}% a year, worst fall {acc['max_drawdown_pct']:.1f}%) · NIFTY "
          f"{swing['nifty_cagr_oos_pct']:.1f}% a year" if acc.get("trades_taken") else "No account result."), "",
         "### Which checks matter? (swing)", "",
-        "| Removed check | Before 2021 | 2021 onwards | Check's value |", "|---|---|---|---|",
+        "Deciding checks: NIFTY trend, stock uptrend, beating NIFTY. 'Adding' rows show what happens if an "
+        "information-only check were made strict (positive = it would help).", "",
+        "| Check | Before 2021 | 2021 onwards | Value |", "|---|---|---|---|",
         *abl_rows(swing["ablation"], swing["full"]), "",
         "## Caveats", "",
         "- Intraday: ~30 judged days is a small sample. Swing: today's large caps only (survivorship bias).",

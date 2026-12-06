@@ -101,6 +101,8 @@ def test_swing_checks_and_mask():
     assert res["verdict"] in ("BUY OK", "WAIT", "DON'T BUY")
     names = {c["name"] for c in res["checks"]}
     assert "Beating NIFTY over 3 months" in names and "Not over-extended" in names
+    info = [c for c in res["checks"] if c["group"] == "Information"]
+    assert info and all(not c["hard"] for c in info)          # information never decides
     p = res["plan"]
     assert p["stop"] < p["entry"] < p["target"]
     m = DC.swing_mask(d, sc)

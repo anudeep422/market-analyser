@@ -51,7 +51,10 @@ class SwingRules:
 
 WAITABLE_INTRA = {"Time window", "Broke above opening range", "RSI in healthy zone",
                   "Volume above usual", "Stock Pulse Score strong"}
-WAITABLE_SWING = {"Setup quality (pro score)", "Not over-extended"}
+WAITABLE_SWING: set[str] = set()
+# Swing checks that DECIDE the verdict: in the 15-year test (before and after 2021) the simple
+# trend rules beat the full checklist; setup score, extension, room and stop size removed good
+# trades in both periods, so they are shown as information only.
 
 
 def _verdict(checks: list[dict], waitable: set[str]) -> str:
@@ -201,20 +204,21 @@ def swing_checks(d: pd.DataFrame, score_now: float | None, r: SwingRules = Swing
          f"₹{last['Close']:,.1f} · 50-day ₹{last['SMA50']:,.1f} · 200-day ₹{last['SMA200']:,.1f}")
     _add(ch, "Stock trend", "Beating NIFTY over 3 months", last["RS63"] > 0,
          f"{last['RS63']:+.1f}% vs NIFTY")
-    _add(ch, "Setup", "Setup quality (pro score)", None if score_now is None else score_now >= r.score_min,
-         f"Score {score_now:.0f}/100 (need ≥ {r.score_min:g})" if score_now is not None else "Unavailable")
+    _add(ch, "Information", "Setup quality (pro score)", None if score_now is None else score_now >= r.score_min,
+         f"Score {score_now:.0f}/100 (≥ {r.score_min:g} is good)" if score_now is not None else "Unavailable",
+         hard=False)
     ext = (last["Close"] / last["SMA20"] - 1) * 100
-    _add(ch, "Setup", "Not over-extended", ext <= r.max_above_sma20_pct,
-         f"{ext:+.1f}% above 20-day average (max {r.max_above_sma20_pct:g}%)")
+    _add(ch, "Information", "Not over-extended", ext <= r.max_above_sma20_pct,
+         f"{ext:+.1f}% above 20-day average", hard=False)
     plan = swing_plan(last, r)
     sw = A.swing_levels(d)
     res = nearest_above(plan["entry"], [x for x, _ in sw["resistance"]])
-    _add(ch, "Safety", f"Room to next resistance ≥ {r.reward:g}× risk",
+    _add(ch, "Information", f"Room to next resistance ≥ {r.reward:g}× risk",
          True if res is None else (res - plan["entry"]) >= r.reward * plan["risk"],
          "Clear above (near yearly high)" if res is None else
-         f"Next resistance ₹{res:,.1f} · room {(res - plan['entry']) / plan['risk']:.1f}× risk")
-    _add(ch, "Safety", "Stop-loss size sensible", plan["risk_pct"] <= r.max_risk_pct,
-         f"Risk {plan['risk_pct']:.1f}% per share (max {r.max_risk_pct:g}%)")
+         f"Next resistance ₹{res:,.1f} · room {(res - plan['entry']) / plan['risk']:.1f}× risk", hard=False)
+    _add(ch, "Information", "Stop-loss distance", plan["risk_pct"] <= r.max_risk_pct,
+         f"Stop is {plan['risk_pct']:.1f}% below the price — the share count keeps your loss at 1%", hard=False)
     _add(ch, "Safety", "No company results in next 5 days",
          None if days_to_results is None else not (0 <= days_to_results <= 5),
          "Results date unknown — check yourself" if days_to_results is None else f"Results in {days_to_results} days",

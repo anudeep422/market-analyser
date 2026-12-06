@@ -33,11 +33,12 @@ import liquidity_trap as LTR
 import srt as SRT
 import learn as LEARN
 import india_pulse as IP
+import decision as DC
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC)
 _fresh = []
 for _m in _MODS:
     try:
@@ -48,7 +49,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC = _fresh
 
 st.set_page_config(page_title="Indian Market Analyser", page_icon="📈", layout="wide")
 
@@ -247,7 +248,7 @@ if quick.strip() and quick != st.session_state.get("_last_quick"):
     st.session_state["_last_quick"] = quick
     st.session_state["symbol"] = quick.strip().upper()
     st.session_state["page"] = "Stock analysis"
-page = st.sidebar.radio("Go to", ["Market overview", "📚 Learn", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
+page = st.sidebar.radio("Go to", ["Market overview", "🚦 Can I buy this?", "📚 Learn", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
 st.sidebar.toggle("Demo data (offline)", key="demo",
                   help="Use generated sample prices when live data is unavailable.")
 st.sidebar.caption(("Data: Yahoo Finance history + Paytm Money live price. "
@@ -2289,6 +2290,184 @@ def page_learn():
             st.markdown(f"**{name}** — {what}")
 
 
+# ---------------------------------------------------------- "can I buy this?"
+
+def live_nbp():
+    """(NBP frame, NIFTY 5-min features) for the latest data; None if unavailable."""
+    tick = tuple(D.to_yahoo(s) for s in D.UNIVERSES["NIFTY 50"])
+    if st.session_state.get("demo"):
+        raw = {t: demo_intraday(t) for t in tick}
+        nraw = demo_intraday("^NSEI")
+    else:
+        raw = D.intraday_many(tick)
+        nraw = get_intraday("^NSEI")
+    if len(raw) < 25 or nraw.empty:
+        return None, None, len(raw)
+    feats = {t.replace(".NS", ""): I.features(df) for t, df in raw.items()}
+    w = IP.weights_from({t.replace(".NS", ""): I.to_ist(df) for t, df in raw.items()})
+    return IP.nbp(feats, w), I.features(nraw), len(raw)
+
+
+def _limits_from_rm() -> dict:
+    j, rules = rm_load()
+    ds, ms = RM.day_stats(j), RM.month_stats(j, rules)
+    probs = []
+    if ds["trades_today"] >= rules.max_trades_day:
+        probs.append(f"{ds['trades_today']} trades today (max {rules.max_trades_day})")
+    if ds["losses_today"] >= rules.max_losses_day:
+        probs.append(f"{ds['losses_today']} losses today (stop at {rules.max_losses_day})")
+    if ms["pnl_month_pct"] <= -rules.monthly_loss_pct:
+        probs.append(f"month down {abs(ms['pnl_month_pct']):.1f}%")
+    if ds["open_positions"] >= rules.max_open:
+        probs.append(f"{ds['open_positions']} open positions (max {rules.max_open})")
+    return {"ok": not probs, "detail": "; ".join(probs) if probs else
+            f"{ds['trades_today']} trades, {ds['losses_today']} losses today"}
+
+
+def _verdict_card(verdict: str, sym: str, plan: dict | None, qty: int | None, intraday: bool = False):
+    color = {"BUY OK": UP, "WAIT": "#f59e0b", "DON'T BUY": DOWN}[verdict]
+    icon = {"BUY OK": "✅", "WAIT": "⏳", "DON'T BUY": "🛑"}[verdict]
+    shown = "ALL CHECKS PASS · paper trade only" if (intraday and verdict == "BUY OK") else verdict
+    msg = {"BUY OK": ("Every check passes — but in testing even these intraday trades lost money. "
+                      "Practise with paper trades only." if intraday else "Every deciding check passes."),
+           "WAIT": "Market, trend and safety are fine — but the timing isn't right yet. Check again later.",
+           "DON'T BUY": "Important checks fail. Skip this trade."}[verdict]
+    st.markdown(f"<div style='border-left:6px solid {color};padding:12px 16px;"
+                f"background:rgba(100,116,139,.08);border-radius:6px'>"
+                f"<div style='font-size:13px;opacity:.7'>{sym}</div>"
+                f"<div style='font-size:30px;font-weight:800;color:{color}'>{icon} {shown}</div>"
+                f"<div>{msg}</div></div>", unsafe_allow_html=True)
+    if verdict == "BUY OK" and plan:
+        st.write("")
+        c = st.columns(4)
+        c[0].metric("Buy around", fmt(plan["entry"], prefix="₹"))
+        c[1].metric("Stop-loss", fmt(plan["stop"], prefix="₹"), f"-{plan['risk_pct']:.2f}%", delta_color="off")
+        c[2].metric("Target", fmt(plan["target"], prefix="₹"),
+                    f"+{(plan['target'] / plan['entry'] - 1) * 100:.2f}%", delta_color="off")
+        c[3].metric("Shares (your 1% risk)", qty if qty is not None else "—")
+
+
+def _checklist(checks: list[dict]):
+    groups = {}
+    for ch in checks:
+        groups.setdefault(ch["group"], []).append(ch)
+    for g, items in groups.items():
+        passed = sum(1 for c in items if c["ok"])
+        st.markdown(f"**{g}** — {passed}/{len(items)} passed")
+        for c in items:
+            mark = "✅" if c["ok"] else ("❔" if c["ok"] is None else ("🛑" if c["hard"] else "⚠️"))
+            st.markdown(f"{mark} {c['name']} — <span style='opacity:.75'>{c['detail']}</span>",
+                        unsafe_allow_html=True)
+
+
+def _log_button(kind: str, sym: str, plan: dict, qty: int):
+    if qty <= 0:
+        return
+    if st.button(f"📝 Log {sym} as a paper trade in my journal", key=f"log_{kind}_{sym}"):
+        j, _ = rm_load()
+        nj = RM.add_trade(j, sym, "BUY", qty, plan["entry"], plan["stop"], plan["target"], "Paper",
+                          f"{kind} checklist: BUY OK")
+        ok, err = rm_save_journal(nj, f"Open BUY {sym} ({kind} checklist)")
+        (st.success if ok else st.warning)("Logged in 🛡️ Risk Manager → My journal." if ok
+                                          else f"Logged for this session; saving failed: {err}")
+
+
+def _decision_results(part: str):
+    try:
+        js = json.loads((Path(__file__).resolve().parent / "decision_stats.json").read_text())
+    except Exception:
+        return
+    p = js.get(part) or {}
+    f, b = p.get("full"), p.get("baseline")
+    if not f or not f[1].get("n"):
+        return
+    a = f[1]
+    base = b[1] if b and b[1].get("n") else {}
+    period = (f"{p['split_day']} → {p['last_day']}" if part == "intraday" else "2021 onwards")
+    st.caption(f"Tested ({period}, costs included): BUY OK trades — {a['n']} trades, "
+               f"win {a['win_rate']:.0f}%, {a['avg_net_pct']:+.2f}% per trade"
+               + (f" · simpler rules: {base['avg_net_pct']:+.2f}% per trade" if base else "")
+               + ". Past results don't guarantee future results.")
+
+
+def page_decide():
+    st.title("🚦 Can I buy this?")
+    st.caption("Runs every check before a trade and gives one answer. Buy trades only. "
+               "It cannot guarantee profit — it helps you skip risky trades and keep losses small.")
+    sym = st.text_input("Stock", value=st.session_state.get("symbol", "INFY"), key="dec_symbol").strip().upper()
+    if not sym:
+        return
+    st.session_state["symbol"] = sym
+    ticker = D.to_yahoo(sym)
+    if ticker.startswith("^"):
+        st.info("Use this page for individual stocks. For NIFTY, see ⏱️ Intraday levels → India Pulse.")
+        return
+    _, rules = rm_load()
+    t_intra, t_swing = st.tabs(["⚡ Intraday (same day)", "📅 Swing (days–weeks)"])
+
+    with t_intra:
+        st.warning("Honest test result: in 60 days of real data, intraday buys that passed every check still "
+                   "lost money after costs. Use this tab to learn and paper trade — not with real money.", icon="⚠️")
+        with st.spinner("Running intraday checks…"):
+            raw5 = get_intraday(ticker)
+            nb, nf, got = live_nbp()
+            daily = get_history(ticker, "2y")
+            nday = get_history("^NSEI", "2y")
+        if raw5.empty or len(raw5) < 20:
+            st.error("No 5-minute data for this stock right now. Try again in a minute.")
+        elif nb is None:
+            st.warning(f"Market breadth needs data for most NIFTY 50 stocks (got {got}). Try again shortly.")
+        else:
+            d = I.features(raw5)
+            nchg = (nf["Close"] / nf["PDC"] - 1) * 100
+            s = IP.sps(d, nchg, nb["NBP"])
+            facts = {}
+            if not daily.empty and len(daily) > 210:
+                dd = A.add_indicators(daily)
+                prev = dd.iloc[-2] if dd.index[-1].normalize() == d["Day"].iloc[-1] else dd.iloc[-1]
+                facts.update(close=float(prev["Close"]), sma50=float(prev["SMA50"]), sma200=float(prev["SMA200"]))
+            if not nday.empty and len(nday) > 210:
+                facts["nifty_regime"] = int(PRO.regime(nday).iloc[-1])
+            dres = None if st.session_state.get("demo") else D.days_to_results(ticker)
+            last = d.iloc[-1]
+            nb_now = IP.nbp_at(nb, last.name)
+            nrow = nf[nf.index <= last.name].iloc[-1] if (nf.index <= last.name).any() else nf.iloc[-1]
+            res = DC.intraday_checks(last, s.iloc[-1], nrow, nb_now, facts, days_to_results=dres,
+                                     limits=_limits_from_rm())
+            plan = res["plan"]
+            qty = RM.position_size(rules, plan["entry"], plan["stop"])["qty"]
+            st.caption(f"Latest 5-minute candle: {last.name:%a %d %b %H:%M}. Refresh the page to re-check.")
+            _verdict_card(res["verdict"], sym, plan, qty, intraday=True)
+            if res["verdict"] == "BUY OK":
+                st.caption("Exit everything by 3:10 PM. Move the stop-loss to your buy price once halfway to target.")
+                _log_button("Intraday", sym, plan, qty)
+            st.write("")
+            _checklist(res["checks"])
+            _decision_results("intraday")
+
+    with t_swing:
+        with st.spinner("Running swing checks…"):
+            daily = get_history(ticker, "2y")
+            nday = get_history("^NSEI", "2y")
+        if daily.empty or len(daily) < 260 or nday.empty:
+            st.error("Not enough daily data for this stock right now.")
+        else:
+            d = PRO.features(daily, nday)
+            score_now = float(PRO.score(d).iloc[-1])
+            dres = None if st.session_state.get("demo") else D.days_to_results(ticker)
+            res = DC.swing_checks(d, score_now, days_to_results=dres, limits=_limits_from_rm())
+            plan = res["plan"]
+            qty = RM.position_size(rules, plan["entry"], plan["stop"])["qty"]
+            st.caption(f"Based on the close of {d.index[-1]:%a %d %b %Y}. Buy next morning if still valid.")
+            _verdict_card(res["verdict"], sym, plan, qty)
+            if res["verdict"] == "BUY OK":
+                st.caption("Hold up to ~5 weeks. Exit at the stop-loss or target, whichever comes first.")
+                _log_button("Swing", sym, plan, qty)
+            st.write("")
+            _checklist(res["checks"])
+            _decision_results("swing")
+
+
 # ------------------------------------------------------------------------ main
 
 from datetime import datetime
@@ -2324,7 +2503,8 @@ if page == "Market overview":
         + '</div>', unsafe_allow_html=True)
     st.caption("All terms, strategies and safety rules: **📚 Learn** in the menu.")
 
-{"📚 Learn": page_learn,
+{"🚦 Can I buy this?": page_decide,
+ "📚 Learn": page_learn,
  "Market overview": page_overview,
  "Stock analysis": page_stock,
  "📈 Momentum portfolio": page_momentum,
