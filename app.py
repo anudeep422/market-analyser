@@ -31,11 +31,12 @@ import balanced_intraday as BI
 import intraday_risk as IR
 import liquidity_trap as LTR
 import srt as SRT
+import learn as LEARN
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN)
 _fresh = []
 for _m in _MODS:
     try:
@@ -46,7 +47,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN = _fresh
 
 st.set_page_config(page_title="Indian Market Analyser", page_icon="📈", layout="wide")
 
@@ -245,7 +246,7 @@ if quick.strip() and quick != st.session_state.get("_last_quick"):
     st.session_state["_last_quick"] = quick
     st.session_state["symbol"] = quick.strip().upper()
     st.session_state["page"] = "Stock analysis"
-page = st.sidebar.radio("Go to", ["Market overview", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
+page = st.sidebar.radio("Go to", ["Market overview", "📚 Learn", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
 st.sidebar.toggle("Demo data (offline)", key="demo",
                   help="Use generated sample prices when live data is unavailable.")
 st.sidebar.caption(("Data: Yahoo Finance history + Paytm Money live price. "
@@ -2113,6 +2114,87 @@ def page_momentum():
             st.markdown(rf.read_text())
 
 
+# ------------------------------------------------------------------ learn page
+
+def page_learn():
+    st.title("📚 Learn")
+    st.markdown(LEARN.INTRO)
+    t_start, t_terms, t_strat, t_results, t_risk, t_routine, t_pages = st.tabs(
+        ["🚀 Start here", "📖 Terms", "🧠 Strategies", "🔬 What our tests found",
+         "🛡️ Safety rules", "🗓️ Daily routine", "🧭 App pages"])
+
+    with t_start:
+        st.markdown("""
+#### If you read only one thing
+- **Trading is not a guaranteed income.** Even good strategies have losing weeks and months.
+- **Small losses, bigger wins** matters more than winning often.
+- **Start with paper trading** for 4–6 weeks. Move to small real money only if your journal shows profit after costs.
+- **Most of your savings:** an index fund or SIP. **Trading:** only money you can afford to lose.
+
+#### Where to begin in this app
+1. Read **📖 Terms** (10 minutes).
+2. Read **🧠 Strategies** → start with **📈 Momentum** (best in our tests).
+3. Set your capital and rules in **🛡️ Risk Manager → ⚙️ My rules**.
+4. Follow **🗓️ Daily routine** in Paper mode.
+""")
+        st.markdown("#### What SEBI's studies say")
+        st.markdown(LEARN.SEBI)
+
+    with t_terms:
+        q = st.text_input("Search a term", placeholder="e.g. VWAP, stop-loss, RSI", key="learn_q").strip().lower()
+        rows = [t for t in LEARN.TERMS if not q or q in t[0].lower() or q in t[1].lower()]
+        if not rows:
+            st.info("No term found. Try another word.")
+        for term, meaning, example in rows:
+            st.markdown(f"**{term}** — {meaning}" + (f"  \n  _Example: {example}_" if example else ""))
+
+    with t_strat:
+        st.caption("Ordered from most to least useful in our own tests on Indian stocks.")
+        for i, (title, body) in enumerate(LEARN.STRATEGIES.items()):
+            with st.expander(title, expanded=(i == 0)):
+                st.markdown(body)
+
+    with t_results:
+        rows = LEARN.results_rows()
+        if rows:
+            st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+            st.caption("Numbers are from years/days the strategies were NOT tuned on, with costs included. "
+                       "They update automatically when the GitHub research jobs re-run. "
+                       "Past results do not guarantee future results.")
+        else:
+            st.info("Research results are not available yet.")
+        st.markdown("""
+**How to read this table**
+- **Win rate** = how often a trade made money. **Per year** = how fast ₹ grew. **Worst fall** = the biggest drop.
+- A high win rate alone is not enough — *buy the dip* wins 64% of trades but grew slower than NIFTY.
+- **Momentum** was the only strategy that clearly beat simply holding NIFTY.
+- **Intraday** strategies lost money or broke even once brokerage and taxes were included.
+""")
+
+    with t_risk:
+        st.markdown(LEARN.RISK_RULES)
+        st.markdown("#### Quick position-size calculator")
+        c = st.columns(4)
+        cap = c[0].number_input("Trading money ₹", 1000.0, 1e9, 30000.0, 1000.0, key="learn_cap")
+        rp = c[1].number_input("Risk per trade %", 0.25, 5.0, 1.0, 0.25, key="learn_rp")
+        en = c[2].number_input("Buy price ₹", 1.0, 1e6, 1000.0, 1.0, key="learn_en")
+        sl = c[3].number_input("Stop-loss ₹", 0.0, 1e6, 980.0, 1.0, key="learn_sl")
+        if 0 < sl < en:
+            budget = cap * rp / 100
+            qty = int(min(budget // (en - sl), cap // en))
+            st.success(f"Buy **{qty} shares** (₹{qty * en:,.0f}). If the stop-loss is hit you lose about "
+                       f"**₹{qty * (en - sl):,.0f}** — {rp:g}% of your money.")
+        else:
+            st.warning("For a buy, the stop-loss must be below the buy price.")
+
+    with t_routine:
+        st.markdown(LEARN.ROUTINE)
+
+    with t_pages:
+        for name, what in LEARN.PAGES:
+            st.markdown(f"**{name}** — {what}")
+
+
 # ------------------------------------------------------------------------ main
 
 from datetime import datetime
@@ -2136,7 +2218,20 @@ st.markdown(
     f'</section>',
     unsafe_allow_html=True,
 )
-{"Market overview": page_overview,
+if page == "Market overview":
+    _t, _m, _ex, _n, _tot = LEARN.term_of_the_day(_now_ist.date())
+    st.markdown(
+        f'<div style="border:1px solid rgba(37,99,235,.35);border-left:6px solid #2563eb;'
+        f'border-radius:8px;padding:10px 14px;margin:6px 0 12px;background:rgba(37,99,235,.06)">'
+        f'<div style="font-size:12px;opacity:.7">📖 TERM OF THE DAY · {_n}/{_tot}</div>'
+        f'<div style="font-size:20px;font-weight:700">{_t}</div>'
+        f'<div>{_m}</div>'
+        + (f'<div style="opacity:.8;font-style:italic">Example: {_ex}</div>' if _ex else '')
+        + '</div>', unsafe_allow_html=True)
+    st.caption("All terms, strategies and safety rules: **📚 Learn** in the menu.")
+
+{"📚 Learn": page_learn,
+ "Market overview": page_overview,
  "Stock analysis": page_stock,
  "📈 Momentum portfolio": page_momentum,
  "🛡️ Risk Manager": page_risk,
