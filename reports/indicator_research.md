@@ -25,4 +25,4 @@ NIFTY 50 5-minute bars, 2017-04-03 → 2026-12-04 · intraday only (flat by the 
 
 Profit factor above 1 made money after costs. Returns are summed % per trade on the index, unleveraged.
 
-_Generated 2026-12-06T09:40:05+00:00 by scripts/indicator_research.py_
+_Generated 2026-12-06T12:21:23+00:00 by scripts/indicator_research.py_
