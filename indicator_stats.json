@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T12:21:23+00:00",
+ "generated": "2026-12-06T12:36:20+00:00",
  "data_from": "2017-04-03",
  "data_to": "2026-12-04",
  "split": "2023-01-01",
@@ -804,6 +804,84 @@
      "2024": -71.96,
      "2025": -70.01,
      "2026": -53.02
+    }
+   }
+  }
+ },
+ "cpr_filter": {
+  "days": {
+   "2017-22": {
+    "narrow_avg_range_pct": 1.107,
+    "wide_avg_range_pct": 1.333,
+    "narrow_one_way_pct": 40.8,
+    "wide_one_way_pct": 39.1
+   },
+   "2023+": {
+    "narrow_avg_range_pct": 0.874,
+    "wide_avg_range_pct": 0.994,
+    "narrow_one_way_pct": 35.7,
+    "wide_one_way_pct": 36.8
+   }
+  },
+  "signals": {
+   "ema_cross": {
+    "name": "EMA 9/21 crossover",
+    "2017-22": {
+     "all_days_pf": 1.182,
+     "narrow_cpr_pf": 1.247,
+     "random_half_median_pf": 1.184,
+     "random_beat_cpr_pct": 12.3
+    },
+    "2023+": {
+     "all_days_pf": 1.181,
+     "narrow_cpr_pf": 1.272,
+     "random_half_median_pf": 1.175,
+     "random_beat_cpr_pct": 9.3
+    }
+   },
+   "supertrend": {
+    "name": "Supertrend (10, 3)",
+    "2017-22": {
+     "all_days_pf": 1.205,
+     "narrow_cpr_pf": 1.315,
+     "random_half_median_pf": 1.215,
+     "random_beat_cpr_pct": 5.0
+    },
+    "2023+": {
+     "all_days_pf": 1.194,
+     "narrow_cpr_pf": 1.28,
+     "random_half_median_pf": 1.193,
+     "random_beat_cpr_pct": 11.3
+    }
+   },
+   "vwap": {
+    "name": "Price vs VWAP/TWAP",
+    "2017-22": {
+     "all_days_pf": 1.237,
+     "narrow_cpr_pf": 1.327,
+     "random_half_median_pf": 1.243,
+     "random_beat_cpr_pct": 2.3
+    },
+    "2023+": {
+     "all_days_pf": 1.138,
+     "narrow_cpr_pf": 1.25,
+     "random_half_median_pf": 1.139,
+     "random_beat_cpr_pct": 2.7
+    }
+   },
+   "orb": {
+    "name": "Opening range breakout (30 min)",
+    "2017-22": {
+     "all_days_pf": 1.224,
+     "narrow_cpr_pf": 1.356,
+     "random_half_median_pf": 1.227,
+     "random_beat_cpr_pct": 11.7
+    },
+    "2023+": {
+     "all_days_pf": 1.151,
+     "narrow_cpr_pf": 1.129,
+     "random_half_median_pf": 1.16,
+     "random_beat_cpr_pct": 61.0
     }
    }
   }
