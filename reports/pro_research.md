@@ -1,6 +1,6 @@
 # Pro engine research report
 
-Generated 2026-12-06T08:54+00:00 UTC · 110 NSE stocks · daily data · long only · costs 0.3% per round trip included.
+Generated 2026-12-06T09:38+00:00 UTC · 110 NSE stocks · daily data · long only · costs 0.3% per round trip included.
 
 Tuned on signals **before 2021-01-01**, judged on signals **after** (the out-of-sample period was never used for choosing anything).
 
@@ -9,7 +9,7 @@ Rules chosen from 24 combinations (in-sample only): stop 2.0×ATR, target 2.0R, 
 ## Result at the chosen minimum score (45)
 
 - **Out-of-sample (real test):** 1654 trades · win 42% · avg +0.55% net · +0.08R · PF 1.19
-- In-sample (tuning): 1860 trades · win 42% · avg +0.26% net · +0.05R · PF 1.08
+- In-sample (tuning): 1857 trades · win 43% · avg +0.28% net · +0.05R · PF 1.09
 - All setups, no score filter, out-of-sample: 1659 trades · win 42% · avg +0.55% net · +0.08R · PF 1.19
 - NIFTY 50 buy-and-hold over the same period: 10.8% a year
 
@@ -17,17 +17,17 @@ Profit factor = total profit ÷ total loss. Above 1.0 makes money; 1.3+ is good;
 
 ## ₹1 lakh account simulation (out-of-sample)
 
-- ₹100,000 → **₹143,099** (+43.1% total, **6.3% a year**)
+- ₹100,000 → **₹147,874** (+47.9% total, **6.8% a year**)
 - NIFTY 50 buy-and-hold: 10.8% a year
 - Worst fall from a peak: -24.9% (on closed trades)
 - Rules: max 15 stocks at once, risk 1% of the account per trade; 1155 trades taken, 499 skipped because the account was full
 
 | Year | Account return |
 |---|---|
-| 2021 | +10.6% |
+| 2021 | +11.8% |
 | 2022 | +7.0% |
-| 2023 | +16.3% |
-| 2024 | +25.8% |
+| 2023 | +15.5% |
+| 2024 | +29.5% |
 | 2025 | -5.2% |
 | 2026 | -12.8% |
 
@@ -64,17 +64,17 @@ Profit factor = total profit ÷ total loss. Above 1.0 makes money; 1.3+ is good;
 | Setup | Score | Trades | Win % | Avg net % | Avg R | Profit factor |
 |---|---|---|---|---|---|---|
 | Breakout | 0-50 | 13 | 31 | -2.89 | -0.43 | 0.24 |
-| Breakout | 50-65 | 94 | 41 | +0.40 | +0.05 | 1.13 |
+| Breakout | 50-65 | 93 | 42 | +0.47 | +0.07 | 1.15 |
 | Breakout | 65-80 | 274 | 41 | +0.25 | +0.02 | 1.08 |
-| Breakout | 80-100 | 653 | 43 | +0.08 | +0.04 | 1.02 |
+| Breakout | 80-100 | 650 | 43 | +0.10 | +0.04 | 1.03 |
 | Pullback | 0-50 | 39 | 44 | +1.17 | +0.25 | 1.38 |
 | Pullback | 50-65 | 274 | 41 | +0.07 | +0.05 | 1.02 |
-| Pullback | 65-80 | 378 | 42 | +0.20 | +0.03 | 1.06 |
+| Pullback | 65-80 | 379 | 42 | +0.23 | +0.04 | 1.07 |
 | Pullback | 80-100 | 153 | 46 | +1.29 | +0.15 | 1.41 |
 | All | 0-50 | 52 | 40 | +0.15 | +0.08 | 1.05 |
-| All | 50-65 | 368 | 41 | +0.15 | +0.05 | 1.05 |
-| All | 65-80 | 652 | 41 | +0.22 | +0.03 | 1.07 |
-| All | 80-100 | 806 | 44 | +0.31 | +0.06 | 1.10 |
+| All | 50-65 | 367 | 41 | +0.17 | +0.06 | 1.05 |
+| All | 65-80 | 653 | 42 | +0.24 | +0.03 | 1.07 |
+| All | 80-100 | 803 | 44 | +0.32 | +0.06 | 1.10 |
 
 ## Caveats
 
