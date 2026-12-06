@@ -1747,7 +1747,7 @@ def page_srt():
 **Stocks:** same rules; the CPR filter uses 2 years of daily prices, costs are 0.10% per round trip (vs 0.03% for NIFTY futures),
 and only ~60 days of 5-minute data are available, so the stock test is much weaker than NIFTY's 9-year test.
 
-TradingView version: `srt_indicator.pine` in the anucreations repo (`indicators/srt/`). Rules and tests: `srt.py`,
+TradingView version: `tradingview/srt_indicator.pine` in this repo. Rules and tests: `srt.py`,
 `scripts/srt_research.py` (NIFTY), `scripts/srt_stock_research.py` (stocks).
 """)
 
