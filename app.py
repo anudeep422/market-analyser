@@ -1567,16 +1567,16 @@ def page_srt():
                 st.success(f"**In a {stt['position']} position** · trailing stop {stt['stop']:,.2f} · "
                            f"{symbol} {stt['close']:,.2f}")
             elif not stt["narrow"]:
-                st.info("**Range-day — stand aside.** Today's CPR is wide versus the last 60 days, "
-                        "so SRT expects a sideways day and takes no trades.")
+                st.info("**Sit-out day.** Today's CPR is wide versus the last 60 days. In our tests, trend-following "
+                        "signals worked worse on days like this, so SRT takes no trades. (It does not mean a quiet day.)")
             elif not stt["trending"]:
-                st.warning("**Trend-day candidate, but price is choppy right now.** Waiting for a clean move "
+                st.warning("**Trend-friendly day, but price is choppy right now.** Waiting for a clean move "
                            f"through the opening range ({stt['or_l']:,.2f} – {stt['or_h']:,.2f}).")
             else:
-                st.info(f"**Trend-day candidate and trending.** Watching for a close above "
+                st.info(f"**Trend-friendly day and price is moving cleanly.** Watching for a close above "
                         f"{max(stt['or_h'], stt['twap']):,.2f} (BUY) or below {min(stt['or_l'], stt['twap']):,.2f} (SELL).")
             k = st.columns(4)
-            k[0].metric("Day type", "Trend day" if stt["narrow"] else "Range day",
+            k[0].metric("Day type", "Trend-friendly" if stt["narrow"] else "Sit-out",
                         f"CPR width percentile {stt['cpr_pct']:.0f}", delta_color="off")
             k[1].metric("Efficiency ratio", f"{stt['er']:.2f}" if pd.notna(stt["er"]) else "—",
                         "trending" if stt["trending"] else "choppy", delta_color="off")
@@ -1749,7 +1749,7 @@ def page_srt():
         st.markdown("""
 | Step | Rule | Why |
 |---|---|---|
-| 1. Day filter | Today's **CPR** (from yesterday's high/low/close) is in the **narrowest 50%** of the last 60 days | Narrow CPR days tend to trend; wide CPR days tend to range. Biggest single improvement in testing |
+| 1. Day filter | Today's **CPR** (from yesterday's high/low/close) is in the **narrowest 50%** of the last 60 days | Trend-following signals worked better on narrow-CPR days than on randomly chosen days, in both test periods. It does **not** mean a bigger or more one-way day — those moved slightly *less* |
 | 2. Wait | Mark the **opening range** 09:15–09:45; no entries before 09:45 | The first 30 minutes are noisy |
 | 3. Trend strength | **Efficiency ratio** (12 bars) ≥ 0.50 | Skips churning, back-and-forth price |
 | 4. Entry | **BUY**: close above opening-range high *and* above session TWAP · **SELL**: mirror | Breakout on the right side of the day's average price |

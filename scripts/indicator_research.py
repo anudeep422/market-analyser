@@ -57,8 +57,52 @@ def main():
             print(f"{s.key:12s} {var:10s} test: {r['test'].get('trades', 0):6d} trades  "
                   f"PF {r['test'].get('profit_factor')}  net {r['test'].get('total_net_pct')}%  -> {r['verdict']}")
         out["signals"][s.key] = row
+    out["cpr_filter"] = cpr_filter_check(d, ctx)
     (ROOT / "indicator_stats.json").write_text(json.dumps(out, indent=1))
     write_report(out)
+
+
+def _gross_pf(t: pd.DataFrame) -> float | None:
+    g = t.gross_pct
+    w, l = g[g > 0].sum(), -g[g <= 0].sum()
+    return round(float(w / l), 3) if l else None
+
+
+def cpr_filter_check(d: pd.DataFrame, ctx: pd.DataFrame, sims: int = 300) -> dict:
+    """What does a narrow CPR actually tell us? (1) day size and one-way-ness vs wide-CPR days;
+    (2) for trend-following signals, is trading only narrow-CPR days better than skipping a random half of days?"""
+    import numpy as np
+    g = d.groupby("date")
+    D = pd.DataFrame({"O": g.Open.first(), "H": g.High.max(), "L": g.Low.min(), "C": g.Close.last()})
+    D["range_pct"] = (D.H - D.L) / D.C * 100
+    D["one_way"] = (D.C - D.O).abs() / (D.H - D.L) >= 0.6
+    D = D.join(ctx[["cpr_rank", "cpr_valid"]])
+    D = D[D.cpr_valid]
+    out = {"days": {}, "signals": {}}
+    for lab, sub in (("2017-22", D[D.index < SPLIT]), ("2023+", D[D.index >= SPLIT])):
+        n, w = sub[sub.cpr_rank <= 0.5], sub[sub.cpr_rank > 0.5]
+        out["days"][lab] = {"narrow_avg_range_pct": round(float(n.range_pct.mean()), 3),
+                            "wide_avg_range_pct": round(float(w.range_pct.mean()), 3),
+                            "narrow_one_way_pct": round(float(n.one_way.mean() * 100), 1),
+                            "wide_one_way_pct": round(float(w.one_way.mean() * 100), 1)}
+    rng = np.random.default_rng(1)
+    for key in ("ema_cross", "supertrend", "vwap", "orb"):
+        plain = IL.run(d, key, ctx, False)
+        filt = IL.run(d, key, ctx, True)
+        plain, filt = plain[~plain.open], filt[~filt.open]
+        row = {"name": IL.BY_KEY[key].name}
+        for lab, lo, hi in (("2017-22", "2017", SPLIT), ("2023+", SPLIT, "2100")):
+            p_ = plain[(plain.date >= lo) & (plain.date < hi)]
+            f_ = filt[(filt.date >= lo) & (filt.date < hi)]
+            days = p_.date.unique()
+            pfs = [_gross_pf(p_[p_.date.isin(rng.choice(days, len(days) // 2, replace=False))]) for _ in range(sims)]
+            pfs = np.array([x for x in pfs if x is not None])
+            fpf = _gross_pf(f_)
+            row[lab] = {"all_days_pf": _gross_pf(p_), "narrow_cpr_pf": fpf,
+                        "random_half_median_pf": round(float(np.median(pfs)), 3),
+                        "random_beat_cpr_pct": round(float((pfs >= fpf).mean() * 100), 1) if fpf else None}
+        out["signals"][key] = row
+    return out
 
 
 def write_report(o: dict):

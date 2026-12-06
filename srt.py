@@ -344,7 +344,7 @@ def day_status(bars: pd.DataFrame, ctx: pd.DataFrame, day, p: Params = Params())
     cx = ctx.loc[day]
     narrow = bool(cx.cpr_rank <= p.cpr_q)
     return {
-        "day_type": "Trend-day candidate (narrow CPR)" if narrow else "Range-day — stand aside",
+        "day_type": "Trend-friendly day (narrow CPR)" if narrow else "Sit-out day (wide CPR)",
         "narrow": narrow, "cpr_pct": float(cx.cpr_rank * 100) if pd.notna(cx.cpr_rank) else float("nan"),
         "cpr_valid": bool(cx.cpr_valid),
         "er": float(last.ER) if pd.notna(last.ER) else float("nan"), "trending": bool(last.ER >= p.er_th),
