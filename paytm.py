@@ -44,6 +44,8 @@ def _secrets() -> dict:
 
 
 def configured() -> bool:
+    if __import__("os").environ.get("TT_PUBLIC") == "1":
+        return False   # public mode: owner's login/storage never used
     s = _secrets()
     return bool(s.get("api_key") and s.get("api_secret"))
 

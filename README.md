@@ -180,3 +180,11 @@ sessions. See [LTR_RESEARCH.md](LTR_RESEARCH.md) for the rules and assumptions.
 The lab runs locally in Streamlit; it does not place orders or use Paytm credentials.
 Use long, complete broker-grade history and realistic slippage/charges. Results
 from small samples are preliminary and do not establish a profitable edge.
+
+## Public version (no broker login)
+
+`streamlit run public_app.py` runs the same app in **public mode** (`public_mode.py`): the Paytm login and the
+GitHub-saved journal/rules are switched off even if secrets exist, buy/sell instructions are shown as neutral
+readings with their tested results, and an education-only notice appears on every page. Deploy it as a second
+Streamlit Community Cloud app from this repo with main file `public_app.py` and **no secrets**. Test changes in
+the private app first; the public app runs the same code.

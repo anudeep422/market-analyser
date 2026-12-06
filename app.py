@@ -30,6 +30,7 @@ import scanner as SC
 import balanced_intraday as BI
 import intraday_risk as IR
 import liquidity_trap as LTR
+import public_mode as PUB
 import srt as SRT
 import learn as LEARN
 import india_pulse as IP
@@ -50,6 +51,15 @@ for _m in _MODS:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
 A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC = _fresh
+if PUB.PUBLIC and not getattr(A.technical_signal, "_public", False):
+    _ts = A.technical_signal
+
+    def _public_signal(df):
+        out = dict(_ts(df))
+        out["label"] = PUB.say(out.get("label", ""))
+        return out
+    _public_signal._public = True
+    A.technical_signal = _public_signal
 
 st.set_page_config(page_title="Indian Market Analyser", page_icon="📈", layout="wide")
 
@@ -146,7 +156,7 @@ def fmt(v, nd=2, prefix="", suffix=""):
 
 
 def signal_color(label: str) -> str:
-    return UP if "Buy" in label else DOWN if "Sell" in label else NEUTRAL
+    return UP if ("Buy" in label or "ullish" in label) else DOWN if ("Sell" in label or "earish" in label) else NEUTRAL
 
 
 def gauge(score: int, label: str) -> go.Figure:
@@ -248,7 +258,9 @@ if quick.strip() and quick != st.session_state.get("_last_quick"):
     st.session_state["_last_quick"] = quick
     st.session_state["symbol"] = quick.strip().upper()
     st.session_state["page"] = "Stock analysis"
-page = st.sidebar.radio("Go to", ["Market overview", "🚦 Can I buy this?", "📚 Learn", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
+page = st.sidebar.radio("Go to", format_func=PUB.page_label, options=["Market overview", "🚦 Can I buy this?", "📚 Learn", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
+if PUB.PUBLIC:
+    st.sidebar.info(PUB.NOTICE)
 st.sidebar.toggle("Demo data (offline)", key="demo",
                   help="Use generated sample prices when live data is unavailable.")
 st.sidebar.caption(("Data: Yahoo Finance history + Paytm Money live price. "
@@ -687,7 +699,7 @@ def page_screener():
     with st.expander("Filters", expanded=True):
         f1, f2, f3, f4, f5 = st.columns(5)
         rsi_rng = f1.slider("RSI range", 0, 100, (0, 100))
-        signals = f2.multiselect("Technical signal", ["Strong Buy", "Buy", "Neutral", "Sell", "Strong Sell"])
+        signals = f2.multiselect("Technical signal", [PUB.say(x) for x in ["Strong Buy", "Buy", "Neutral", "Sell", "Strong Sell"]])
         near = f3.number_input("Within % of S1 support (0 = off)", 0.0, 20.0, 0.0, 0.5)
         trend = f4.selectbox("Trend", ["Any", "Above 200-DMA", "Below 200-DMA"])
         min_quality = f5.slider("Minimum quality score", 0, 100, 0, 5)
@@ -766,9 +778,9 @@ def signal_chart(d: pd.DataFrame, sig: pd.Series, plan: dict | None, bars: int =
     for col, color in (("SMA50", "#2563eb"), ("SMA200", "#7c3aed")):
         fig.add_trace(go.Scatter(x=d.index, y=d[col], name=col, line=dict(color=color, width=1.2)))
     buys, sells = sig[sig > 0].index, sig[sig < 0].index
-    fig.add_trace(go.Scatter(x=buys, y=d.loc[buys, "Low"] * 0.985, mode="markers", name="BUY",
+    fig.add_trace(go.Scatter(x=buys, y=d.loc[buys, "Low"] * 0.985, mode="markers", name=PUB.say("BUY"),
                              marker=dict(symbol="triangle-up", size=12, color=UP)))
-    fig.add_trace(go.Scatter(x=sells, y=d.loc[sells, "High"] * 1.015, mode="markers", name="SELL",
+    fig.add_trace(go.Scatter(x=sells, y=d.loc[sells, "High"] * 1.015, mode="markers", name=PUB.say("SELL"),
                              marker=dict(symbol="triangle-down", size=12, color=DOWN)))
     if plan:
         for k, label, color in (("entry", "Entry", "#0f172a"), ("stop", "Stop-loss", DOWN),
@@ -812,13 +824,13 @@ def page_signals():
         if plan:
             color = UP if plan["side"] == "BUY" else DOWN
             fired = [r for r in ev["results"] if r["fresh"]]
-            why = ", ".join(f"{r['strategy'].name} ({'BUY' if r['fresh'] > 0 else 'SELL'})"
+            why = ", ".join(f"{r['strategy'].name} ({PUB.say('BUY') if r['fresh'] > 0 else PUB.say('SELL')})"
                             for r in fired)
             st.markdown(
                 f"<div style='border-left:6px solid {color};padding:12px 16px;"
                 f"background:rgba(100,116,139,.08);border-radius:6px'>"
                 f"<div style='font-size:13px;opacity:.7'>SIGNAL · {d.index[-1]:%d %b %Y}</div>"
-                f"<div style='font-size:30px;font-weight:800;color:{color}'>{plan['side']}</div>"
+                f"<div style='font-size:30px;font-weight:800;color:{color}'>{PUB.say(plan['side'])}</div>"
                 f"<div>Triggered by: {why}</div></div>", unsafe_allow_html=True)
             st.write("")
             m = st.columns(5)
@@ -887,7 +899,7 @@ def page_signals():
         for r in ev["results"]:
             s = r["stats"]
             rows.append({"Strategy": r["strategy"].name,
-                         "Now": {1: "BUY", -1: "SELL", 0: "—"}[r["fresh"]],
+                         "Now": {1: PUB.say("BUY"), -1: PUB.say("SELL"), 0: "—"}[r["fresh"]],
                          "Trades": s["Trades"], "Win rate %": s["Win rate %"],
                          "Avg return %": s["Avg return %"], "Total return %": s["Total return %"],
                          "Profit factor": s["Profit factor"], "Max drawdown %": s["Max drawdown %"],
@@ -926,7 +938,7 @@ def page_signals():
                 pl = ev["plan"]
                 fired = [r for r in ev["results"] if r["fresh"]]
                 pfs = [r["stats"]["Profit factor"] for r in fired if r["stats"]["Profit factor"]]
-                rows.append({"Symbol": sym, "Signal": pl["side"], "Entry": pl["entry"],
+                rows.append({"Symbol": sym, "Signal": PUB.say(pl["side"]), "Entry": pl["entry"],
                              "Stop-loss": pl["stop"], "Target 1": pl["target1"],
                              "Target 2": pl["target2"], "Risk %": pl["risk_pct"],
                              "Strategies": ", ".join(r["strategy"].name for r in fired),
@@ -938,8 +950,8 @@ def page_signals():
                 out = pd.DataFrame(rows).set_index("Symbol").sort_values(
                     "Past profit factor", ascending=False, na_position="last")
                 st.dataframe(out.style.format(precision=2, na_rep="—").map(
-                    lambda v: f"color:{UP if v == 'BUY' else DOWN};font-weight:700"
-                    if v in ("BUY", "SELL") else "", subset=["Signal"]), width="stretch")
+                    lambda v: f"color:{UP if v == PUB.say('BUY') else DOWN};font-weight:700"
+                    if v in (PUB.say("BUY"), PUB.say("SELL")) else "", subset=["Signal"]), width="stretch")
                 st.download_button("Download CSV", out.to_csv().encode(), "signals.csv", "text/csv")
 
     with tab_how:
@@ -1017,13 +1029,13 @@ def page_pro():
                 b.metric("Quality score now", f"{ev['score_now']:.0f} / 100")
                 if sig and sig["passes_threshold"]:
                     color = UP
-                    title = f"BUY — {sig['setup']}"
+                    title = f"{PUB.say('BUY')} — {sig['setup']}"
                 elif sig:
                     color = "#f59e0b"
                     title = f"Weak {sig['setup']} (score below {ev['threshold']:.0f}) — skip"
                 else:
                     color = NEUTRAL
-                    title = "NO PRO SETUP"
+                    title = PUB.say("NO PRO SETUP")
                 st.markdown(f"<div style='border-left:6px solid {color};padding:12px 16px;"
                             f"background:rgba(100,116,139,.08);border-radius:6px'>"
                             f"<div style='font-size:28px;font-weight:800;color:{color}'>{title}</div>"
@@ -1487,8 +1499,8 @@ def srt_chart(b: pd.DataFrame, cx: pd.Series, show_cpr: bool, name: str = "NIFTY
         for _, seg in b[off].groupby(grp[off]):
             fig.add_vrect(x0=seg.index[0], x1=seg.index[-1] + pd.Timedelta(minutes=5),
                           fillcolor="#94a3b8", opacity=0.12, line_width=0, layer="below")
-    marks = {"buy": ("triangle-up", UP, b.Low * 0.9995, "BUY"),
-             "sell": ("triangle-down", DOWN, b.High * 1.0005, "SELL"),
+    marks = {"buy": ("triangle-up", UP, b.Low * 0.9995, PUB.say("BUY")),
+             "sell": ("triangle-down", DOWN, b.High * 1.0005, PUB.say("SELL")),
              "exit": ("x", NEUTRAL, b.High * 1.0005, "Exit"),
              "flat": ("x", NEUTRAL, b.High * 1.0005, "Day-end exit")}
     for s, (sym, colr, y, nm) in marks.items():
@@ -1747,7 +1759,7 @@ def page_srt():
 **Stocks:** same rules; the CPR filter uses 2 years of daily prices, costs are 0.10% per round trip (vs 0.03% for NIFTY futures),
 and only ~60 days of 5-minute data are available, so the stock test is much weaker than NIFTY's 9-year test.
 
-TradingView version: `srt_indicator.pine` in the anucreations repo (`indicators/srt/`). Rules and tests: `srt.py`,
+TradingView version: `tradingview/srt_indicator.pine` in this repo. Rules and tests: `srt.py`,
 `scripts/srt_research.py` (NIFTY), `scripts/srt_stock_research.py` (stocks).
 """)
 
@@ -2015,10 +2027,10 @@ def page_balanced_intraday():
     c[3].metric("NIFTY filter", "Aligned" if last.NiftySide != 0 else "Not aligned")
     c[4].metric("Same-slot RVOL", fmt(last.RVOL, 2, suffix="×"))
     if len(hits):
-        side = "BUY" if hits.iloc[0] > 0 else "SELL"
-        st.success(f"{side} setup detected at {hits.index[0]:%H:%M}. Confirm the next candle and broker price; this is a research signal, not an order.")
+        side = PUB.say("BUY") if hits.iloc[0] > 0 else PUB.say("SELL")
+        st.success(f"{side} detected at {hits.index[0]:%H:%M}. Confirm the next candle and broker price; this is a research signal, not an order.")
     else:
-        st.info("NO TRADE: no fully confirmed VWAP pullback setup in the latest session.")
+        st.info(f"{PUB.say('NO TRADE')}: no fully confirmed VWAP pullback setup in the latest session.")
     st.markdown("#### Historical sample on the candles currently available")
     k = st.columns(5)
     k[0].metric("Trades", m["trades"])
@@ -2381,11 +2393,13 @@ def _limits_from_rm() -> dict:
 def _verdict_card(verdict: str, sym: str, plan: dict | None, qty: int | None, intraday: bool = False):
     color = {"BUY OK": UP, "WAIT": "#f59e0b", "DON'T BUY": DOWN}[verdict]
     icon = {"BUY OK": "✅", "WAIT": "⏳", "DON'T BUY": "🛑"}[verdict]
-    shown = "ALL CHECKS PASS · paper trade only" if (intraday and verdict == "BUY OK") else verdict
+    shown = "ALL CHECKS PASS · paper trade only" if (intraday and verdict == "BUY OK") else PUB.say(verdict)
     msg = {"BUY OK": ("Every check passes — but in testing even these intraday trades lost money. "
                       "Practise with paper trades only." if intraday else "Every deciding check passes."),
            "WAIT": "Market, trend and safety are fine — but the timing isn't right yet. Check again later.",
            "DON'T BUY": "Important checks fail. Skip this trade."}[verdict]
+    if PUB.PUBLIC:
+        msg += " This is a checklist reading, not a recommendation — decide for yourself."
     st.markdown(f"<div style='border-left:6px solid {color};padding:12px 16px;"
                 f"background:rgba(100,116,139,.08);border-radius:6px'>"
                 f"<div style='font-size:13px;opacity:.7'>{sym}</div>"
@@ -2394,7 +2408,7 @@ def _verdict_card(verdict: str, sym: str, plan: dict | None, qty: int | None, in
     if verdict == "BUY OK" and plan:
         st.write("")
         c = st.columns(4)
-        c[0].metric("Buy around", fmt(plan["entry"], prefix="₹"))
+        c[0].metric(PUB.say("Buy around"), fmt(plan["entry"], prefix="₹"))
         c[1].metric("Stop-loss", fmt(plan["stop"], prefix="₹"), f"-{plan['risk_pct']:.2f}%", delta_color="off")
         c[2].metric("Target", fmt(plan["target"], prefix="₹"),
                     f"+{(plan['target'] / plan['entry'] - 1) * 100:.2f}%", delta_color="off")
@@ -2420,7 +2434,7 @@ def _log_button(kind: str, sym: str, plan: dict, qty: int):
     if st.button(f"📝 Log {sym} as a paper trade in my journal", key=f"log_{kind}_{sym}"):
         j, _ = rm_load()
         nj = RM.add_trade(j, sym, "BUY", qty, plan["entry"], plan["stop"], plan["target"], "Paper",
-                          f"{kind} checklist: BUY OK")
+                          f"{kind} checklist: {PUB.say('BUY OK')}")
         ok, err = rm_save_journal(nj, f"Open BUY {sym} ({kind} checklist)")
         (st.success if ok else st.warning)("Logged in 🛡️ Risk Manager → My journal." if ok
                                           else f"Logged for this session; saving failed: {err}")
@@ -2438,7 +2452,7 @@ def _decision_results(part: str):
     a = f[1]
     base = b[1] if b and b[1].get("n") else {}
     period = (f"{p['split_day']} → {p['last_day']}" if part == "intraday" else "2021 onwards")
-    st.caption(f"Tested ({period}, costs included): BUY OK trades — {a['n']} trades, "
+    st.caption(f"Tested ({period}, costs included): {PUB.say('BUY OK')} trades — {a['n']} trades, "
                f"win {a['win_rate']:.0f}%, {a['avg_net_pct']:+.2f}% per trade"
                + (f" · simpler rules: {base['avg_net_pct']:+.2f}% per trade" if base else "")
                + ". Past results don't guarantee future results.")

@@ -37,6 +37,8 @@ def _cfg() -> dict:
 
 
 def configured() -> bool:
+    if __import__("os").environ.get("TT_PUBLIC") == "1":
+        return False   # public mode: owner's login/storage never used
     return bool(_cfg()["token"])
 
 
