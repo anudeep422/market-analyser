@@ -99,7 +99,10 @@ jobs:
             # keep the momentum list fresh: full research on Sundays, list on weekdays
             if [ "$mode" = "research" ]; then python scripts/momentum_research.py research || true
               python scripts/srt_stock_research.py || true
-            else python scripts/momentum_research.py now || true; fi
+            else python scripts/momentum_research.py now || true
+              # SRT live journal: record today's SRT trades and day types (forward only, never rewritten)
+              python scripts/srt_journal.py || echo "::warning::SRT journal failed"
+            fi
           fi
       - name: Commit results
         run: |

@@ -1529,8 +1529,8 @@ def page_srt():
         srt_test_banner(symbol)
         st.caption(f"Stock settings: cost {SRT.STOCK_COST*100:.2f}% per round trip (fees + slippage) · "
                    "no entries after 13:30 on monthly F&O expiry day.")
-    tab_today, tab_recent, tab_test, tab_how = st.tabs(
-        ["📡 Today", "📜 Recent trades", "📊 Backtest vs Heikin Ashi", "📘 How it works"])
+    tab_today, tab_recent, tab_journal, tab_test, tab_how = st.tabs(
+        ["📡 Today", "📜 Recent trades", "📒 Live journal", "📊 Backtest vs Heikin Ashi", "📘 How it works"])
 
     with tab_today:
         @st.fragment(run_every="60s")
@@ -1612,6 +1612,60 @@ def page_srt():
                 tb = srt_trades_table(t, True)
                 st.dataframe(tb.style.format(precision=2), hide_index=True, width="stretch")
                 st.download_button("Download trades CSV", tb.to_csv(index=False), f"srt_trades_{symbol}.csv")
+
+    with tab_journal:
+        jdir = Path(__file__).parent / "reports"
+        jt, jd, js = jdir / "srt_journal.csv", jdir / "srt_days.csv", jdir / "srt_journal_summary.json"
+        st.caption("Every SRT trade recorded forward after each close by the daily GitHub job — wins and losses, "
+                   "never edited afterwards. This is the honest test: judge it after 30+ trades, not a few days.")
+        if not js.exists():
+            st.info("The live journal starts with the first trading day after it was switched on; "
+                    "results appear here after that day's 16:17 IST run.")
+        else:
+            summ = json.loads(js.read_text())
+            trades = pd.read_csv(jt) if jt.exists() else pd.DataFrame()
+            days = pd.read_csv(jd) if jd.exists() else pd.DataFrame()
+            st.caption(f"Recording since {summ.get('start')} · {summ.get('days_recorded', 0)} trading days · "
+                       f"updated {summ.get('updated', '')[:16].replace('T', ' ')} UTC")
+            exp = summ.get("expected", {})
+            for kind, title in (("index", "NIFTY 50 (index futures cost 0.03%)"), ("stock", "NIFTY 50 stocks (cost 0.10%)")):
+                s = summ.get(kind, {})
+                st.subheader(title)
+                if not s.get("trades"):
+                    st.write(f"No trades yet · SRT stood aside on {s.get('stood_aside_pct', 0):.0f}% of "
+                             f"{s.get('symbol_days', 0)} symbol-days.")
+                    continue
+                k = st.columns(5)
+                k[0].metric("Trades", s["trades"])
+                k[1].metric("Win rate", f"{s['win_rate']:.0f}%")
+                k[2].metric("Avg per trade", f"{s['avg_net_pct']:+.2f}%")
+                k[3].metric("Total", f"{s['total_net_pct']:+.2f}%")
+                k[4].metric("Stood aside", f"{s.get('stood_aside_pct', 0):.0f}%", help="Share of symbol-days with no trade")
+                e = exp.get(kind)
+                if e and kind == "index" and e.get("avg_net_pct") is not None:
+                    st.caption(f"Backtest expectation ({e['source']}): win rate {e['win_rate']:.0f}%, "
+                               f"avg {e['avg_net_pct']:+.3f}% per trade, profit factor {e['profit_factor']:.2f}.")
+                elif e and kind == "stock":
+                    st.caption(f"Backtest expectation ({e['source']}): average {e['avg_net_pct_per_stock']:+.2f}% per stock "
+                               "over 60 days — roughly breakeven to slightly negative.")
+                t = trades[trades.kind == kind] if len(trades) else trades
+                if len(t):
+                    eq = t.groupby("date").net_pct.sum().cumsum()
+                    fig = go.Figure(go.Scatter(x=pd.to_datetime(eq.index), y=eq.values, mode="lines+markers",
+                                               line=dict(color=UP if eq.iloc[-1] >= 0 else DOWN, width=2)))
+                    fig.update_layout(height=230, margin=dict(l=10, r=10, t=10, b=10), yaxis_title="Cumulative net %")
+                    st.plotly_chart(fig, width="stretch")
+            if len(trades):
+                with st.expander(f"All {len(trades)} recorded trades"):
+                    pick = st.selectbox("Symbol", ["All"] + sorted(trades.symbol.unique()), key="srt_j_sym")
+                    tv = trades if pick == "All" else trades[trades.symbol == pick]
+                    st.dataframe(tv.sort_values(["date", "entry_time"], ascending=False)
+                                 .drop(columns=["kind"]).style.format(precision=2), hide_index=True, width="stretch")
+                    st.download_button("Download journal CSV", tv.to_csv(index=False), "srt_journal.csv")
+            if len(days):
+                with st.expander("Day types recorded (including days SRT stood aside)"):
+                    st.dataframe(days.sort_values(["date", "kind", "symbol"], ascending=[False, True, True]),
+                                 hide_index=True, width="stretch")
 
     with tab_test:
         f = Path(__file__).parent / "srt_stats.json"
