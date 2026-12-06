@@ -8,7 +8,7 @@ on:
         required: true
         default: research
         type: choice
-        options: [research, daily, intraday, momentum, intralab, meanrev, srt_stocks, srt_halves, srt_today, pulse]
+        options: [research, daily, intraday, momentum, intralab, meanrev, srt_stocks, srt_halves, srt_today, pulse, decision]
       symbols:
         description: "srt_today only: space-separated NSE symbols (blank = NIFTY 50)"
         required: false
@@ -22,7 +22,8 @@ on:
             "intralab.py", "scripts/intralab_research.py", "run-intralab.txt",
             "meanrev.py", "scripts/meanrev_research.py", "run-meanrev.txt",
             "srt.py", "scripts/srt_stock_research.py", "run-srt-stocks.txt",
-            "india_pulse.py", "scripts/pulse_research.py", "run-pulse.txt"]
+            "india_pulse.py", "scripts/pulse_research.py", "run-pulse.txt",
+            "decision.py", "scripts/decision_research.py", "run-decision.txt"]
   schedule:
     - cron: "47 10 * * 1-5"   # 16:17 IST Mon-Fri, after market close -> daily scan
     - cron: "23 3 * * 0"      # 08:53 IST Sunday -> full research refresh
@@ -56,6 +57,7 @@ jobs:
             mode="${{ inputs.mode }}"
           elif [ "${{ github.event_name }}" = "push" ]; then
             if echo "$changed" | grep -qE "^(pro.py|scripts/pro_research.py)$"; then mode=research
+            elif echo "$changed" | grep -qE "^(decision.py|scripts/decision_research.py|run-decision.txt)$"; then mode=decision
             elif echo "$changed" | grep -qE "^(india_pulse.py|scripts/pulse_research.py|run-pulse.txt)$"; then mode=pulse
             elif echo "$changed" | grep -qE "^(meanrev.py|scripts/meanrev_research.py|run-meanrev.txt)$"; then mode=meanrev
             elif echo "$changed" | grep -qE "^(intralab.py|scripts/intralab_research.py|run-intralab.txt)$"; then mode=intralab
@@ -76,6 +78,8 @@ jobs:
           mode="${{ steps.mode.outputs.mode }}"
           if [ "$mode" = "intraday" ]; then
             python scripts/intraday_research.py
+          elif [ "$mode" = "decision" ]; then
+            python scripts/decision_research.py
           elif [ "$mode" = "pulse" ]; then
             python scripts/pulse_research.py
           elif [ "$mode" = "meanrev" ]; then
@@ -101,7 +105,7 @@ jobs:
         run: |
           git config user.name "market-analyser-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add pro_stats.json intraday_stats.json momentum_stats.json intralab_stats.json meanrev_stats.json pulse_stats.json srt_stock_stats.json srt_stock_halves.json srt_today.json reports/ 2>/dev/null || true
+          git add pro_stats.json intraday_stats.json momentum_stats.json intralab_stats.json meanrev_stats.json pulse_stats.json decision_stats.json srt_stock_stats.json srt_stock_halves.json srt_today.json reports/ 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes"
           else

@@ -121,6 +121,7 @@ def sps(d: pd.DataFrame, nifty_chg: pd.Series | None, nbp_s: pd.Series | None) -
                         + 0.20 * out["Breadth"].fillna(0) + 0.20 * out["Volume"])
     out["ATR5"] = a
     out["NBP"] = nb
+    out["RVOL"] = rv
     return out
 
 
