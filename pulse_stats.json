@@ -1,0 +1,75 @@
+{
+  "generated": "2026-12-06T05:36+00:00",
+  "stocks": 50,
+  "days": 60,
+  "split_day": "2026-10-22",
+  "first_day": "2026-09-07",
+  "last_day": "2026-12-04",
+  "nifty_best": {
+    "label": "NIFTY on NBP \u00b7 enter \u226575/\u226425 \u00b7 target 2R",
+    "first": {
+      "n": 29,
+      "days": 25,
+      "win_rate": 48.275862068965516,
+      "avg_gross_pct": 0.07828386461723573,
+      "avg_net_pct": 0.02828386461723575,
+      "avg_R": 0.08417030066064687,
+      "profit_factor": 1.2516235452288482,
+      "green_days_pct": 56.00000000000001
+    },
+    "second": {
+      "n": 42,
+      "days": 28,
+      "win_rate": 38.095238095238095,
+      "avg_gross_pct": 0.02272211026004146,
+      "avg_net_pct": -0.027277889739958535,
+      "avg_R": -0.10821467788391326,
+      "profit_factor": 0.8303038033109063,
+      "green_days_pct": 53.57142857142857
+    }
+  },
+  "stock_best": {
+    "label": "Stocks on SPS \u226560 \u00b7 NBP gate 55 \u00b7 target 2R",
+    "first": {
+      "n": 580,
+      "days": 29,
+      "win_rate": 41.206896551724135,
+      "avg_gross_pct": 0.07516101322252906,
+      "avg_net_pct": -0.07483898677747093,
+      "avg_R": -0.2196104788231778,
+      "profit_factor": 0.7473869533462197,
+      "green_days_pct": 31.03448275862069
+    },
+    "second": {
+      "n": 673,
+      "days": 30,
+      "win_rate": 35.0668647845468,
+      "avg_gross_pct": 0.008106040236378878,
+      "avg_net_pct": -0.14189395976362112,
+      "avg_R": -0.3968028730149422,
+      "profit_factor": 0.5894152251722243,
+      "green_days_pct": 16.666666666666664
+    }
+  },
+  "filter_improved": 9,
+  "filter_total": 23,
+  "filter_profitable": [
+    "Gap and go \u00b7 gap \u22651% \u00b7 target 2R",
+    "Gap fade \u00b7 gap \u22651%",
+    "Relative-strength leader \u00b7 target 1R",
+    "Relative-strength leader \u00b7 target 2R",
+    "Relative-strength leader \u00b7 target 3R"
+  ],
+  "weights_top": {
+    "HDFCBANK": 0.08829292805163881,
+    "RELIANCE": 0.07420084404256819,
+    "ICICIBANK": 0.06562217779998078,
+    "BHARTIARTL": 0.05040811564184839,
+    "INFY": 0.04754670935612533,
+    "SBIN": 0.03886079941509264,
+    "KOTAKBANK": 0.0333697353918029,
+    "AXISBANK": 0.03308851985122799,
+    "BAJFINANCE": 0.03200161827822427,
+    "TCS": 0.03122318094402834
+  }
+}
