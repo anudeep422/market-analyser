@@ -1,0 +1,811 @@
+{
+ "generated": "2026-12-06T09:17:59+00:00",
+ "data_from": "2017-04-03",
+ "data_to": "2026-12-04",
+ "split": "2023-01-01",
+ "cost_pct": 0.03,
+ "timeframe": "5-minute, intraday",
+ "signals": {
+  "rsi": {
+   "name": "RSI 30/70",
+   "concept": "relative-strength-index",
+   "rule": "Buy when RSI(14) rises back above 30, sell when it falls back below 70; exit when RSI reaches 50.",
+   "plain": {
+    "full": {
+     "trades": 2912,
+     "trades_per_day": 1.22,
+     "win_rate": 51.7,
+     "avg_net_pct": -0.0607,
+     "total_net_pct": -176.86,
+     "profit_factor": 0.592,
+     "max_dd_pct": -177.56,
+     "losing_days_pct": 45.3
+    },
+    "test": {
+     "trades": 1150,
+     "trades_per_day": 1.18,
+     "win_rate": 51.0,
+     "avg_net_pct": -0.0552,
+     "total_net_pct": -63.45,
+     "profit_factor": 0.581,
+     "max_dd_pct": -64.29,
+     "losing_days_pct": 45.7
+    },
+    "verdict": "Lost money",
+    "test_net_by_cost": {
+     "0.00%": -28.95,
+     "0.03%": -63.45,
+     "0.05%": -86.45,
+     "0.08%": -120.95
+    },
+    "test_gross_profit_factor": 0.786,
+    "by_year": {
+     "2017": -11.34,
+     "2018": -14.53,
+     "2019": -21.44,
+     "2020": -29.41,
+     "2021": -17.73,
+     "2022": -18.97,
+     "2023": -20.89,
+     "2024": -20.31,
+     "2025": -8.85,
+     "2026": -13.39
+    }
+   },
+   "day_filter": {
+    "full": {
+     "trades": 1380,
+     "trades_per_day": 0.58,
+     "win_rate": 49.5,
+     "avg_net_pct": -0.0739,
+     "total_net_pct": -101.99,
+     "profit_factor": 0.502,
+     "max_dd_pct": -102.75,
+     "losing_days_pct": 22.8
+    },
+    "test": {
+     "trades": 572,
+     "trades_per_day": 0.59,
+     "win_rate": 49.1,
+     "avg_net_pct": -0.0581,
+     "total_net_pct": -33.25,
+     "profit_factor": 0.534,
+     "max_dd_pct": -34.04,
+     "losing_days_pct": 23.5
+    },
+    "verdict": "Lost money",
+    "test_net_by_cost": {
+     "0.00%": -16.09,
+     "0.03%": -33.25,
+     "0.05%": -44.69,
+     "0.08%": -61.85
+    },
+    "test_gross_profit_factor": 0.745,
+    "by_year": {
+     "2017": -5.5,
+     "2018": -8.87,
+     "2019": -13.86,
+     "2020": -16.51,
+     "2021": -13.04,
+     "2022": -10.96,
+     "2023": -10.21,
+     "2024": -10.22,
+     "2025": -5.69,
+     "2026": -7.13
+    }
+   }
+  },
+  "macd": {
+   "name": "MACD crossover",
+   "concept": "macd",
+   "rule": "Long while MACD(12,26) is above its 9-period signal line, short while below.",
+   "plain": {
+    "full": {
+     "trades": 14017,
+     "trades_per_day": 5.86,
+     "win_rate": 33.4,
+     "avg_net_pct": -0.0264,
+     "total_net_pct": -370.06,
+     "profit_factor": 0.762,
+     "max_dd_pct": -369.11,
+     "losing_days_pct": 62.7
+    },
+    "test": {
+     "trades": 5724,
+     "trades_per_day": 5.89,
+     "win_rate": 32.6,
+     "avg_net_pct": -0.0299,
+     "total_net_pct": -171.23,
+     "profit_factor": 0.7,
+     "max_dd_pct": -172.64,
+     "losing_days_pct": 63.2
+    },
+    "verdict": "Lost money",
+    "test_net_by_cost": {
+     "0.00%": 0.49,
+     "0.03%": -171.23,
+     "0.05%": -285.71,
+     "0.08%": -457.43
+    },
+    "test_gross_profit_factor": 1.001,
+    "by_year": {
+     "2017": -24.67,
+     "2018": -35.17,
+     "2019": -47.48,
+     "2020": -13.91,
+     "2021": -50.19,
+     "2022": -27.41,
+     "2023": -37.97,
+     "2024": -57.49,
+     "2025": -48.69,
+     "2026": -27.08
+    }
+   },
+   "day_filter": {
+    "full": {
+     "trades": 6877,
+     "trades_per_day": 2.88,
+     "win_rate": 33.3,
+     "avg_net_pct": -0.023,
+     "total_net_pct": -157.95,
+     "profit_factor": 0.774,
+     "max_dd_pct": -157.89,
+     "losing_days_pct": 29.7
+    },
+    "test": {
+     "trades": 2876,
+     "trades_per_day": 2.96,
+     "win_rate": 32.7,
+     "avg_net_pct": -0.0263,
+     "total_net_pct": -75.56,
+     "profit_factor": 0.719,
+     "max_dd_pct": -76.88,
+     "losing_days_pct": 31.8
+    },
+    "verdict": "Lost money",
+    "test_net_by_cost": {
+     "0.00%": 10.72,
+     "0.03%": -75.56,
+     "0.05%": -133.08,
+     "0.08%": -219.36
+    },
+    "test_gross_profit_factor": 1.05,
+    "by_year": {
+     "2017": -7.29,
+     "2018": -22.79,
+     "2019": -17.5,
+     "2020": 3.53,
+     "2021": -22.46,
+     "2022": -15.88,
+     "2023": -14.99,
+     "2024": -26.97,
+     "2025": -20.57,
+     "2026": -13.03
+    }
+   }
+  },
+  "ema_cross": {
+   "name": "EMA 9/21 crossover",
+   "concept": "moving-average",
+   "rule": "Long while EMA 9 is above EMA 21, short while below.",
+   "plain": {
+    "full": {
+     "trades": 8716,
+     "trades_per_day": 3.65,
+     "win_rate": 33.1,
+     "avg_net_pct": -0.01,
+     "total_net_pct": -87.17,
+     "profit_factor": 0.923,
+     "max_dd_pct": -89.05,
+     "losing_days_pct": 54.6
+    },
+    "test": {
+     "trades": 3544,
+     "trades_per_day": 3.65,
+     "win_rate": 32.8,
+     "avg_net_pct": -0.0129,
+     "total_net_pct": -45.88,
+     "profit_factor": 0.886,
+     "max_dd_pct": -47.33,
+     "losing_days_pct": 55.9
+    },
+    "verdict": "Lost money",
+    "test_net_by_cost": {
+     "0.00%": 60.44,
+     "0.03%": -45.88,
+     "0.05%": -116.76,
+     "0.08%": -223.08
+    },
+    "test_gross_profit_factor": 1.181,
+    "by_year": {
+     "2017": -15.5,
+     "2018": -6.86,
+     "2019": -6.45,
+     "2020": 9.42,
+     "2021": -6.64,
+     "2022": -15.27,
+     "2023": -11.53,
+     "2024": -18.82,
+     "2025": -11.59,
+     "2026": -3.94
+    }
+   },
+   "day_filter": {
+    "full": {
+     "trades": 4207,
+     "trades_per_day": 1.76,
+     "win_rate": 33.4,
+     "avg_net_pct": -0.0047,
+     "total_net_pct": -19.81,
+     "profit_factor": 0.96,
+     "max_dd_pct": -32.78,
+     "losing_days_pct": 25.9
+    },
+    "test": {
+     "trades": 1788,
+     "trades_per_day": 1.84,
+     "win_rate": 32.9,
+     "avg_net_pct": -0.0071,
+     "total_net_pct": -12.71,
+     "profit_factor": 0.931,
+     "max_dd_pct": -19.17,
+     "losing_days_pct": 27.7
+    },
+    "verdict": "Lost money",
+    "test_net_by_cost": {
+     "0.00%": 40.93,
+     "0.03%": -12.71,
+     "0.05%": -48.47,
+     "0.08%": -102.11
+    },
+    "test_gross_profit_factor": 1.272,
+    "by_year": {
+     "2017": -4.34,
+     "2018": -4.07,
+     "2019": 4.11,
+     "2020": 0.51,
+     "2021": 3.53,
+     "2022": -6.84,
+     "2023": -5.17,
+     "2024": -5.24,
+     "2025": -1.97,
+     "2026": -0.33
+    }
+   }
+  },
+  "supertrend": {
+   "name": "Supertrend (10, 3)",
+   "concept": "supertrend",
+   "rule": "Long while Supertrend is up, short while it is down.",
+   "plain": {
+    "full": {
+     "trades": 6100,
+     "trades_per_day": 2.55,
+     "win_rate": 39.6,
+     "avg_net_pct": -0.0016,
+     "total_net_pct": -9.47,
+     "profit_factor": 0.99,
+     "max_dd_pct": -45.47,
+     "losing_days_pct": 51.9
+    },
+    "test": {
+     "trades": 2453,
+     "trades_per_day": 2.53,
+     "win_rate": 39.0,
+     "avg_net_pct": -0.0063,
+     "total_net_pct": -15.44,
+     "profit_factor": 0.955,
+     "max_dd_pct": -26.52,
+     "losing_days_pct": 52.5
+    },
+    "verdict": "Break-even",
+    "test_net_by_cost": {
+     "0.00%": 58.15,
+     "0.03%": -15.44,
+     "0.05%": -64.5,
+     "0.08%": -138.09
+    },
+    "test_gross_profit_factor": 1.194,
+    "by_year": {
+     "2017": -7.5,
+     "2018": 0.85,
+     "2019": 5.2,
+     "2020": 20.8,
+     "2021": -5.43,
+     "2022": -7.95,
+     "2023": -8.03,
+     "2024": 0.39,
+     "2025": -14.6,
+     "2026": 6.79
+    }
+   },
+   "day_filter": {
+    "full": {
+     "trades": 2918,
+     "trades_per_day": 1.22,
+     "win_rate": 40.8,
+     "avg_net_pct": 0.0078,
+     "total_net_pct": 22.8,
+     "profit_factor": 1.055,
+     "max_dd_pct": -11.54,
+     "losing_days_pct": 24.5
+    },
+    "test": {
+     "trades": 1221,
+     "trades_per_day": 1.26,
+     "win_rate": 40.0,
+     "avg_net_pct": 0.0006,
+     "total_net_pct": 0.79,
+     "profit_factor": 1.005,
+     "max_dd_pct": -9.73,
+     "losing_days_pct": 26.0
+    },
+    "verdict": "Break-even",
+    "test_net_by_cost": {
+     "0.00%": 37.42,
+     "0.03%": 0.79,
+     "0.05%": -23.63,
+     "0.08%": -60.26
+    },
+    "test_gross_profit_factor": 1.28,
+    "by_year": {
+     "2017": -2.01,
+     "2018": 3.88,
+     "2019": 10.72,
+     "2020": 10.36,
+     "2021": -0.44,
+     "2022": -0.49,
+     "2023": 1.57,
+     "2024": 1.59,
+     "2025": -4.35,
+     "2026": 1.97
+    }
+   }
+  },
+  "bollinger": {
+   "name": "Bollinger Bands (20, 2)",
+   "concept": "bollinger-bands",
+   "rule": "Buy a close below the lower band, sell a close above the upper band; exit at the middle band.",
+   "plain": {
+    "full": {
+     "trades": 6822,
+     "trades_per_day": 2.85,
+     "win_rate": 54.1,
+     "avg_net_pct": -0.0468,
+     "total_net_pct": -318.97,
+     "profit_factor": 0.632,
+     "max_dd_pct": -320.23,
+     "losing_days_pct": 58.2
+    },
+    "test": {
+     "trades": 2764,
+     "trades_per_day": 2.85,
+     "win_rate": 54.1,
+     "avg_net_pct": -0.0416,
+     "total_net_pct": -114.96,
+     "profit_factor": 0.623,
+     "max_dd_pct": -116.69,
+     "losing_days_pct": 59.2
+    },
+    "verdict": "Lost money",
+    "test_net_by_cost": {
+     "0.00%": -32.04,
+     "0.03%": -114.96,
+     "0.05%": -170.24,
+     "0.08%": -253.16
+    },
+    "test_gross_profit_factor": 0.881,
+    "by_year": {
+     "2017": -20.46,
+     "2018": -31.07,
+     "2019": -36.08,
+     "2020": -51.57,
+     "2021": -24.05,
+     "2022": -40.79,
+     "2023": -30.51,
+     "2024": -26.91,
+     "2025": -19.27,
+     "2026": -38.27
+    }
+   },
+   "day_filter": {
+    "full": {
+     "trades": 3368,
+     "trades_per_day": 1.41,
+     "win_rate": 52.7,
+     "avg_net_pct": -0.0559,
+     "total_net_pct": -188.23,
+     "profit_factor": 0.548,
+     "max_dd_pct": -189.62,
+     "losing_days_pct": 30.1
+    },
+    "test": {
+     "trades": 1414,
+     "trades_per_day": 1.46,
+     "win_rate": 52.5,
+     "avg_net_pct": -0.0463,
+     "total_net_pct": -65.42,
+     "profit_factor": 0.568,
+     "max_dd_pct": -66.36,
+     "losing_days_pct": 30.6
+    },
+    "verdict": "Lost money",
+    "test_net_by_cost": {
+     "0.00%": -23.0,
+     "0.03%": -65.42,
+     "0.05%": -93.7,
+     "0.08%": -136.12
+    },
+    "test_gross_profit_factor": 0.827,
+    "by_year": {
+     "2017": -6.65,
+     "2018": -14.55,
+     "2019": -23.92,
+     "2020": -36.3,
+     "2021": -17.04,
+     "2022": -24.34,
+     "2023": -18.57,
+     "2024": -15.58,
+     "2025": -13.12,
+     "2026": -18.15
+    }
+   }
+  },
+  "stochastic": {
+   "name": "Stochastic 20/80",
+   "concept": "stochastic-oscillator",
+   "rule": "Buy when %K(14) rises back above 20, sell when it falls back below 80; exit at 50.",
+   "plain": {
+    "full": {
+     "trades": 8598,
+     "trades_per_day": 3.6,
+     "win_rate": 49.4,
+     "avg_net_pct": -0.0404,
+     "total_net_pct": -347.48,
+     "profit_factor": 0.528,
+     "max_dd_pct": -348.92,
+     "losing_days_pct": 64.3
+    },
+    "test": {
+     "trades": 3426,
+     "trades_per_day": 3.53,
+     "win_rate": 47.5,
+     "avg_net_pct": -0.04,
+     "total_net_pct": -136.88,
+     "profit_factor": 0.485,
+     "max_dd_pct": -138.57,
+     "losing_days_pct": 66.2
+    },
+    "verdict": "Lost money",
+    "test_net_by_cost": {
+     "0.00%": -34.1,
+     "0.03%": -136.88,
+     "0.05%": -205.4,
+     "0.08%": -308.18
+    },
+    "test_gross_profit_factor": 0.845,
+    "by_year": {
+     "2017": -21.15,
+     "2018": -35.66,
+     "2019": -39.02,
+     "2020": -37.84,
+     "2021": -45.08,
+     "2022": -31.85,
+     "2023": -37.63,
+     "2024": -37.25,
+     "2025": -31.77,
+     "2026": -30.23
+    }
+   },
+   "day_filter": {
+    "full": {
+     "trades": 4119,
+     "trades_per_day": 1.72,
+     "win_rate": 48.4,
+     "avg_net_pct": -0.0428,
+     "total_net_pct": -176.18,
+     "profit_factor": 0.48,
+     "max_dd_pct": -176.99,
+     "losing_days_pct": 32.3
+    },
+    "test": {
+     "trades": 1695,
+     "trades_per_day": 1.75,
+     "win_rate": 47.4,
+     "avg_net_pct": -0.0384,
+     "total_net_pct": -65.09,
+     "profit_factor": 0.468,
+     "max_dd_pct": -65.39,
+     "losing_days_pct": 33.5
+    },
+    "verdict": "Lost money",
+    "test_net_by_cost": {
+     "0.00%": -14.24,
+     "0.03%": -65.09,
+     "0.05%": -98.99,
+     "0.08%": -149.84
+    },
+    "test_gross_profit_factor": 0.857,
+    "by_year": {
+     "2017": -6.25,
+     "2018": -16.92,
+     "2019": -25.9,
+     "2020": -24.71,
+     "2021": -21.15,
+     "2022": -16.15,
+     "2023": -20.74,
+     "2024": -17.06,
+     "2025": -14.42,
+     "2026": -12.87
+    }
+   }
+  },
+  "orb": {
+   "name": "Opening range breakout (30 min)",
+   "concept": "opening-range",
+   "rule": "First close above the 09:15\u201309:45 high = long, below the low = short; one trade a day, stop at the other side.",
+   "plain": {
+    "full": {
+     "trades": 2320,
+     "trades_per_day": 0.97,
+     "win_rate": 48.7,
+     "avg_net_pct": 0.0085,
+     "total_net_pct": 19.63,
+     "profit_factor": 1.041,
+     "max_dd_pct": -19.1,
+     "losing_days_pct": 49.8
+    },
+    "test": {
+     "trades": 930,
+     "trades_per_day": 0.96,
+     "win_rate": 48.6,
+     "avg_net_pct": -0.005,
+     "total_net_pct": -4.65,
+     "profit_factor": 0.972,
+     "max_dd_pct": -19.1,
+     "losing_days_pct": 49.2
+    },
+    "verdict": "Break-even",
+    "test_net_by_cost": {
+     "0.00%": 23.25,
+     "0.03%": -4.65,
+     "0.05%": -23.25,
+     "0.08%": -51.15
+    },
+    "test_gross_profit_factor": 1.151,
+    "by_year": {
+     "2017": -3.12,
+     "2018": 6.71,
+     "2019": 3.21,
+     "2020": 7.05,
+     "2021": 5.67,
+     "2022": 4.76,
+     "2023": -5.89,
+     "2024": 5.58,
+     "2025": -3.35,
+     "2026": -0.99
+    }
+   },
+   "day_filter": {
+    "full": {
+     "trades": 1138,
+     "trades_per_day": 0.48,
+     "win_rate": 48.2,
+     "avg_net_pct": 0.0174,
+     "total_net_pct": 19.81,
+     "profit_factor": 1.092,
+     "max_dd_pct": -13.64,
+     "losing_days_pct": 24.7
+    },
+    "test": {
+     "trades": 470,
+     "trades_per_day": 0.48,
+     "win_rate": 46.4,
+     "avg_net_pct": -0.0101,
+     "total_net_pct": -4.76,
+     "profit_factor": 0.94,
+     "max_dd_pct": -13.64,
+     "losing_days_pct": 26.0
+    },
+    "verdict": "Lost money",
+    "test_net_by_cost": {
+     "0.00%": 9.34,
+     "0.03%": -4.76,
+     "0.05%": -14.16,
+     "0.08%": -28.26
+    },
+    "test_gross_profit_factor": 1.129,
+    "by_year": {
+     "2017": -1.13,
+     "2018": 4.19,
+     "2019": 4.35,
+     "2020": 9.98,
+     "2021": -0.84,
+     "2022": 8.02,
+     "2023": -0.39,
+     "2024": 4.83,
+     "2025": -5.26,
+     "2026": -3.94
+    }
+   }
+  },
+  "vwap": {
+   "name": "Price vs VWAP/TWAP",
+   "concept": "vwap",
+   "rule": "Long while price is above the session average price, short while below.",
+   "plain": {
+    "full": {
+     "trades": 19694,
+     "trades_per_day": 8.24,
+     "win_rate": 20.2,
+     "avg_net_pct": -0.0185,
+     "total_net_pct": -364.14,
+     "profit_factor": 0.77,
+     "max_dd_pct": -363.93,
+     "losing_days_pct": 61.1
+    },
+    "test": {
+     "trades": 7616,
+     "trades_per_day": 7.84,
+     "win_rate": 20.2,
+     "avg_net_pct": -0.0227,
+     "total_net_pct": -173.01,
+     "profit_factor": 0.702,
+     "max_dd_pct": -172.22,
+     "losing_days_pct": 61.2
+    },
+    "verdict": "Lost money",
+    "test_net_by_cost": {
+     "0.00%": 55.47,
+     "0.03%": -173.01,
+     "0.05%": -325.33,
+     "0.08%": -553.81
+    },
+    "test_gross_profit_factor": 1.138,
+    "by_year": {
+     "2017": -44.53,
+     "2018": -46.49,
+     "2019": -24.33,
+     "2020": -4.26,
+     "2021": -36.59,
+     "2022": -34.94,
+     "2023": -44.29,
+     "2024": -44.48,
+     "2025": -55.34,
+     "2026": -28.9
+    }
+   },
+   "day_filter": {
+    "full": {
+     "trades": 9357,
+     "trades_per_day": 3.91,
+     "win_rate": 20.6,
+     "avg_net_pct": -0.0149,
+     "total_net_pct": -139.16,
+     "profit_factor": 0.799,
+     "max_dd_pct": -138.8,
+     "losing_days_pct": 28.6
+    },
+    "test": {
+     "trades": 3762,
+     "trades_per_day": 3.87,
+     "win_rate": 20.4,
+     "avg_net_pct": -0.0183,
+     "total_net_pct": -69.02,
+     "profit_factor": 0.737,
+     "max_dd_pct": -69.0,
+     "losing_days_pct": 29.1
+    },
+    "verdict": "Lost money",
+    "test_net_by_cost": {
+     "0.00%": 43.84,
+     "0.03%": -69.02,
+     "0.05%": -144.26,
+     "0.08%": -257.12
+    },
+    "test_gross_profit_factor": 1.25,
+    "by_year": {
+     "2017": -9.98,
+     "2018": -19.47,
+     "2019": -2.48,
+     "2020": -13.68,
+     "2021": -11.05,
+     "2022": -13.47,
+     "2023": -19.26,
+     "2024": -12.88,
+     "2025": -23.8,
+     "2026": -13.08
+    }
+   }
+  },
+  "heikin_ashi": {
+   "name": "Heikin Ashi colour",
+   "concept": "heikin-ashi",
+   "rule": "Long while the Heikin Ashi candle is green, short while red.",
+   "plain": {
+    "full": {
+     "trades": 43409,
+     "trades_per_day": 18.16,
+     "win_rate": 25.6,
+     "avg_net_pct": -0.0298,
+     "total_net_pct": -1295.58,
+     "profit_factor": 0.562,
+     "max_dd_pct": -1294.79,
+     "losing_days_pct": 82.6
+    },
+    "test": {
+     "trades": 17485,
+     "trades_per_day": 18.01,
+     "win_rate": 24.5,
+     "avg_net_pct": -0.031,
+     "total_net_pct": -542.62,
+     "profit_factor": 0.508,
+     "max_dd_pct": -541.55,
+     "losing_days_pct": 84.3
+    },
+    "verdict": "Lost money",
+    "test_net_by_cost": {
+     "0.00%": -18.07,
+     "0.03%": -542.62,
+     "0.05%": -892.32,
+     "0.08%": -1416.87
+    },
+    "test_gross_profit_factor": 0.975,
+    "by_year": {
+     "2017": -107.57,
+     "2018": -126.57,
+     "2019": -145.44,
+     "2020": -126.62,
+     "2021": -142.15,
+     "2022": -104.61,
+     "2023": -138.94,
+     "2024": -146.04,
+     "2025": -138.27,
+     "2026": -119.36
+    }
+   },
+   "day_filter": {
+    "full": {
+     "trades": 21292,
+     "trades_per_day": 8.91,
+     "win_rate": 24.8,
+     "avg_net_pct": -0.0297,
+     "total_net_pct": -631.97,
+     "profit_factor": 0.533,
+     "max_dd_pct": -631.47,
+     "losing_days_pct": 40.4
+    },
+    "test": {
+     "trades": 8800,
+     "trades_per_day": 9.06,
+     "win_rate": 23.9,
+     "avg_net_pct": -0.0302,
+     "total_net_pct": -265.48,
+     "profit_factor": 0.493,
+     "max_dd_pct": -265.21,
+     "losing_days_pct": 41.9
+    },
+    "verdict": "Lost money",
+    "test_net_by_cost": {
+     "0.00%": -1.48,
+     "0.03%": -265.48,
+     "0.05%": -441.48,
+     "0.08%": -705.48
+    },
+    "test_gross_profit_factor": 0.996,
+    "by_year": {
+     "2017": -33.74,
+     "2018": -73.74,
+     "2019": -62.7,
+     "2020": -71.65,
+     "2021": -71.93,
+     "2022": -52.73,
+     "2023": -70.5,
+     "2024": -71.96,
+     "2025": -70.01,
+     "2026": -53.02
+    }
+   }
+  }
+ }
+}
