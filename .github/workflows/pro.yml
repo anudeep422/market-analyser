@@ -8,7 +8,7 @@ on:
         required: true
         default: research
         type: choice
-        options: [research, daily, intraday, momentum, intralab, meanrev, srt_stocks, srt_halves, srt_today, pulse, decision]
+        options: [research, daily, intraday, momentum, intralab, meanrev, srt_stocks, srt_halves, srt_today, pulse, decision, indicators]
       symbols:
         description: "srt_today only: space-separated NSE symbols (blank = NIFTY 50)"
         required: false
@@ -23,7 +23,8 @@ on:
             "meanrev.py", "scripts/meanrev_research.py", "run-meanrev.txt",
             "srt.py", "scripts/srt_stock_research.py", "run-srt-stocks.txt",
             "india_pulse.py", "scripts/pulse_research.py", "run-pulse.txt",
-            "decision.py", "scripts/decision_research.py", "run-decision.txt"]
+            "decision.py", "scripts/decision_research.py", "run-decision.txt",
+            "indicator_lab.py", "scripts/indicator_research.py"]
   schedule:
     - cron: "47 10 * * 1-5"   # 16:17 IST Mon-Fri, after market close -> daily scan
     - cron: "23 3 * * 0"      # 08:53 IST Sunday -> full research refresh
@@ -63,6 +64,7 @@ jobs:
             elif echo "$changed" | grep -qE "^(intralab.py|scripts/intralab_research.py|run-intralab.txt)$"; then mode=intralab
             elif echo "$changed" | grep -qE "^(momentum.py|scripts/momentum_research.py|run-momentum.txt)$"; then mode=momentum
             elif echo "$changed" | grep -qE "^(intraday.py|scripts/intraday_research.py|run-intraday.txt)$"; then mode=intraday
+            elif echo "$changed" | grep -qE "^(indicator_lab.py|scripts/indicator_research.py)$"; then mode=indicators
             elif echo "$changed" | grep -qE "^(srt.py|scripts/srt_stock_research.py|run-srt-stocks.txt)$"; then mode=srt_stocks
             elif echo "$changed" | grep -qx "run-daily.txt"; then mode=daily
             else mode=research; fi
@@ -86,6 +88,8 @@ jobs:
             python scripts/meanrev_research.py
           elif [ "$mode" = "intralab" ]; then
             python scripts/intralab_research.py
+          elif [ "$mode" = "indicators" ]; then
+            python scripts/indicator_research.py
           elif [ "$mode" = "srt_stocks" ]; then
             python scripts/srt_stock_research.py
           elif [ "$mode" = "srt_today" ]; then
@@ -99,6 +103,7 @@ jobs:
             # keep the momentum list fresh: full research on Sundays, list on weekdays
             if [ "$mode" = "research" ]; then python scripts/momentum_research.py research || true
               python scripts/srt_stock_research.py || true
+              python scripts/indicator_research.py || true
             else python scripts/momentum_research.py now || true
               # SRT live journal: record today's SRT trades and day types (forward only, never rewritten)
               python scripts/srt_journal.py || echo "::warning::SRT journal failed"
@@ -108,7 +113,7 @@ jobs:
         run: |
           git config user.name "market-analyser-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add pro_stats.json intraday_stats.json momentum_stats.json intralab_stats.json meanrev_stats.json pulse_stats.json decision_stats.json srt_stock_stats.json srt_stock_halves.json srt_today.json reports/ 2>/dev/null || true
+          git add pro_stats.json intraday_stats.json momentum_stats.json intralab_stats.json meanrev_stats.json pulse_stats.json decision_stats.json srt_stock_stats.json indicator_stats.json srt_stock_halves.json srt_today.json reports/ 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes"
           else
