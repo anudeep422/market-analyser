@@ -126,6 +126,8 @@ def main():
            "nifty_best": best_n, "stock_best": best_s,
            "filter_improved": len(better), "filter_total": len(filt_rows),
            "filter_profitable": [r["label"] for r in profitable],
+           "filter_rows": [{"label": r["label"], "all": r["all"], "agree": r["agree"], "against": r["against"]}
+                           for r in filt_rows],
            "weights_top": dict(sorted(w.items(), key=lambda kv: -kv[1])[:10])}
     (ROOT / "pulse_stats.json").write_text(json.dumps(out, indent=2, default=str))
     REPORTS.mkdir(exist_ok=True)
@@ -149,6 +151,10 @@ def main():
         f"{', '.join(out['filter_profitable']) if out['filter_profitable'] else 'none'}.", "",
         "| Strategy | All trades | Only when NBP agrees | When NBP disagrees |", "|---|---|---|---|",
         *[f"| {r['label']} | {fmt(r['all'][1])} | {fmt(r['agree'][1])} | {fmt(r['against'][1])} |"
+          for r in filt_rows], "",
+        "### Same filter on the FIRST half (consistency check)", "",
+        "| Strategy | All trades | Only when NBP agrees | When NBP disagrees |", "|---|---|---|---|",
+        *[f"| {r['label']} | {fmt(r['all'][0])} | {fmt(r['agree'][0])} | {fmt(r['against'][0])} |"
           for r in filt_rows], "",
         "## Caveats", "",
         "- ~30 judged days is a small sample; one market mood can dominate.",
