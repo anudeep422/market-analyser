@@ -1,0 +1,271 @@
+{
+ "updated": "2026-12-08T00:06+00:00",
+ "start": "2026-12-07",
+ "days_recorded": 1,
+ "signals": {
+  "rsi": {
+   "name": "RSI 30/70",
+   "concept": "relative-strength-index",
+   "plain": {
+    "trades": 0,
+    "days": 1,
+    "backtest": {
+     "trades_per_day": 1.18,
+     "win_rate": 51.0,
+     "profit_factor": 0.581,
+     "avg_net_pct": -0.0552
+    }
+   },
+   "day_filter": {
+    "trades": 0,
+    "days": 1,
+    "backtest": {
+     "trades_per_day": 0.59,
+     "win_rate": 49.1,
+     "profit_factor": 0.534,
+     "avg_net_pct": -0.0581
+    }
+   }
+  },
+  "macd": {
+   "name": "MACD crossover",
+   "concept": "macd",
+   "plain": {
+    "trades": 7,
+    "days": 1,
+    "win_rate": 14.3,
+    "total_net_pct": -0.737,
+    "avg_net_pct": -0.1053,
+    "profit_factor": 0.189,
+    "gross_profit_factor": 0.276,
+    "max_dd_pct": 0.0,
+    "backtest": {
+     "trades_per_day": 5.89,
+     "win_rate": 32.6,
+     "profit_factor": 0.7,
+     "avg_net_pct": -0.0299
+    }
+   },
+   "day_filter": {
+    "trades": 0,
+    "days": 1,
+    "backtest": {
+     "trades_per_day": 2.96,
+     "win_rate": 32.7,
+     "profit_factor": 0.719,
+     "avg_net_pct": -0.0263
+    }
+   }
+  },
+  "ema_cross": {
+   "name": "EMA 9/21 crossover",
+   "concept": "moving-average",
+   "plain": {
+    "trades": 9,
+    "days": 1,
+    "win_rate": 11.1,
+    "total_net_pct": -0.953,
+    "avg_net_pct": -0.1059,
+    "profit_factor": 0.152,
+    "gross_profit_factor": 0.228,
+    "max_dd_pct": 0.0,
+    "backtest": {
+     "trades_per_day": 3.65,
+     "win_rate": 32.8,
+     "profit_factor": 0.886,
+     "avg_net_pct": -0.0129
+    }
+   },
+   "day_filter": {
+    "trades": 0,
+    "days": 1,
+    "backtest": {
+     "trades_per_day": 1.84,
+     "win_rate": 32.9,
+     "profit_factor": 0.931,
+     "avg_net_pct": -0.0071
+    }
+   }
+  },
+  "supertrend": {
+   "name": "Supertrend (10, 3)",
+   "concept": "supertrend",
+   "plain": {
+    "trades": 3,
+    "days": 1,
+    "win_rate": 33.3,
+    "total_net_pct": -0.436,
+    "avg_net_pct": -0.1455,
+    "profit_factor": 0.337,
+    "gross_profit_factor": 0.421,
+    "max_dd_pct": 0.0,
+    "backtest": {
+     "trades_per_day": 2.53,
+     "win_rate": 39.0,
+     "profit_factor": 0.955,
+     "avg_net_pct": -0.0063
+    }
+   },
+   "day_filter": {
+    "trades": 0,
+    "days": 1,
+    "backtest": {
+     "trades_per_day": 1.26,
+     "win_rate": 40.0,
+     "profit_factor": 1.005,
+     "avg_net_pct": 0.0006
+    }
+   }
+  },
+  "bollinger": {
+   "name": "Bollinger Bands (20, 2)",
+   "concept": "bollinger-bands",
+   "plain": {
+    "trades": 3,
+    "days": 1,
+    "win_rate": 66.7,
+    "total_net_pct": 0.117,
+    "avg_net_pct": 0.039,
+    "profit_factor": 1.506,
+    "gross_profit_factor": 2.028,
+    "max_dd_pct": 0.0,
+    "backtest": {
+     "trades_per_day": 2.85,
+     "win_rate": 54.1,
+     "profit_factor": 0.623,
+     "avg_net_pct": -0.0416
+    }
+   },
+   "day_filter": {
+    "trades": 0,
+    "days": 1,
+    "backtest": {
+     "trades_per_day": 1.46,
+     "win_rate": 52.5,
+     "profit_factor": 0.568,
+     "avg_net_pct": -0.0463
+    }
+   }
+  },
+  "stochastic": {
+   "name": "Stochastic 20/80",
+   "concept": "stochastic-oscillator",
+   "plain": {
+    "trades": 4,
+    "days": 1,
+    "win_rate": 25.0,
+    "total_net_pct": -0.002,
+    "avg_net_pct": -0.0005,
+    "profit_factor": 0.972,
+    "gross_profit_factor": 4.303,
+    "max_dd_pct": 0.0,
+    "backtest": {
+     "trades_per_day": 3.53,
+     "win_rate": 47.5,
+     "profit_factor": 0.485,
+     "avg_net_pct": -0.04
+    }
+   },
+   "day_filter": {
+    "trades": 0,
+    "days": 1,
+    "backtest": {
+     "trades_per_day": 1.75,
+     "win_rate": 47.4,
+     "profit_factor": 0.468,
+     "avg_net_pct": -0.0384
+    }
+   }
+  },
+  "orb": {
+   "name": "Opening range breakout (30 min)",
+   "concept": "opening-range",
+   "plain": {
+    "trades": 1,
+    "days": 1,
+    "win_rate": 100.0,
+    "total_net_pct": 0.044,
+    "avg_net_pct": 0.0444,
+    "profit_factor": null,
+    "gross_profit_factor": null,
+    "max_dd_pct": 0.0,
+    "backtest": {
+     "trades_per_day": 0.96,
+     "win_rate": 48.6,
+     "profit_factor": 0.972,
+     "avg_net_pct": -0.005
+    }
+   },
+   "day_filter": {
+    "trades": 0,
+    "days": 1,
+    "backtest": {
+     "trades_per_day": 0.48,
+     "win_rate": 46.4,
+     "profit_factor": 0.94,
+     "avg_net_pct": -0.0101
+    }
+   }
+  },
+  "vwap": {
+   "name": "Price vs VWAP/TWAP",
+   "concept": "vwap",
+   "plain": {
+    "trades": 23,
+    "days": 1,
+    "win_rate": 4.3,
+    "total_net_pct": -1.416,
+    "avg_net_pct": -0.0616,
+    "profit_factor": 0.166,
+    "gross_profit_factor": 0.32,
+    "max_dd_pct": 0.0,
+    "backtest": {
+     "trades_per_day": 7.84,
+     "win_rate": 20.2,
+     "profit_factor": 0.702,
+     "avg_net_pct": -0.0227
+    }
+   },
+   "day_filter": {
+    "trades": 0,
+    "days": 1,
+    "backtest": {
+     "trades_per_day": 3.87,
+     "win_rate": 20.4,
+     "profit_factor": 0.737,
+     "avg_net_pct": -0.0183
+    }
+   }
+  },
+  "heikin_ashi": {
+   "name": "Heikin Ashi colour",
+   "concept": "heikin-ashi",
+   "plain": {
+    "trades": 17,
+    "days": 1,
+    "win_rate": 17.6,
+    "total_net_pct": -0.962,
+    "avg_net_pct": -0.0566,
+    "profit_factor": 0.288,
+    "gross_profit_factor": 0.543,
+    "max_dd_pct": 0.0,
+    "backtest": {
+     "trades_per_day": 18.01,
+     "win_rate": 24.5,
+     "profit_factor": 0.508,
+     "avg_net_pct": -0.031
+    }
+   },
+   "day_filter": {
+    "trades": 0,
+    "days": 1,
+    "backtest": {
+     "trades_per_day": 9.06,
+     "win_rate": 23.9,
+     "profit_factor": 0.493,
+     "avg_net_pct": -0.0302
+    }
+   }
+  }
+ }
+}
