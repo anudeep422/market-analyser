@@ -1609,7 +1609,7 @@
     ]
   ],
   "now": {
-    "date": "2026-12-04",
+    "date": "2026-12-07",
     "market_ok": true,
     "hold": true,
     "stocks": [
@@ -1617,21 +1617,21 @@
       "AUROPHARMA",
       "BHEL",
       "FEDERALBNK",
-      "MOTHERSON",
       "TORNTPHARM",
+      "MOTHERSON",
+      "TITAN",
       "ADANIPORTS",
       "MARICO",
-      "TITAN",
       "BOSCHLTD",
-      "ZYDUSLIFE",
-      "TECHM",
       "ABB",
+      "TECHM",
       "TVSMOTOR",
-      "JSWSTEEL",
+      "ZYDUSLIFE",
       "INDHOTEL",
+      "JSWSTEEL",
       "PETRONET",
-      "KOTAKBANK",
       "APOLLOHOSP",
+      "SIEMENS",
       "COFORGE"
     ]
   }
