@@ -32,6 +32,8 @@ import intraday_risk as IR
 import liquidity_trap as LTR
 import public_mode as PUB
 import srt as SRT
+import srt_simple as SS
+import day_range as DR
 import learn as LEARN
 import india_pulse as IP
 import decision as DC
@@ -1315,6 +1317,11 @@ def page_intraday():
         levels = {"Opening range high": last["ORH"], "Opening range low": last["ORL"],
                   "Prev day high": last["PDH"], "Prev day low": last["PDL"],
                   "Prev day close": last["PDC"], **piv}
+        er = DR.expected_range(get_history(ticker, "6mo"), day, float(t["Open"].iloc[0]),
+                               float(t["High"].max()), float(t["Low"].min()))
+        if er:
+            levels["Expected high (normal move)"] = er["high"]
+            levels["Expected low (normal move)"] = er["low"]
 
         today_ist = pd.Timestamp.now(tz="Asia/Kolkata").normalize().tz_localize(None)
         session = "today" if day == today_ist else f"last session ({day:%a %d %b})"
@@ -1360,6 +1367,14 @@ def page_intraday():
             elif close < last["PDL"]:
                 pic.append("Below yesterday's low — weak day")
         st.markdown("**Today's picture:** " + " · ".join(pic))
+        if er:
+            used = er["used_pct"]
+            note = ("most of a normal day's move is already done — late breakouts often stall" if used >= 80 else
+                    "about half of a normal day's move so far" if used >= 40 else "still a small day so far")
+            st.info(f"**Normal-move limits ({session}):** ₹{er['low']:,.1f} – ₹{er['high']:,.1f} (the session's open ± one normal day's move). "
+                    f"It normally moves about {er['avg_pct']:.1f}% (≈ ₹{er['points']:,.1f}) in a day (last 20 sessions). "
+                    f"The high–low so far is {used:.0f}% of that: {note}. "
+                    "A guide, not a limit — big news days go further.")
 
         st.plotly_chart(intraday_chart(t, levels, set(show)), width="stretch")
 
@@ -1563,18 +1578,10 @@ def page_srt():
             stt = SRT.day_status(bars, ctx, day, x["params"])
             cx = ctx.loc[day]
             st.caption(f"Data: {x['src']} · last candle {stt['time']:%d %b %H:%M} IST")
-            if stt["position"] != "FLAT":
-                st.success(f"**In a {stt['position']} position** · trailing stop {stt['stop']:,.2f} · "
-                           f"{symbol} {stt['close']:,.2f}")
-            elif not stt["narrow"]:
-                st.info("**Sit-out day.** Today's CPR is wide versus the last 60 days. In our tests, trend-following "
-                        "signals worked worse on days like this, so SRT takes no trades. (It does not mean a quiet day.)")
-            elif not stt["trending"]:
-                st.warning("**Trend-friendly day, but price is choppy right now.** Waiting for a clean move "
-                           f"through the opening range ({stt['or_l']:,.2f} – {stt['or_h']:,.2f}).")
-            else:
-                st.info(f"**Trend-friendly day and price is moving cleanly.** Watching for a close above "
-                        f"{max(stt['or_h'], stt['twap']):,.2f} (BUY) or below {min(stt['or_l'], stt['twap']):,.2f} (SELL).")
+            dt = trades[trades.date == day]
+            sv = SS.simple_view(stt, int((bars.date == day).sum()), dt, x["params"], is_latest=(day == days[0] and day == pd.Timestamp.now(tz="Asia/Kolkata").normalize().tz_localize(None)), public=PUB.PUBLIC)
+            box = {"success": st.success, "error": st.error, "warning": st.warning, "info": st.info}[sv["kind"]]
+            box(f"### {symbol}: {sv['title']}\n" + "\n".join(f"{ln}  " for ln in sv["lines"]))
             k = st.columns(4)
             k[0].metric("Day type", "Trend-friendly" if stt["narrow"] else "Sit-out",
                         f"CPR width percentile {stt['cpr_pct']:.0f}", delta_color="off")
@@ -1589,7 +1596,6 @@ def page_srt():
             st.plotly_chart(srt_chart(b, cx, show_cpr, symbol), width="stretch")
             st.caption("Grey bands = no-trade regime (wide CPR or choppy). Signals appear at candle close; "
                        "the trade is taken at the next candle's open.")
-            dt = trades[trades.date == day]
             if len(dt):
                 st.dataframe(srt_trades_table(dt, False).style.format(precision=2),
                              hide_index=True, width="stretch")
