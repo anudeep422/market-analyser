@@ -4,6 +4,7 @@ Runs after the close each trading day (daily mode in .github/workflows/pro.yml).
 NIFTY 50 stocks it records, for each day since the journal started:
   * every SRT trade that day (entry/exit, points, net % after costs) -> reports/srt_journal.csv
   * the day type for every symbol, including days SRT stood aside   -> reports/srt_days.csv
+  * the basket paper trade: only the day's FIRST stock signal     -> reports/srt_basket_journal.csv
 and writes a summary vs the backtest's expectations             -> reports/srt_journal_summary.json
 
 Rules are the published SRT rules, unchanged. Nothing is back-filled before START: forward only.
@@ -31,6 +32,11 @@ REPORTS = ROOT / "reports"
 TRADES = REPORTS / "srt_journal.csv"
 DAYS = REPORTS / "srt_days.csv"
 SUMMARY = REPORTS / "srt_journal_summary.json"
+BASKET = REPORTS / "srt_basket_journal.csv"
+BASKET_START = "2026-12-11"   # rule fixed on 2026-12-10; only days after it count as live proof
+CAPITAL = 80_000              # paper account for the basket: whole capital in the one trade of the day
+BASKET_COLS = ["date", "symbol", "side", "entry_time", "entry", "exit_time", "exit", "shares",
+               "net_pct", "net_rupees", "note"]
 START = "2026-12-07"          # first trading day recorded (forward only)
 TRADE_COLS = ["date", "symbol", "kind", "side", "entry_time", "entry", "exit_time", "exit",
               "points", "gross_pct", "cost_pct", "net_pct"]
@@ -130,6 +136,31 @@ def stats(t: pd.DataFrame) -> dict:
             "max_dd_pct": round(float((eq - eq.cummax()).min()), 3) if len(eq) else 0.0}
 
 
+def basket(trades: pd.DataFrame, days: pd.DataFrame) -> pd.DataFrame:
+    """The basket paper trade: each day take only the first stock signal (earliest entry; tie -> narrower CPR).
+    Built only from the frozen journal files, so it can never change after the fact."""
+    rows = []
+    if days.empty:
+        return pd.DataFrame(columns=BASKET_COLS)
+    st = trades[trades.kind == "stock"] if len(trades) else trades
+    cpr = {(r.date, r.symbol): float(r.cpr_pct) for r in days[days.kind == "stock"].itertuples()}
+    for d in sorted(days[days.kind == "stock"].date.unique()):
+        t = st[st.date == d] if len(st) else st
+        if t.empty:
+            rows.append({"date": d, "symbol": "", "side": "", "entry_time": "", "entry": "", "exit_time": "",
+                         "exit": "", "shares": 0, "net_pct": 0.0, "net_rupees": 0.0, "note": "NO TRADE (no signal)"})
+            continue
+        t = t.assign(_c=[cpr.get((r.date, r.symbol), 999.0) for r in t.itertuples()])
+        x = t.sort_values(["entry_time", "_c", "symbol"]).iloc[0]
+        entry, net = float(x.entry), float(x.net_pct)
+        sh = int(CAPITAL // entry)
+        rows.append({"date": d, "symbol": x.symbol, "side": x.side, "entry_time": x.entry_time, "entry": x.entry,
+                     "exit_time": x.exit_time, "exit": x.exit, "shares": sh, "net_pct": round(net, 4),
+                     "net_rupees": round(sh * entry * net / 100, 2),
+                     "note": "paper trade" if d >= BASKET_START else "before rule was fixed (not counted)"})
+    return pd.DataFrame(rows, columns=BASKET_COLS)
+
+
 def summarize(trades: pd.DataFrame, days: pd.DataFrame) -> dict:
     out = {"updated": datetime.now(timezone.utc).isoformat(timespec="minutes"), "start": START,
            "days_recorded": int(days.date.nunique()) if len(days) else 0}
@@ -155,6 +186,16 @@ def summarize(trades: pd.DataFrame, days: pd.DataFrame) -> dict:
         a = json.loads(f.read_text()).get("aggregate", {}).get("srt", {})
         if a:
             exp["stock"] = {"source": "60-day stock test", "avg_net_pct_per_stock": a.get("avg_net_pct")}
+    b = basket(trades, days)
+    b = b[b.date >= BASKET_START]
+    bt = b[b.symbol != ""]
+    bs = stats(bt.assign(net_pct=bt.net_pct.astype(float))) if len(bt) else {"trades": 0}
+    bs.update({"days": int(len(b)), "no_trade_days": int((b.symbol == "").sum()),
+               "total_rupees": round(float(b.net_rupees.astype(float).sum()), 2) if len(b) else 0.0,
+               "capital": CAPITAL, "counted_from": BASKET_START})
+    out["basket"] = bs
+    exp["basket"] = {"source": "60-day test 2026-09-11..2026-12-10", "win_rate": 45.0,
+                     "avg_net_pct": 0.087, "profit_factor": 1.23, "max_dd_pct": -3.12}
     out["expected"] = exp
     return out
 
@@ -183,6 +224,9 @@ def main():
     trades.to_csv(TRADES, index=False)
     print(f"{TRADES.name}: +{len(trows)} trades (total {len(trades)})")
     days = append_new(DAYS, drows, DAY_COLS)
+    b = basket(trades, days)
+    b.to_csv(BASKET, index=False)
+    print(f"{BASKET.name}: {len(b)} days")
     summ = summarize(trades, days)
     SUMMARY.write_text(json.dumps(summ, indent=2))
     print(json.dumps(summ, indent=2))
