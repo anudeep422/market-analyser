@@ -1,14 +1,14 @@
 {
- "updated": "2026-12-08T22:08+00:00",
+ "updated": "2026-12-10T01:10+00:00",
  "start": "2026-12-07",
- "days_recorded": 2,
+ "days_recorded": 3,
  "signals": {
   "rsi": {
    "name": "RSI 30/70",
    "concept": "relative-strength-index",
    "plain": {
     "trades": 1,
-    "days": 2,
+    "days": 3,
     "win_rate": 100.0,
     "total_net_pct": 0.282,
     "avg_net_pct": 0.2818,
@@ -24,7 +24,7 @@
    },
    "day_filter": {
     "trades": 0,
-    "days": 2,
+    "days": 3,
     "backtest": {
      "trades_per_day": 0.59,
      "win_rate": 49.1,
@@ -37,13 +37,13 @@
    "name": "MACD crossover",
    "concept": "macd",
    "plain": {
-    "trades": 11,
-    "days": 2,
-    "win_rate": 36.4,
-    "total_net_pct": 0.39,
-    "avg_net_pct": 0.0354,
-    "profit_factor": 1.402,
-    "gross_profit_factor": 1.949,
+    "trades": 16,
+    "days": 3,
+    "win_rate": 43.8,
+    "total_net_pct": 0.532,
+    "avg_net_pct": 0.0333,
+    "profit_factor": 1.472,
+    "gross_profit_factor": 2.178,
     "max_dd_pct": 0.0,
     "backtest": {
      "trades_per_day": 5.89,
@@ -54,7 +54,7 @@
    },
    "day_filter": {
     "trades": 0,
-    "days": 2,
+    "days": 3,
     "backtest": {
      "trades_per_day": 2.96,
      "win_rate": 32.7,
@@ -67,14 +67,14 @@
    "name": "EMA 9/21 crossover",
    "concept": "moving-average",
    "plain": {
-    "trades": 11,
-    "days": 2,
-    "win_rate": 27.3,
-    "total_net_pct": -0.186,
-    "avg_net_pct": -0.0169,
-    "profit_factor": 0.835,
-    "gross_profit_factor": 1.163,
-    "max_dd_pct": 0.0,
+    "trades": 19,
+    "days": 3,
+    "win_rate": 15.8,
+    "total_net_pct": -1.407,
+    "avg_net_pct": -0.0741,
+    "profit_factor": 0.4,
+    "gross_profit_factor": 0.551,
+    "max_dd_pct": -1.222,
     "backtest": {
      "trades_per_day": 3.65,
      "win_rate": 32.8,
@@ -84,7 +84,7 @@
    },
    "day_filter": {
     "trades": 0,
-    "days": 2,
+    "days": 3,
     "backtest": {
      "trades_per_day": 1.84,
      "win_rate": 32.9,
@@ -97,14 +97,14 @@
    "name": "Supertrend (10, 3)",
    "concept": "supertrend",
    "plain": {
-    "trades": 5,
-    "days": 2,
-    "win_rate": 60.0,
-    "total_net_pct": 0.292,
-    "avg_net_pct": 0.0583,
-    "profit_factor": 1.443,
-    "gross_profit_factor": 1.739,
-    "max_dd_pct": 0.0,
+    "trades": 9,
+    "days": 3,
+    "win_rate": 33.3,
+    "total_net_pct": -0.539,
+    "avg_net_pct": -0.0599,
+    "profit_factor": 0.638,
+    "gross_profit_factor": 0.794,
+    "max_dd_pct": -0.831,
     "backtest": {
      "trades_per_day": 2.53,
      "win_rate": 39.0,
@@ -114,7 +114,7 @@
    },
    "day_filter": {
     "trades": 0,
-    "days": 2,
+    "days": 3,
     "backtest": {
      "trades_per_day": 1.26,
      "win_rate": 40.0,
@@ -127,13 +127,13 @@
    "name": "Bollinger Bands (20, 2)",
    "concept": "bollinger-bands",
    "plain": {
-    "trades": 5,
-    "days": 2,
-    "win_rate": 40.0,
-    "total_net_pct": -0.896,
-    "avg_net_pct": -0.1793,
-    "profit_factor": 0.28,
-    "gross_profit_factor": 0.354,
+    "trades": 8,
+    "days": 3,
+    "win_rate": 50.0,
+    "total_net_pct": -0.699,
+    "avg_net_pct": -0.0874,
+    "profit_factor": 0.464,
+    "gross_profit_factor": 0.612,
     "max_dd_pct": -1.013,
     "backtest": {
      "trades_per_day": 2.85,
@@ -144,7 +144,7 @@
    },
    "day_filter": {
     "trades": 0,
-    "days": 2,
+    "days": 3,
     "backtest": {
      "trades_per_day": 1.46,
      "win_rate": 52.5,
@@ -157,13 +157,13 @@
    "name": "Stochastic 20/80",
    "concept": "stochastic-oscillator",
    "plain": {
-    "trades": 6,
-    "days": 2,
-    "win_rate": 16.7,
-    "total_net_pct": -0.462,
-    "avg_net_pct": -0.077,
-    "profit_factor": 0.138,
-    "gross_profit_factor": 0.352,
+    "trades": 11,
+    "days": 3,
+    "win_rate": 45.5,
+    "total_net_pct": -0.348,
+    "avg_net_pct": -0.0316,
+    "profit_factor": 0.395,
+    "gross_profit_factor": 0.96,
     "max_dd_pct": -0.46,
     "backtest": {
      "trades_per_day": 3.53,
@@ -174,7 +174,7 @@
    },
    "day_filter": {
     "trades": 0,
-    "days": 2,
+    "days": 3,
     "backtest": {
      "trades_per_day": 1.75,
      "win_rate": 47.4,
@@ -187,14 +187,14 @@
    "name": "Opening range breakout (30 min)",
    "concept": "opening-range",
    "plain": {
-    "trades": 2,
-    "days": 2,
-    "win_rate": 50.0,
-    "total_net_pct": -0.135,
-    "avg_net_pct": -0.0676,
-    "profit_factor": 0.247,
-    "gross_profit_factor": 0.497,
-    "max_dd_pct": -0.18,
+    "trades": 3,
+    "days": 3,
+    "win_rate": 33.3,
+    "total_net_pct": -0.177,
+    "avg_net_pct": -0.059,
+    "profit_factor": 0.201,
+    "gross_profit_factor": 0.461,
+    "max_dd_pct": -0.221,
     "backtest": {
      "trades_per_day": 0.96,
      "win_rate": 48.6,
@@ -204,7 +204,7 @@
    },
    "day_filter": {
     "trades": 0,
-    "days": 2,
+    "days": 3,
     "backtest": {
      "trades_per_day": 0.48,
      "win_rate": 46.4,
@@ -217,14 +217,14 @@
    "name": "Price vs VWAP/TWAP",
    "concept": "vwap",
    "plain": {
-    "trades": 25,
-    "days": 2,
-    "win_rate": 12.0,
-    "total_net_pct": -0.688,
-    "avg_net_pct": -0.0275,
-    "profit_factor": 0.595,
-    "gross_profit_factor": 1.058,
-    "max_dd_pct": 0.0,
+    "trades": 39,
+    "days": 3,
+    "win_rate": 10.3,
+    "total_net_pct": -1.869,
+    "avg_net_pct": -0.0479,
+    "profit_factor": 0.357,
+    "gross_profit_factor": 0.63,
+    "max_dd_pct": -1.181,
     "backtest": {
      "trades_per_day": 7.84,
      "win_rate": 20.2,
@@ -234,7 +234,7 @@
    },
    "day_filter": {
     "trades": 0,
-    "days": 2,
+    "days": 3,
     "backtest": {
      "trades_per_day": 3.87,
      "win_rate": 20.4,
@@ -247,13 +247,13 @@
    "name": "Heikin Ashi colour",
    "concept": "heikin-ashi",
    "plain": {
-    "trades": 35,
-    "days": 2,
-    "win_rate": 17.1,
-    "total_net_pct": -1.456,
-    "avg_net_pct": -0.0416,
-    "profit_factor": 0.46,
-    "gross_profit_factor": 0.788,
+    "trades": 49,
+    "days": 3,
+    "win_rate": 24.5,
+    "total_net_pct": -1.357,
+    "avg_net_pct": -0.0277,
+    "profit_factor": 0.57,
+    "gross_profit_factor": 1.052,
     "max_dd_pct": -0.494,
     "backtest": {
      "trades_per_day": 18.01,
@@ -264,7 +264,7 @@
    },
    "day_filter": {
     "trades": 0,
-    "days": 2,
+    "days": 3,
     "backtest": {
      "trades_per_day": 9.06,
      "win_rate": 23.9,

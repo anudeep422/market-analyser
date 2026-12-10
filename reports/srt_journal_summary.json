@@ -1,23 +1,23 @@
 {
-  "updated": "2026-12-08T22:08+00:00",
+  "updated": "2026-12-10T01:10+00:00",
   "start": "2026-12-07",
-  "days_recorded": 2,
+  "days_recorded": 3,
   "index": {
     "trades": 0,
-    "symbol_days": 2,
+    "symbol_days": 3,
     "trend_day_pct": 0.0,
     "stood_aside_pct": 100.0
   },
   "stock": {
-    "trades": 41,
-    "win_rate": 34.1,
-    "avg_net_pct": -0.2866,
-    "total_net_pct": -11.751,
-    "profit_factor": 0.309,
-    "max_dd_pct": -6.171,
-    "symbol_days": 100,
-    "trend_day_pct": 48.0,
-    "stood_aside_pct": 64.0
+    "trades": 72,
+    "win_rate": 26.4,
+    "avg_net_pct": -0.3324,
+    "total_net_pct": -23.933,
+    "profit_factor": 0.245,
+    "max_dd_pct": -18.353,
+    "symbol_days": 150,
+    "trend_day_pct": 51.3,
+    "stood_aside_pct": 60.0
   },
   "expected": {
     "index": {
