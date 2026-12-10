@@ -260,7 +260,7 @@ if quick.strip() and quick != st.session_state.get("_last_quick"):
     st.session_state["_last_quick"] = quick
     st.session_state["symbol"] = quick.strip().upper()
     st.session_state["page"] = "Stock analysis"
-page = st.sidebar.radio("Go to", format_func=PUB.page_label, options=["Market overview", "🚦 Can I buy this?", "📚 Learn", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
+page = st.sidebar.radio("Go to", format_func=PUB.page_label, options=["☀️ Morning briefing", "Market overview", "🚦 Can I buy this?", "📚 Learn", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
 if PUB.PUBLIC:
     st.sidebar.info(PUB.NOTICE)
 st.sidebar.toggle("Demo data (offline)", key="demo",
@@ -2283,6 +2283,67 @@ def page_momentum():
 
 # ------------------------------------------------------------------ learn page
 
+@st.cache_data(ttl=900, show_spinner="Collecting global cues and news…")
+def _brief_live(_key: str) -> dict:
+    import morning_brief as MB
+    return MB.build()
+
+
+def page_brief():
+    import morning_brief as MB  # noqa: F401
+    st.title("☀️ Morning briefing")
+    st.caption("Global cues, news headlines and today's NIFTY levels in one place. "
+               "Made automatically every weekday at about 08:35 IST.")
+    today = pd.Timestamp.now(tz="Asia/Kolkata")
+    f = Path(__file__).resolve().parent / "reports" / "morning_brief.json"
+    b = json.loads(f.read_text()) if f.exists() else None
+    fresh = st.button("🔄 Refresh now", help="Collect the latest cues and news (takes about a minute).")
+    if fresh or b is None or b.get("date") != today.strftime("%Y-%m-%d"):
+        try:
+            b = _brief_live(today.strftime("%Y-%m-%d %H") + ("r" if fresh else ""))
+        except Exception as e:  # noqa: BLE001
+            if b is None:
+                st.error(f"Could not build the briefing: {e}")
+                return
+            st.warning("Could not refresh; showing the last saved briefing.")
+    st.caption(f"Made at {b['made_at']} IST")
+
+    m = b.get("mood", {})
+    box = {"positive": st.success, "negative": st.error}.get(m.get("label"), st.info)
+    box(f"**Overall mood: {m.get('label', 'mixed').upper()}** · {m.get('positive', 0)} good signs, "
+        f"{m.get('negative', 0)} bad signs\n\n{m.get('text', '')}")
+
+    lv = b.get("nifty") or {}
+    if lv:
+        st.subheader("📍 NIFTY levels for today")
+        tf = lv.get("trend_friendly")
+        (st.success if tf else st.warning)(
+            f"CPR width rank **{lv.get('cpr_pct')}%** → "
+            + ("**trend-friendly day** (SRT may trade)" if tf else "**sit-out day** (SRT stays out)"))
+        st.table(pd.DataFrame([
+            ["R2", lv["r2"]], ["R1 (resistance)", lv["r1"]], ["CPR top", lv["cpr_high"]], ["Pivot", lv["pivot"]],
+            ["CPR bottom", lv["cpr_low"]], ["S1 (support)", lv["s1"]], ["S2", lv["s2"]],
+            ["Yesterday close", lv["prev_close"]]], columns=["Level", "Price"]).set_index("Level")
+            .style.format("{:,.2f}"))
+        st.caption(f"Based on {lv['based_on']}: high {lv['prev_high']:,.2f}, low {lv['prev_low']:,.2f}.")
+
+    icon = {"positive": "🟢", "negative": "🔴", "neutral": "⚪"}
+    if b.get("cues"):
+        st.subheader("🌍 Global cues")
+        st.caption("Last day's change. Green = usually good for Indian stocks, red = usually bad.")
+        st.dataframe(pd.DataFrame([{"": icon[c["effect"]], "Market": c["name"], "Last": c["last"],
+                                    "Change %": c["change_pct"], "As of": c["as_of"]} for c in b["cues"]]),
+                     hide_index=True, width="stretch")
+    for name, rows in (b.get("news") or {}).items():
+        st.subheader(("🇮🇳 India" if name == "India" else "🌐 Global") + " news")
+        if not rows:
+            st.caption("No headlines collected.")
+        for n in rows:
+            st.markdown(f"{icon[n['mood']]} [{n['title']}]({n['link']}) · *{n['source']} {n['time']}*")
+    st.caption("ℹ️ The 🟢/🔴 marks on headlines come from simple keyword rules, not real understanding. "
+               "Read the headline yourself before deciding. For learning only — not investment advice.")
+
+
 def page_learn():
     st.title("📚 Learn")
     st.markdown(LEARN.INTRO)
@@ -2577,7 +2638,8 @@ if page == "Market overview":
         + '</div>', unsafe_allow_html=True)
     st.caption("All terms, strategies and safety rules: **📚 Learn** in the menu.")
 
-{"🚦 Can I buy this?": page_decide,
+{"☀️ Morning briefing": page_brief,
+ "🚦 Can I buy this?": page_decide,
  "📚 Learn": page_learn,
  "Market overview": page_overview,
  "Stock analysis": page_stock,
