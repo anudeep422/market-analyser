@@ -1,0 +1,42 @@
+name: Morning briefing
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["morning_brief.py", "scripts/morning_brief.py", ".github/workflows/brief.yml"]
+  schedule:
+    - cron: "4 3 * * 1-5"    # 08:34 IST Mon-Fri, before the pre-open
+    - cron: "38 3 * * 1-5"   # 09:08 IST backup (GitHub schedules can start late or be skipped)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: brief-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install pandas numpy yfinance
+      - name: Build briefing
+        run: python scripts/morning_brief.py
+      - name: Commit
+        run: |
+          git config user.name "market-analyser-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add reports/morning_brief.json
+          if git diff --cached --quiet; then echo "No changes"; else
+            git commit -m "Morning briefing $(TZ=Asia/Kolkata date +%F)"
+            git pull --rebase
+            git push
+          fi
