@@ -1609,30 +1609,30 @@
     ]
   ],
   "now": {
-    "date": "2026-12-08",
+    "date": "2026-12-11",
     "market_ok": true,
     "hold": true,
     "stocks": [
       "DIVISLAB",
       "AUROPHARMA",
-      "BHEL",
       "FEDERALBNK",
       "MOTHERSON",
+      "BHEL",
       "TORNTPHARM",
-      "BOSCHLTD",
       "TITAN",
       "MARICO",
-      "TECHM",
+      "BOSCHLTD",
       "TVSMOTOR",
       "ADANIPORTS",
       "ABB",
+      "TECHM",
       "ZYDUSLIFE",
-      "INDHOTEL",
-      "PETRONET",
       "ICICIBANK",
-      "JSWSTEEL",
-      "EICHERMOT",
-      "INDUSINDBK"
+      "PETRONET",
+      "KOTAKBANK",
+      "INDHOTEL",
+      "DRREDDY",
+      "SUNPHARMA"
     ]
   }
 }
