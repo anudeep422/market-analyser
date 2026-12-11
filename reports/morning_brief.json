@@ -1,28 +1,28 @@
 {
-  "made_at": "2026-12-12 00:47",
+  "made_at": "2026-12-12 01:33",
   "date": "2026-12-12",
   "cues": [
     {
       "name": "S&P 500 (US)",
       "symbol": "^GSPC",
-      "last": 7093.11,
-      "change_pct": 0.66,
+      "last": 7078.08,
+      "change_pct": 0.45,
       "as_of": "2026-12-11",
       "effect": "positive"
     },
     {
       "name": "Nasdaq (US tech)",
       "symbol": "^IXIC",
-      "last": 23620.36,
-      "change_pct": 1.23,
+      "last": 23585.56,
+      "change_pct": 1.08,
       "as_of": "2026-12-11",
       "effect": "positive"
     },
     {
       "name": "Dow Jones (US)",
       "symbol": "^DJI",
-      "last": 49209.63,
-      "change_pct": 0.12,
+      "last": 49127.14,
+      "change_pct": -0.04,
       "as_of": "2026-12-11",
       "effect": "neutral"
     },
@@ -53,16 +53,16 @@
     {
       "name": "Brent crude oil",
       "symbol": "BZ=F",
-      "last": 83.41,
-      "change_pct": -7.51,
+      "last": 82.94,
+      "change_pct": -8.03,
       "as_of": "2026-12-11",
       "effect": "positive"
     },
     {
       "name": "US dollar index",
       "symbol": "DX-Y.NYB",
-      "last": 105.5,
-      "change_pct": -0.16,
+      "last": 105.51,
+      "change_pct": -0.15,
       "as_of": "2026-12-11",
       "effect": "neutral"
     },
@@ -77,16 +77,16 @@
     {
       "name": "US 10-year yield",
       "symbol": "^TNX",
-      "last": 4.9,
-      "change_pct": -0.65,
+      "last": 4.89,
+      "change_pct": -0.77,
       "as_of": "2026-12-11",
       "effect": "positive"
     },
     {
       "name": "Gold",
       "symbol": "GC=F",
-      "last": 3747.5,
-      "change_pct": 0.05,
+      "last": 3741.4,
+      "change_pct": -0.12,
       "as_of": "2026-12-11",
       "effect": "neutral"
     },
@@ -168,68 +168,68 @@
     ],
     "Global": [
       {
-        "title": "Fed’s Goolsbee Warns More Aggressive Interest Rate Hikes May Be Needed",
-        "source": "Barron's",
-        "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOc01qSEJMYVJ1ME9UMEZ3ZWpRVno0VFJLTTFNeW42dEUtbG5mVlU4dGJQNXJCR0hSdVA1QnVLZVRmS2JaWnRwSE1QclJhY2pwdi15UmU4c0t3WW5neVhfcld2SGZJTHRaa29CMTFzX3lvSjZJeDdDRFdUbmdLdUJ1aVZfcVNZcEpnbGFTcA?oc=5",
-        "time": "12 Dec 00:40",
+        "title": "Fed’s Waller Says He Read Trump’s Email, Deleted It",
+        "source": "Bloomberg.com",
+        "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNNFlURGxDai1qOHduWFViUmFRWXV4c0owQkdjZGU0cmhwTTRia3liSFhqM1dWWk9JVURiZ01jd1lkRVdacXZGLTVnS2ZfNFZEa3lUdDY2RVIzZjlLNGNuTjJhM2VNSU5ZaUdMODdvbU5OY3RvbWE5QktscFp4LVZIeDJZdGU5clNzNXFscFpjUjV5bzcwMXpKemotY1VTQ1d2cW5r?oc=5",
+        "time": "12 Dec 01:05",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
+        "title": "Fed Officials Differ On Pace Of Rate Hikes As Inflation Risks Persist",
+        "source": "Forbes Middle East",
+        "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQSmFNYnpKZGRBRXB0cE03eGFvalRrTWRodDVkWnBra1FCQURuY3FiWlpHemtpYzA0TXM5Y29BcWUybmxyMVdEdzhFZDV1UFl3ZnhaajVaY0xJQU9SV01lajM0YThJWi1mazF0WjNwc3AwMXR0R3R3cEoyWUFhSXI2ckZWV1BVaEZOZFlCNk9yT3d1MDNnQzdreW12VkJCNm9idG5Hcko1bEJBbHNaT3BWOTFjX3NMeWtLLUlub3Rn?oc=5",
+        "time": "12 Dec 01:04",
         "mood": "negative",
-        "score": -4
+        "score": -3
       },
       {
-        "title": "Daily Summary: Tech leads Wall Street rebound as oil and gas plunge",
-        "source": "XTB.com",
-        "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPZWJ1amhPYUdJVDNlOWZQV2FkaWtHUTV6U0FOd3NGNTYydnE4MnJ0dW1YRENkTU9ObWlrWTQ3SUJEQ1NKcVVPcExlYWFBa2dJLWJIVkNzZmNhRlZSQlczUDFyWnB4dVBmV01BU0REejdocmVKa0VWMEtjUzBaSjBJVmh2SkJjZFkyaWNwZzJ2M3lqUHVCV08zb3ZTV2VYSVFEb3ZiUWx5c2tud1ZyaGF1Tl9QVGJnVDRXTi1KZGhCdzE?oc=5",
-        "time": "12 Dec 00:37",
-        "mood": "negative",
-        "score": -1
-      },
-      {
-        "title": "Fed may need to get more aggressive if inflation worsens, Goolsbee says",
-        "source": "Kitco",
-        "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxORXFjcFlUWE5uRU5ESmQ4Q1RfSkx4b3pycTNTckxNZkhJSlBRMzZrZVR5cWpwOGRpMFFaaFc4cHpjWjJRb1pIMnhYNGx1TmpxTHNJV0FqVXhRTHpEQ2lLQXdrakRFQ1B4NkVvUDV1NzhVV0JXY3BjRzBlOFZWVHUwMDBwNnVoNE5TQzYtbFZTWGRzaFdud3BaUVpBYV80MVlEVlUxZ0plbExkYUlxYVJsWmw1TGE3dmstakE?oc=5",
-        "time": "12 Dec 00:23",
-        "mood": "negative",
-        "score": -1
-      },
-      {
-        "title": "White House to proceed with hearing for Fed's Cook despite lawyer's objections | Hindustan Times",
-        "source": "Hindustan Times",
-        "link": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQX0ZkdjNCbWVrdWhSNnFrTGpDX0k4Tmt3ZHpOVklhYU5mWG9BUmVnbGgzXzRTZmVIXzZ6V21aeEV3NUc5TFRjVFI5ODJoWjhtZWEtd0hLUXdMUVYwX0ZXQUFOY2Vub21ZMWZBNVRiLV95S3RYcDJsLTdnemt4cjNLZTBkMGZZZFp4MmNTckZUUm1aZkNpWkgwZmdvczFtaUNrcWdSaDNESEVmZTZnS2JTUHI4aERVOUlidHJOQ0gyV29FS05sZDF2c0IwMUZnZ0ptYjhTLTdOdWQtaFNpU0twVmJ6Z9IB6AFBVV95cUxPQW94RlBpU3ZhYXBMRG5GR0d1RkxCX2tGeU9NVGJWTjZWMGlZa1p5eFcxT1h5TjlZbzRRc2k3VUFIYkl6UGhOeXpOeWFWSVJkWlc3cnZNSDZTLWxPb2xBeXlUaXNGZjhZX1dqTUJYRi1qRUprZHVzRld2d2xfMGU0TGJJaWFKYV9YNDJlT2JneWJ5ekdHN1libVViVlctOFhXYzZYMGxKQ1k4ZERTUkJNUDFIWG9pX1A5U1RCRktrYkJYcmlJYUllRTlEcjdHZ0duSWxfd2hCd2N0V0ZWcU9YaFFPeEdYMy1R?oc=5",
-        "time": "12 Dec 00:21",
-        "mood": "neutral",
-        "score": 0
-      },
-      {
-        "title": "China aluminum hits 18-month low after Fed move, off-season",
-        "source": "Shanghai Metals Market",
-        "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPeTFpSk5NMGJnd1cxOFYwV0xTMkdlU2d0M1AzS2o2UldxZTZvTEpQREw3N3ZJLUU1WGpFNHowZm1TcmRKTEZnUHEtdnROeDNSLUM0ZWlTanFXTkNpallxVFRlYnFsVkhBcEUzZ3JKRE5EaDVxQnF1MllMSHRRR1JCd2d6U3Z2a0wwdlRDYVNSYU5NTmRpa3EwSy1QbnFTNW1yX3h6cmpmLWFqMno3RmNvZzBRVGJMcU11R0dQblNzUVpBYWFJTktvUmpoQzlCZw?oc=5",
-        "time": "12 Dec 00:19",
-        "mood": "neutral",
-        "score": 0
-      },
-      {
-        "title": "S&P 500 Forecast: Fed Hike and Tech Selling Put 7,000 in Focus",
-        "source": "FXEmpire",
-        "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPeC1JLWZNMWNCOHBleXlhTzl3eFNNTlhmVzRDYVUzQ2pBQjNVLUpzbF9aUTUydy1xSEZTQms5SGxBSElvVll6SWd4a19jdERfODFqTHdWVEE4VWl1NC1tcER5d3hhazBPdHAyU2p5X2hZdmtOY3pkem40Tnh6ZXZOeUZaYnFnSXotU1FrVnFPbGd2c00yWXRaMFI5dWJWWE5kSzVyTnB0cThTVzRjMkNR?oc=5",
-        "time": "12 Dec 00:18",
-        "mood": "neutral",
-        "score": 0
-      },
-      {
-        "title": "Gold Weekly Forecast: Fed Rate Outlook Threatens a Recovery in Gold",
-        "source": "FXEmpire",
-        "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNeXZuSENpbzJJdHQtWTR0NlhlWjVHeExES1VfeWZNbHhHcmNvcFF1eTlRTTQ1VWI1N251Qkt2bW02aTlhbHE5dm1SaWNJNkdtZVdOOVJaRzlaQVljS3hJZmV6SldvQWRrY0M5ZklYbXhIMHA2U0RqaHlHYV8tWnNmdG5HN1V1bW9vakZNODBPNlQzRGtEdW42SklYVVdlVk14SEZaTE9SbktDQ3I0YTBMUE05QXB3ZVhm?oc=5",
-        "time": "12 Dec 00:16",
-        "mood": "neutral",
-        "score": 0
-      },
-      {
-        "title": "Crude Prices Plunge to 4-Month Low With A Focus on 2027 Surplus",
+        "title": "Here's Where Wall Street Analysts Think QQQ Is Headed Next Year",
         "source": "Nasdaq",
-        "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNbUNrLUN1UXdBck4ySndPUGw1NDZIeEdjYnc0WFlDN2N6czhCY2x0aHdpNjFjWjdfUDU0Rng1V0NGUkQ3b1puTXFwY0pIM01ITTNIRmNXcV9VbXV6MUxfUUxIbGtkTGZULXdRbUktMGtHMkNsTjNzcDFkajMyU1BqcnR6cXE3QWloUUE?oc=5",
-        "time": "12 Dec 00:13",
+        "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQeml2ZHY4N2hyR05RTzRzT0ZIVTJVVGk3RXYxWEdFRm1GQU9Mc09hWEJOTVhYUU8xQ1pnX0dpMDg2V1VoVEw4N0d2V2Q3UlRQUWZoU1VXVldsUzRuM0lhb0JUWjZ1bnphWjRYYW9MYzYxSXUwMjU4OGhCMENubW1zVTlJVzRvR0pOZGF1WnFueERXeU1LZWc?oc=5",
+        "time": "12 Dec 00:52",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
+        "title": "Oil Tumbles Amid Broader Risk-Off Mood, Supply Outlook",
+        "source": "WSJ",
+        "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNWmt4WEtONFZDejJmcVRjS3N2dHpqU0FObVpldW1nRHZMUEFORElyMlZKY3BYZVhmM2p2Nm9FQURmcHRCRmZnT0NsaFdOVE9MN2NUVkZwQUtyNFBDYUxLOFd4MldqZEYzcnd3Ml9uME8wSWM2Rml4RXVrQkd0dGdwNkllSzVPWkRvM09IUnAzZWpkRmZkeXdDLW0yMzF4bmxCNDE0ZA?oc=5",
+        "time": "12 Dec 00:48",
         "mood": "negative",
-        "score": -2
+        "score": -1
+      },
+      {
+        "title": "Fed's Cook says financial system resilient amid volatility",
+        "source": "Reuters",
+        "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQcTQ5ZEF2Um9jaUtiVVlNT0U1Nk8zUWN3aVhaV3BVVHlVcHNTODJUT2w0Rzk5dVl0YjZxTEI5NDBmc1Y1VFI4Z0hITzVVMTREUmlQek1KaVVvNnJXSEdzMjJDb3o0dW9adkJBV1cwZUVFenNSNVlyYVZBUVVhUkUxWHBNcl93SkxjeHQzWE16aDFSM1NNcWdWSHJxVGVUY2J0UVVXcw?oc=5",
+        "time": "12 Dec 00:47",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
+        "title": "Broadcom Is Emerging as Wall Street’s New Favorite AI Chip Stock",
+        "source": "Barron's",
+        "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQdjREYlprQW9KcmxSTkkxcmpFdmt6RnUxOWF0eVBWMm1qRElLOW5IaHU5MVh4NVlIcGNUcTRwSUV1OUR5WDA1bFY2bXR4cENac0NzWk9qR1JMZjRzT282dkoxQVB0ZzVBcUdnMmgwN1UzNDNLR1QwdHkwTEJDVzluU1U4ckZVM1ll?oc=5",
+        "time": "12 Dec 00:46",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
+        "title": "FED GOV WALLER Q&A: KEEP MAKING THE MISTAKE OF THINKING SHOCKS WILL ROLL OFF; AFTER ANOTHER AND ANOTHER, HAVE DIFFERENT VIEW",
+        "source": "TradingView",
+        "link": "https://news.google.com/rss/articles/CBMijAJBVV95cUxNYVBfNTlIcjNjSS1aR1M2REhXcjNsek1LNFVXZmdUc3NBR1BtbjRiQjBtNl9ORUdtdFU2ZHlZVGNDNm1LRVZWb2MtRnRwX0JJaDM1Y3hnNm1Vd0tpbEh5M3M0SlJJQWFRRkxiRlpEbllmdjlvWjJvV0M3dHFUUnVrOFlKTUpHODAtczVCTDZ4dTNoX2tia3FGbmZfb2UzdWJvN0hQRkhmaElmQ3MxTE1nMXY4WXZWc1k0dV9RUVF0aElKS0E2aWw2dU0za0hTQlVhRmJUMVBic0ZnTHlpQll5U2sxMEJXZ2xfVUIya3pIdDZSQVVyTW9ZdUhJZEFObGQ2VU5FOFp1X3NlbGpL?oc=5",
+        "time": "12 Dec 00:46",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
+        "title": "Fed's Cook: Continuous Improvement in Financial Stability Analysis",
+        "source": "Forex Factory",
+        "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQdDBELVN2NHhDVFMxMUpTNG80c0lTSC1VejhyRFZmY0xkUlRkQnFkcFdBSXRZV3JFdmljQW9RcjNSMGtXc0tYNi0zTmVxNHhUdGlLeWxPVlJTRnhOeTljNlFoYlc3OTZNSFR6NlE2VW82cE05Qzd3OTV1UjRmaHdZSjdxV3hVczRzSUlpb2pZcHgyR2o1Qm8tY3laaDVucXluSkR0Yk5jaHFuUdIBrwFBVV95cUxOdW1Bb2pqWVFZbzJuTzNZQVgyRkJsOGZkemFxdjdpOE1IQnNHdHVCY2JVa3pELUpoZUY3czlJWHVSY2hyMy1VMEtCMXUyUEdtSkkyU0dBUmtZWEdyb19XQU5pRVFVNEZtcHRvb3hMSWhHZ1psd19FN3R4Q01pOTRDQ1RIM1o3NkQ5Q1J1aGpwb2V1XzhlSmtCSWlhSGhSNnAxcE5YQnJadDRvSFJXYnNB?oc=5",
+        "time": "12 Dec 00:45",
+        "mood": "neutral",
+        "score": 0
       }
     ]
   },
@@ -249,9 +249,9 @@
     "trend_friendly": false
   },
   "mood": {
-    "label": "mixed",
+    "label": "positive",
     "positive": 8,
-    "negative": 6,
-    "text": "Mixed cues. No clear direction from the news; let the first 30 minutes show the way."
+    "negative": 4,
+    "text": "Mostly good cues. A higher start is more likely, but the open can still reverse."
   }
 }
