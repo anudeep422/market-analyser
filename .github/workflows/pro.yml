@@ -109,6 +109,8 @@ jobs:
               python scripts/srt_journal.py || echo "::warning::SRT journal failed"
               # paper-trade every tested indicator signal on NIFTY (forward only, never rewritten)
               python scripts/signal_journal.py || echo "::warning::Signal journal failed"
+              # swing trend paper journal (forward only, never rewritten)
+              python scripts/swing_journal.py || echo "::warning::Swing journal failed"
             fi
           fi
       - name: Commit results
