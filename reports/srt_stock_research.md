@@ -1,72 +1,72 @@
 # SRT on NIFTY 50 stocks — 60-day test
 
-50 stocks · 5-minute bars ≈ 2026-09-07 → 2026-12-04 · cost 0.10% per round trip (SRT rules unchanged from the NIFTY version; monthly expiry rule). **60 days is a thin sample** — it can rule a stock out but cannot prove one is good.
+50 stocks · 5-minute bars ≈ 2026-09-15 → 2026-12-11 · cost 0.10% per round trip (SRT rules unchanged from the NIFTY version; monthly expiry rule). **60 days is a thin sample** — it can rule a stock out but cannot prove one is good.
 
 ## All stocks (average per stock)
 
 | System | Avg net % | Avg max drawdown % | Total trades | Stocks with profit |
 |---|---|---|---|---|
-| **SRT** | -0.38 | -3.55 | 1,199 | 21 / 50 |
-| Heikin Ashi flip | -106.91 | -105.30 | 54,735 | 0 / 50 |
-| Heikin Ashi 3-confirm | -41.33 | -41.44 | 24,036 | 0 / 50 |
+| **SRT** | -0.63 | -3.86 | 1,188 | 21 / 50 |
+| Heikin Ashi flip | -107.39 | -106.07 | 54,843 | 0 / 50 |
+| Heikin Ashi 3-confirm | -41.07 | -42.12 | 24,020 | 0 / 50 |
 
 SRT lost less than Heikin Ashi 3-confirm on **50 of 50** stocks.
 
-Verdicts: held up 19 · only at low cost (0.05%) 9 · lost money 22 · too few trades (<5) 0
+Verdicts: held up 17 · only at low cost (0.05%) 13 · lost money 20 · too few trades (<5) 0
 
 ## Per stock
 
 | Stock | Verdict | SRT trades | SRT win % | SRT net % | SRT net @0.05% | SRT max DD % | HA 3-confirm net % | HA flip net % |
 |---|---|---|---|---|---|---|---|---|
-| RELIANCE | held up | 33 | 52 | +8.10 | +9.75 | -2.18 | -46.27 | -101.78 |
-| DRREDDY | held up | 18 | 67 | +7.88 | +8.78 | -1.12 | -44.11 | -93.82 |
-| ETERNAL | held up | 21 | 57 | +6.66 | +7.71 | -2.82 | -14.85 | -107.18 |
-| ADANIPORTS | held up | 27 | 52 | +5.65 | +7.00 | -1.75 | -41.09 | -109.91 |
-| ICICIBANK | held up | 21 | 62 | +4.07 | +5.12 | -1.74 | -29.14 | -103.96 |
-| ONGC | held up | 29 | 48 | +3.48 | +4.93 | -3.95 | -41.11 | -102.45 |
-| TMPV | held up | 28 | 54 | +3.12 | +4.52 | -4.35 | -11.51 | -80.30 |
-| EICHERMOT | held up | 22 | 32 | +3.10 | +4.20 | -1.73 | -39.95 | -101.55 |
-| TRENT | held up | 19 | 47 | +2.89 | +3.84 | -1.57 | -32.23 | -103.56 |
-| SBIN | held up | 24 | 54 | +2.79 | +3.99 | -3.31 | -36.03 | -108.64 |
-| WIPRO | held up | 18 | 56 | +2.77 | +3.67 | -1.64 | -35.80 | -105.41 |
-| HINDUNILVR | held up | 23 | 48 | +2.55 | +3.70 | -1.93 | -49.52 | -105.06 |
-| TITAN | held up | 14 | 43 | +2.28 | +2.98 | -1.38 | -43.10 | -113.29 |
-| M&M | held up | 25 | 52 | +1.76 | +3.01 | -3.60 | -37.97 | -98.78 |
-| MAXHEALTH | held up | 22 | 59 | +1.64 | +2.74 | -1.89 | -37.61 | -139.34 |
-| HCLTECH | held up | 32 | 44 | +1.60 | +3.20 | -4.40 | -25.96 | -95.14 |
-| BAJAJ-AUTO | held up | 19 | 47 | +1.38 | +2.33 | -2.23 | -40.83 | -119.42 |
-| HINDALCO | held up | 22 | 36 | +1.25 | +2.35 | -1.60 | -32.53 | -104.95 |
-| TATASTEEL | held up | 21 | 52 | +1.06 | +2.12 | -2.61 | -53.59 | -105.32 |
-| ULTRACEMCO | only at low cost | 26 | 38 | +0.32 | +1.62 | -2.09 | -42.48 | -102.35 |
-| TCS | only at low cost | 27 | 52 | +0.25 | +1.60 | -4.24 | -27.33 | -102.88 |
-| ADANIENT | only at low cost | 25 | 44 | -0.33 | +0.92 | -3.01 | -48.08 | -106.22 |
-| MARUTI | only at low cost | 24 | 25 | -0.33 | +0.87 | -3.29 | -34.07 | -97.06 |
-| GRASIM | only at low cost | 26 | 42 | -0.43 | +0.87 | -4.13 | -45.20 | -113.33 |
-| TATACONSUM | only at low cost | 27 | 48 | -0.70 | +0.65 | -3.28 | -43.65 | -93.98 |
-| COALINDIA | only at low cost | 25 | 40 | -0.90 | +0.35 | -2.09 | -37.53 | -114.51 |
-| INDIGO | only at low cost | 28 | 50 | -1.19 | +0.21 | -3.92 | -50.69 | -124.36 |
-| ITC | only at low cost | 26 | 46 | -1.23 | +0.07 | -5.17 | -40.43 | -106.39 |
-| BHARTIARTL | lost money | 23 | 39 | -1.47 | -0.32 | -3.20 | -44.08 | -116.04 |
-| SUNPHARMA | lost money | 20 | 45 | -1.54 | -0.54 | -2.75 | -66.83 | -104.07 |
-| AXISBANK | lost money | 24 | 38 | -1.73 | -0.53 | -4.82 | -64.45 | -111.48 |
-| POWERGRID | lost money | 21 | 38 | -1.79 | -0.74 | -4.95 | -42.82 | -108.27 |
-| HDFCBANK | lost money | 19 | 32 | -1.91 | -0.96 | -2.15 | -44.80 | -109.93 |
-| INFY | lost money | 26 | 31 | -1.93 | -0.63 | -3.09 | -21.20 | -100.56 |
-| BEL | lost money | 18 | 39 | -2.05 | -1.15 | -3.34 | -42.64 | -99.29 |
-| LT | lost money | 20 | 40 | -2.38 | -1.38 | -3.02 | -51.36 | -109.85 |
-| JIOFIN | lost money | 36 | 39 | -2.40 | -0.60 | -6.13 | -42.86 | -104.39 |
-| NESTLEIND | lost money | 32 | 41 | -2.43 | -0.83 | -2.96 | -56.34 | -102.99 |
-| ASIANPAINT | lost money | 24 | 29 | -2.44 | -1.24 | -3.41 | -40.70 | -83.17 |
-| BAJAJFINSV | lost money | 24 | 38 | -2.53 | -1.33 | -3.42 | -57.19 | -106.04 |
-| APOLLOHOSP | lost money | 20 | 40 | -2.66 | -1.66 | -2.82 | -49.67 | -99.14 |
-| TECHM | lost money | 24 | 33 | -2.98 | -1.78 | -4.42 | -32.48 | -104.03 |
-| SHRIRAMFIN | lost money | 25 | 28 | -3.15 | -1.90 | -3.40 | -51.79 | -117.97 |
-| BAJFINANCE | lost money | 22 | 36 | -4.90 | -3.80 | -4.76 | -35.43 | -131.58 |
-| CIPLA | lost money | 23 | 39 | -5.27 | -4.12 | -6.14 | -56.22 | -116.60 |
-| KOTAKBANK | lost money | 29 | 24 | -5.73 | -4.28 | -5.37 | -42.48 | -113.76 |
-| NTPC | lost money | 22 | 32 | -6.23 | -5.13 | -6.33 | -32.05 | -109.28 |
-| JSWSTEEL | lost money | 25 | 24 | -6.98 | -5.73 | -7.34 | -37.34 | -115.11 |
-| SBILIFE | lost money | 27 | 41 | -7.05 | -5.70 | -8.47 | -33.08 | -120.17 |
-| HDFCLIFE | lost money | 23 | 17 | -8.93 | -7.78 | -8.16 | -58.20 | -100.67 |
+| ETERNAL | held up | 21 | 57 | +7.27 | +8.32 | -2.82 | -13.89 | -99.90 |
+| DRREDDY | held up | 17 | 71 | +6.97 | +7.82 | -1.12 | -40.15 | -96.79 |
+| ADANIPORTS | held up | 24 | 58 | +6.37 | +7.57 | -1.75 | -46.09 | -104.42 |
+| RELIANCE | held up | 34 | 53 | +6.26 | +7.96 | -3.05 | -42.98 | -99.03 |
+| TITAN | held up | 13 | 54 | +3.25 | +3.90 | -0.90 | -39.01 | -112.71 |
+| WIPRO | held up | 17 | 59 | +2.91 | +3.76 | -1.33 | -36.09 | -102.14 |
+| HCLTECH | held up | 30 | 43 | +2.88 | +4.38 | -4.40 | -12.35 | -94.78 |
+| ICICIBANK | held up | 23 | 52 | +2.75 | +3.90 | -1.89 | -29.09 | -104.82 |
+| HINDALCO | held up | 21 | 43 | +2.64 | +3.69 | -2.49 | -38.61 | -111.22 |
+| SBIN | held up | 24 | 58 | +2.49 | +3.69 | -3.31 | -38.84 | -108.54 |
+| TMPV | held up | 26 | 46 | +2.14 | +3.44 | -6.16 | -17.46 | -80.56 |
+| HINDUNILVR | held up | 22 | 45 | +1.73 | +2.83 | -2.40 | -48.00 | -114.44 |
+| COALINDIA | held up | 23 | 43 | +1.42 | +2.57 | -1.22 | -44.98 | -119.04 |
+| TATASTEEL | held up | 22 | 55 | +1.24 | +2.34 | -2.61 | -53.62 | -111.35 |
+| TRENT | held up | 21 | 38 | +1.17 | +2.22 | -1.64 | -31.91 | -114.00 |
+| ONGC | held up | 29 | 48 | +1.10 | +2.55 | -4.63 | -41.05 | -104.34 |
+| MAXHEALTH | held up | 21 | 57 | +0.90 | +1.95 | -1.89 | -40.98 | -139.22 |
+| M&M | only at low cost | 26 | 46 | +0.49 | +1.79 | -3.60 | -34.69 | -98.88 |
+| BAJAJ-AUTO | only at low cost | 20 | 45 | +0.44 | +1.44 | -3.31 | -33.21 | -118.32 |
+| ADANIENT | only at low cost | 23 | 48 | +0.43 | +1.58 | -2.67 | -50.42 | -105.30 |
+| EICHERMOT | only at low cost | 24 | 25 | +0.10 | +1.30 | -4.58 | -44.31 | -103.54 |
+| POWERGRID | only at low cost | 17 | 41 | -0.21 | +0.64 | -3.31 | -47.16 | -114.43 |
+| INDIGO | only at low cost | 27 | 52 | -0.42 | +0.93 | -3.92 | -48.84 | -125.47 |
+| MARUTI | only at low cost | 22 | 27 | -0.45 | +0.65 | -2.87 | -31.66 | -92.42 |
+| LT | only at low cost | 19 | 53 | -0.49 | +0.46 | -3.02 | -52.87 | -109.69 |
+| NESTLEIND | only at low cost | 28 | 50 | -0.64 | +0.76 | -2.96 | -53.74 | -103.78 |
+| TCS | only at low cost | 30 | 50 | -0.76 | +0.74 | -4.24 | -26.57 | -100.16 |
+| TECHM | only at low cost | 22 | 41 | -0.81 | +0.29 | -4.42 | -30.15 | -102.92 |
+| BHARTIARTL | only at low cost | 25 | 40 | -1.01 | +0.24 | -3.20 | -41.62 | -112.63 |
+| GRASIM | only at low cost | 28 | 39 | -1.26 | +0.14 | -4.13 | -37.47 | -113.55 |
+| SHRIRAMFIN | lost money | 21 | 33 | -1.30 | -0.25 | -3.40 | -52.63 | -112.42 |
+| ASIANPAINT | lost money | 24 | 29 | -1.63 | -0.43 | -4.05 | -33.96 | -85.51 |
+| TATACONSUM | lost money | 28 | 43 | -2.00 | -0.60 | -3.45 | -44.54 | -93.00 |
+| AXISBANK | lost money | 22 | 36 | -2.07 | -0.97 | -4.82 | -61.95 | -109.91 |
+| BAJAJFINSV | lost money | 22 | 41 | -2.12 | -1.02 | -3.47 | -57.85 | -102.90 |
+| INFY | lost money | 26 | 31 | -2.53 | -1.23 | -2.61 | -23.71 | -106.46 |
+| ULTRACEMCO | lost money | 27 | 26 | -2.57 | -1.22 | -4.25 | -37.68 | -100.68 |
+| ITC | lost money | 28 | 43 | -2.82 | -1.42 | -5.17 | -34.67 | -104.14 |
+| APOLLOHOSP | lost money | 24 | 38 | -3.11 | -1.91 | -4.09 | -52.60 | -104.41 |
+| HDFCBANK | lost money | 20 | 25 | -3.26 | -2.26 | -3.89 | -48.98 | -114.70 |
+| JIOFIN | lost money | 34 | 38 | -3.27 | -1.57 | -6.13 | -45.39 | -103.04 |
+| BAJFINANCE | lost money | 20 | 45 | -3.50 | -2.50 | -4.48 | -36.23 | -124.19 |
+| KOTAKBANK | lost money | 29 | 31 | -4.21 | -2.76 | -5.23 | -38.23 | -119.01 |
+| SUNPHARMA | lost money | 24 | 33 | -4.32 | -3.12 | -4.44 | -64.17 | -100.25 |
+| BEL | lost money | 19 | 26 | -5.19 | -4.24 | -5.98 | -45.41 | -103.11 |
+| JSWSTEEL | lost money | 27 | 30 | -6.04 | -4.68 | -7.74 | -44.78 | -117.33 |
+| NTPC | lost money | 21 | 29 | -6.29 | -5.24 | -6.14 | -32.17 | -102.47 |
+| CIPLA | lost money | 22 | 32 | -7.06 | -5.96 | -6.80 | -55.48 | -120.40 |
+| SBILIFE | lost money | 26 | 38 | -8.02 | -6.72 | -8.47 | -37.46 | -123.12 |
+| HDFCLIFE | lost money | 25 | 20 | -9.25 | -8.00 | -8.48 | -57.71 | -104.03 |
 
-_Generated 2026-12-06T12:21:12+00:00 by scripts/srt_stock_research.py_
+_Generated 2026-12-12T21:33:10+00:00 by scripts/srt_stock_research.py_

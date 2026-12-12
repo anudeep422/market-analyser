@@ -1,1023 +1,1240 @@
 {
- "generated": "2026-12-06T12:21:12+00:00",
+ "generated": "2026-12-12T21:33:10+00:00",
  "cost_pct": 0.1,
  "stocks": 50,
  "aggregate": {
   "srt": {
-   "avg_net_pct": -0.38,
-   "avg_max_dd_pct": -3.551,
-   "total_trades": 1199,
+   "avg_net_pct": -0.633,
+   "avg_max_dd_pct": -3.859,
+   "total_trades": 1188,
    "stocks_positive": 21
   },
   "ha_flip": {
-   "avg_net_pct": -106.906,
-   "avg_max_dd_pct": -105.304,
-   "total_trades": 54735,
+   "avg_net_pct": -107.389,
+   "avg_max_dd_pct": -106.072,
+   "total_trades": 54843,
    "stocks_positive": 0
   },
   "ha_3confirm": {
-   "avg_net_pct": -41.334,
-   "avg_max_dd_pct": -41.443,
-   "total_trades": 24036,
+   "avg_net_pct": -41.068,
+   "avg_max_dd_pct": -42.125,
+   "total_trades": 24020,
    "stocks_positive": 0
   },
   "srt_beats_ha3_loss": 50,
   "verdicts": {
-   "held up": 19,
-   "only at low cost": 9,
-   "lost money": 22,
+   "held up": 17,
+   "only at low cost": 13,
+   "lost money": 20,
    "too few trades": 0
   }
  },
  "results": {
-  "RELIANCE": {
-   "symbol": "RELIANCE",
+  "ETERNAL": {
+   "symbol": "ETERNAL",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 51.515,
-    "net_pct": 8.104,
-    "net_points": 138.8,
-    "avg_win": 0.781,
-    "avg_loss": -0.323,
-    "max_dd_pct": -2.18,
-    "profit_factor": 2.567,
-    "trades": 33,
-    "gross_pct": 11.404,
-    "net_at_0.05": 9.754
+    "win_rate": 57.143,
+    "net_pct": 7.272,
+    "net_points": 31.55,
+    "avg_win": 1.108,
+    "avg_loss": -0.669,
+    "max_dd_pct": -2.824,
+    "profit_factor": 2.208,
+    "trades": 21,
+    "gross_pct": 9.372,
+    "net_at_0.05": 8.322
    },
    "ha_flip": {
-    "net_pct": -101.781,
-    "max_dd_pct": -101.019,
-    "trades": 1076,
-    "win_rate": 20.4
+    "net_pct": -99.902,
+    "max_dd_pct": -99.249,
+    "trades": 1118,
+    "win_rate": 24.0
    },
    "ha_3confirm": {
-    "net_pct": -46.274,
-    "max_dd_pct": -45.3,
-    "trades": 476,
-    "win_rate": 30.0
+    "net_pct": -13.891,
+    "max_dd_pct": -17.201,
+    "trades": 451,
+    "win_rate": 33.5
    },
    "verdict": "held up"
   },
   "DRREDDY": {
    "symbol": "DRREDDY",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 66.667,
-    "net_pct": 7.881,
-    "net_points": 121.4,
-    "avg_win": 0.872,
-    "avg_loss": -0.43,
+    "win_rate": 70.588,
+    "net_pct": 6.966,
+    "net_points": 112.6,
+    "avg_win": 0.794,
+    "avg_loss": -0.513,
     "max_dd_pct": -1.116,
-    "profit_factor": 4.057,
-    "trades": 18,
-    "gross_pct": 9.681,
-    "net_at_0.05": 8.781
+    "profit_factor": 3.715,
+    "trades": 17,
+    "gross_pct": 8.666,
+    "net_at_0.05": 7.816
    },
    "ha_flip": {
-    "net_pct": -93.824,
-    "max_dd_pct": -93.253,
-    "trades": 1081,
-    "win_rate": 22.8
+    "net_pct": -96.792,
+    "max_dd_pct": -95.564,
+    "trades": 1095,
+    "win_rate": 23.1
    },
    "ha_3confirm": {
-    "net_pct": -44.112,
-    "max_dd_pct": -42.806,
-    "trades": 491,
-    "win_rate": 29.5
-   },
-   "verdict": "held up"
-  },
-  "ETERNAL": {
-   "symbol": "ETERNAL",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 57.143,
-    "net_pct": 6.658,
-    "net_points": 29.15,
-    "avg_win": 1.012,
-    "avg_loss": -0.61,
-    "max_dd_pct": -2.824,
-    "profit_factor": 2.213,
-    "trades": 21,
-    "gross_pct": 8.758,
-    "net_at_0.05": 7.708
-   },
-   "ha_flip": {
-    "net_pct": -107.176,
-    "max_dd_pct": -105.689,
-    "trades": 1143,
-    "win_rate": 23.8
-   },
-   "ha_3confirm": {
-    "net_pct": -14.854,
-    "max_dd_pct": -13.576,
-    "trades": 453,
-    "win_rate": 33.1
+    "net_pct": -40.151,
+    "max_dd_pct": -43.372,
+    "trades": 479,
+    "win_rate": 31.3
    },
    "verdict": "held up"
   },
   "ADANIPORTS": {
    "symbol": "ADANIPORTS",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 51.852,
-    "net_pct": 5.649,
-    "net_points": 152.9,
-    "avg_win": 0.833,
-    "avg_loss": -0.463,
+    "win_rate": 58.333,
+    "net_pct": 6.372,
+    "net_points": 159.5,
+    "avg_win": 0.86,
+    "avg_loss": -0.567,
     "max_dd_pct": -1.755,
-    "profit_factor": 1.938,
-    "trades": 27,
-    "gross_pct": 8.349,
-    "net_at_0.05": 6.999
+    "profit_factor": 2.124,
+    "trades": 24,
+    "gross_pct": 8.772,
+    "net_at_0.05": 7.572
    },
    "ha_flip": {
-    "net_pct": -109.913,
-    "max_dd_pct": -107.355,
+    "net_pct": -104.416,
+    "max_dd_pct": -105.473,
     "trades": 1097,
-    "win_rate": 20.7
-   },
-   "ha_3confirm": {
-    "net_pct": -41.095,
-    "max_dd_pct": -42.782,
-    "trades": 491,
-    "win_rate": 28.5
-   },
-   "verdict": "held up"
-  },
-  "ICICIBANK": {
-   "symbol": "ICICIBANK",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 61.905,
-    "net_pct": 4.068,
-    "net_points": 90.5,
-    "avg_win": 0.54,
-    "avg_loss": -0.368,
-    "max_dd_pct": -1.741,
-    "profit_factor": 2.381,
-    "trades": 21,
-    "gross_pct": 6.168,
-    "net_at_0.05": 5.118
-   },
-   "ha_flip": {
-    "net_pct": -103.958,
-    "max_dd_pct": -101.126,
-    "trades": 1107,
     "win_rate": 20.9
    },
    "ha_3confirm": {
-    "net_pct": -29.142,
-    "max_dd_pct": -28.161,
-    "trades": 464,
-    "win_rate": 30.2
+    "net_pct": -46.086,
+    "max_dd_pct": -45.834,
+    "trades": 500,
+    "win_rate": 27.8
    },
    "verdict": "held up"
   },
-  "ONGC": {
-   "symbol": "ONGC",
+  "RELIANCE": {
+   "symbol": "RELIANCE",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 48.276,
-    "net_pct": 3.478,
-    "net_points": 14.99,
-    "avg_win": 0.701,
-    "avg_loss": -0.422,
-    "max_dd_pct": -3.947,
-    "profit_factor": 1.549,
-    "trades": 29,
-    "gross_pct": 6.378,
-    "net_at_0.05": 4.928
+    "win_rate": 52.941,
+    "net_pct": 6.264,
+    "net_points": 115.5,
+    "avg_win": 0.772,
+    "avg_loss": -0.477,
+    "max_dd_pct": -3.047,
+    "profit_factor": 1.82,
+    "trades": 34,
+    "gross_pct": 9.664,
+    "net_at_0.05": 7.964
    },
    "ha_flip": {
-    "net_pct": -102.45,
-    "max_dd_pct": -99.155,
-    "trades": 1061,
-    "win_rate": 19.9
+    "net_pct": -99.035,
+    "max_dd_pct": -99.207,
+    "trades": 1068,
+    "win_rate": 21.2
    },
    "ha_3confirm": {
-    "net_pct": -41.113,
-    "max_dd_pct": -40.801,
-    "trades": 485,
-    "win_rate": 26.4
-   },
-   "verdict": "held up"
-  },
-  "TMPV": {
-   "symbol": "TMPV",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 53.571,
-    "net_pct": 3.122,
-    "net_points": 18.75,
-    "avg_win": 0.721,
-    "avg_loss": -0.592,
-    "max_dd_pct": -4.351,
-    "profit_factor": 1.406,
-    "trades": 28,
-    "gross_pct": 5.922,
-    "net_at_0.05": 4.522
-   },
-   "ha_flip": {
-    "net_pct": -80.299,
-    "max_dd_pct": -77.647,
-    "trades": 1032,
-    "win_rate": 24.1
-   },
-   "ha_3confirm": {
-    "net_pct": -11.51,
-    "max_dd_pct": -19.732,
-    "trades": 479,
-    "win_rate": 33.0
-   },
-   "verdict": "held up"
-  },
-  "EICHERMOT": {
-   "symbol": "EICHERMOT",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 31.818,
-    "net_pct": 3.097,
-    "net_points": 386.5,
-    "avg_win": 1.169,
-    "avg_loss": -0.339,
-    "max_dd_pct": -1.73,
-    "profit_factor": 1.609,
-    "trades": 22,
-    "gross_pct": 5.297,
-    "net_at_0.05": 4.197
-   },
-   "ha_flip": {
-    "net_pct": -101.554,
-    "max_dd_pct": -101.961,
-    "trades": 1089,
-    "win_rate": 22.9
-   },
-   "ha_3confirm": {
-    "net_pct": -39.954,
-    "max_dd_pct": -41.078,
-    "trades": 495,
-    "win_rate": 30.9
-   },
-   "verdict": "held up"
-  },
-  "TRENT": {
-   "symbol": "TRENT",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 47.368,
-    "net_pct": 2.894,
-    "net_points": 143.199,
-    "avg_win": 0.787,
-    "avg_loss": -0.419,
-    "max_dd_pct": -1.566,
-    "profit_factor": 1.691,
-    "trades": 19,
-    "gross_pct": 4.794,
-    "net_at_0.05": 3.844
-   },
-   "ha_flip": {
-    "net_pct": -103.556,
-    "max_dd_pct": -105.176,
-    "trades": 1075,
-    "win_rate": 22.3
-   },
-   "ha_3confirm": {
-    "net_pct": -32.231,
-    "max_dd_pct": -36.063,
-    "trades": 475,
-    "win_rate": 31.6
-   },
-   "verdict": "held up"
-  },
-  "SBIN": {
-   "symbol": "SBIN",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 54.167,
-    "net_pct": 2.787,
-    "net_points": 57.0,
-    "avg_win": 0.606,
-    "avg_loss": -0.463,
-    "max_dd_pct": -3.315,
-    "profit_factor": 1.547,
-    "trades": 24,
-    "gross_pct": 5.187,
-    "net_at_0.05": 3.987
-   },
-   "ha_flip": {
-    "net_pct": -108.642,
-    "max_dd_pct": -107.57,
-    "trades": 1118,
-    "win_rate": 19.9
-   },
-   "ha_3confirm": {
-    "net_pct": -36.031,
-    "max_dd_pct": -35.123,
-    "trades": 480,
-    "win_rate": 27.9
-   },
-   "verdict": "held up"
-  },
-  "WIPRO": {
-   "symbol": "WIPRO",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 55.556,
-    "net_pct": 2.774,
-    "net_points": 8.56,
-    "avg_win": 0.479,
-    "avg_loss": -0.252,
-    "max_dd_pct": -1.643,
-    "profit_factor": 2.379,
-    "trades": 18,
-    "gross_pct": 4.574,
-    "net_at_0.05": 3.674
-   },
-   "ha_flip": {
-    "net_pct": -105.408,
-    "max_dd_pct": -105.344,
-    "trades": 1092,
-    "win_rate": 22.1
-   },
-   "ha_3confirm": {
-    "net_pct": -35.799,
-    "max_dd_pct": -35.603,
-    "trades": 477,
-    "win_rate": 30.2
-   },
-   "verdict": "held up"
-  },
-  "HINDUNILVR": {
-   "symbol": "HINDUNILVR",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 47.826,
-    "net_pct": 2.546,
-    "net_points": 94.7,
-    "avg_win": 0.608,
-    "avg_loss": -0.345,
-    "max_dd_pct": -1.928,
-    "profit_factor": 1.616,
-    "trades": 23,
-    "gross_pct": 4.846,
-    "net_at_0.05": 3.696
-   },
-   "ha_flip": {
-    "net_pct": -105.058,
-    "max_dd_pct": -103.635,
-    "trades": 1096,
-    "win_rate": 20.6
-   },
-   "ha_3confirm": {
-    "net_pct": -49.521,
-    "max_dd_pct": -48.214,
-    "trades": 490,
-    "win_rate": 28.4
+    "net_pct": -42.976,
+    "max_dd_pct": -44.726,
+    "trades": 474,
+    "win_rate": 31.0
    },
    "verdict": "held up"
   },
   "TITAN": {
    "symbol": "TITAN",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 42.857,
-    "net_pct": 2.279,
-    "net_points": 171.299,
-    "avg_win": 0.88,
-    "avg_loss": -0.375,
-    "max_dd_pct": -1.383,
-    "profit_factor": 1.759,
-    "trades": 14,
-    "gross_pct": 3.679,
-    "net_at_0.05": 2.979
+    "win_rate": 53.846,
+    "net_pct": 3.252,
+    "net_points": 214.399,
+    "avg_win": 0.772,
+    "avg_loss": -0.358,
+    "max_dd_pct": -0.895,
+    "profit_factor": 2.513,
+    "trades": 13,
+    "gross_pct": 4.552,
+    "net_at_0.05": 3.902
    },
    "ha_flip": {
-    "net_pct": -113.287,
-    "max_dd_pct": -111.107,
-    "trades": 1088,
-    "win_rate": 21.2
-   },
-   "ha_3confirm": {
-    "net_pct": -43.105,
-    "max_dd_pct": -41.829,
-    "trades": 488,
-    "win_rate": 25.4
-   },
-   "verdict": "held up"
-  },
-  "M&M": {
-   "symbol": "M&M",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 52.0,
-    "net_pct": 1.759,
-    "net_points": 149.4,
-    "avg_win": 0.726,
-    "avg_loss": -0.639,
-    "max_dd_pct": -3.602,
-    "profit_factor": 1.229,
-    "trades": 25,
-    "gross_pct": 4.259,
-    "net_at_0.05": 3.009
-   },
-   "ha_flip": {
-    "net_pct": -98.78,
-    "max_dd_pct": -96.86,
-    "trades": 1086,
-    "win_rate": 23.4
-   },
-   "ha_3confirm": {
-    "net_pct": -37.972,
-    "max_dd_pct": -36.013,
-    "trades": 490,
-    "win_rate": 32.0
-   },
-   "verdict": "held up"
-  },
-  "MAXHEALTH": {
-   "symbol": "MAXHEALTH",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 59.091,
-    "net_pct": 1.641,
-    "net_points": 39.75,
-    "avg_win": 0.495,
-    "avg_loss": -0.532,
-    "max_dd_pct": -1.89,
-    "profit_factor": 1.343,
-    "trades": 22,
-    "gross_pct": 3.841,
-    "net_at_0.05": 2.741
-   },
-   "ha_flip": {
-    "net_pct": -139.336,
-    "max_dd_pct": -137.488,
-    "trades": 1177,
+    "net_pct": -112.706,
+    "max_dd_pct": -111.179,
+    "trades": 1083,
     "win_rate": 21.8
    },
    "ha_3confirm": {
-    "net_pct": -37.607,
-    "max_dd_pct": -37.672,
-    "trades": 466,
-    "win_rate": 31.1
+    "net_pct": -39.007,
+    "max_dd_pct": -38.522,
+    "trades": 478,
+    "win_rate": 27.2
+   },
+   "verdict": "held up"
+  },
+  "WIPRO": {
+   "symbol": "WIPRO",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 58.824,
+    "net_pct": 2.91,
+    "net_points": 8.62,
+    "avg_win": 0.479,
+    "avg_loss": -0.268,
+    "max_dd_pct": -1.33,
+    "profit_factor": 2.551,
+    "trades": 17,
+    "gross_pct": 4.61,
+    "net_at_0.05": 3.76
+   },
+   "ha_flip": {
+    "net_pct": -102.142,
+    "max_dd_pct": -99.763,
+    "trades": 1089,
+    "win_rate": 23.0
+   },
+   "ha_3confirm": {
+    "net_pct": -36.088,
+    "max_dd_pct": -35.926,
+    "trades": 473,
+    "win_rate": 30.2
    },
    "verdict": "held up"
   },
   "HCLTECH": {
    "symbol": "HCLTECH",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 43.75,
-    "net_pct": 1.598,
-    "net_points": 62.2,
-    "avg_win": 0.782,
-    "avg_loss": -0.519,
+    "win_rate": 43.333,
+    "net_pct": 2.88,
+    "net_points": 75.9,
+    "avg_win": 0.881,
+    "avg_loss": -0.504,
     "max_dd_pct": -4.403,
-    "profit_factor": 1.171,
-    "trades": 32,
-    "gross_pct": 4.798,
-    "net_at_0.05": 3.198
+    "profit_factor": 1.336,
+    "trades": 30,
+    "gross_pct": 5.88,
+    "net_at_0.05": 4.38
    },
    "ha_flip": {
-    "net_pct": -95.145,
-    "max_dd_pct": -94.774,
-    "trades": 1064,
-    "win_rate": 24.4
+    "net_pct": -94.775,
+    "max_dd_pct": -94.018,
+    "trades": 1072,
+    "win_rate": 24.9
    },
    "ha_3confirm": {
-    "net_pct": -25.961,
-    "max_dd_pct": -26.48,
-    "trades": 450,
-    "win_rate": 33.8
+    "net_pct": -12.349,
+    "max_dd_pct": -19.194,
+    "trades": 437,
+    "win_rate": 35.0
    },
    "verdict": "held up"
   },
-  "BAJAJ-AUTO": {
-   "symbol": "BAJAJ-AUTO",
+  "ICICIBANK": {
+   "symbol": "ICICIBANK",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 47.368,
-    "net_pct": 1.377,
-    "net_points": 349.0,
-    "avg_win": 0.593,
-    "avg_loss": -0.396,
-    "max_dd_pct": -2.233,
-    "profit_factor": 1.348,
-    "trades": 19,
-    "gross_pct": 3.277,
-    "net_at_0.05": 2.327
+    "win_rate": 52.174,
+    "net_pct": 2.75,
+    "net_points": 75.7,
+    "avg_win": 0.506,
+    "avg_loss": -0.302,
+    "max_dd_pct": -1.888,
+    "profit_factor": 1.827,
+    "trades": 23,
+    "gross_pct": 5.05,
+    "net_at_0.05": 3.9
    },
    "ha_flip": {
-    "net_pct": -119.421,
-    "max_dd_pct": -117.344,
-    "trades": 1107,
-    "win_rate": 20.0
+    "net_pct": -104.822,
+    "max_dd_pct": -102.743,
+    "trades": 1112,
+    "win_rate": 20.1
    },
    "ha_3confirm": {
-    "net_pct": -40.827,
-    "max_dd_pct": -40.084,
-    "trades": 485,
-    "win_rate": 29.3
+    "net_pct": -29.087,
+    "max_dd_pct": -29.349,
+    "trades": 462,
+    "win_rate": 30.1
    },
    "verdict": "held up"
   },
   "HINDALCO": {
    "symbol": "HINDALCO",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 36.364,
-    "net_pct": 1.247,
-    "net_points": 31.45,
-    "avg_win": 0.857,
-    "avg_loss": -0.401,
-    "max_dd_pct": -1.598,
-    "profit_factor": 1.222,
-    "trades": 22,
-    "gross_pct": 3.447,
-    "net_at_0.05": 2.347
+    "win_rate": 42.857,
+    "net_pct": 2.639,
+    "net_points": 44.25,
+    "avg_win": 0.865,
+    "avg_loss": -0.429,
+    "max_dd_pct": -2.492,
+    "profit_factor": 1.513,
+    "trades": 21,
+    "gross_pct": 4.739,
+    "net_at_0.05": 3.689
    },
    "ha_flip": {
-    "net_pct": -104.947,
-    "max_dd_pct": -102.388,
-    "trades": 1090,
-    "win_rate": 22.8
+    "net_pct": -111.224,
+    "max_dd_pct": -109.778,
+    "trades": 1112,
+    "win_rate": 22.5
    },
    "ha_3confirm": {
-    "net_pct": -32.53,
-    "max_dd_pct": -33.325,
-    "trades": 473,
-    "win_rate": 31.7
+    "net_pct": -38.611,
+    "max_dd_pct": -38.192,
+    "trades": 481,
+    "win_rate": 30.4
+   },
+   "verdict": "held up"
+  },
+  "SBIN": {
+   "symbol": "SBIN",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 58.333,
+    "net_pct": 2.487,
+    "net_points": 54.3,
+    "avg_win": 0.513,
+    "avg_loss": -0.47,
+    "max_dd_pct": -3.315,
+    "profit_factor": 1.529,
+    "trades": 24,
+    "gross_pct": 4.887,
+    "net_at_0.05": 3.687
+   },
+   "ha_flip": {
+    "net_pct": -108.538,
+    "max_dd_pct": -107.667,
+    "trades": 1120,
+    "win_rate": 20.2
+   },
+   "ha_3confirm": {
+    "net_pct": -38.845,
+    "max_dd_pct": -40.137,
+    "trades": 489,
+    "win_rate": 27.4
+   },
+   "verdict": "held up"
+  },
+  "TMPV": {
+   "symbol": "TMPV",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 46.154,
+    "net_pct": 2.141,
+    "net_points": 15.75,
+    "avg_win": 0.835,
+    "avg_loss": -0.563,
+    "max_dd_pct": -6.161,
+    "profit_factor": 1.272,
+    "trades": 26,
+    "gross_pct": 4.741,
+    "net_at_0.05": 3.441
+   },
+   "ha_flip": {
+    "net_pct": -80.56,
+    "max_dd_pct": -82.815,
+    "trades": 1039,
+    "win_rate": 23.9
+   },
+   "ha_3confirm": {
+    "net_pct": -17.46,
+    "max_dd_pct": -25.925,
+    "trades": 484,
+    "win_rate": 32.6
+   },
+   "verdict": "held up"
+  },
+  "HINDUNILVR": {
+   "symbol": "HINDUNILVR",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 45.455,
+    "net_pct": 1.73,
+    "net_points": 74.001,
+    "avg_win": 0.631,
+    "avg_loss": -0.382,
+    "max_dd_pct": -2.396,
+    "profit_factor": 1.378,
+    "trades": 22,
+    "gross_pct": 3.93,
+    "net_at_0.05": 2.83
+   },
+   "ha_flip": {
+    "net_pct": -114.435,
+    "max_dd_pct": -109.95,
+    "trades": 1119,
+    "win_rate": 19.7
+   },
+   "ha_3confirm": {
+    "net_pct": -48.0,
+    "max_dd_pct": -46.14,
+    "trades": 492,
+    "win_rate": 27.0
+   },
+   "verdict": "held up"
+  },
+  "COALINDIA": {
+   "symbol": "COALINDIA",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 43.478,
+    "net_pct": 1.422,
+    "net_points": 15.1,
+    "avg_win": 0.625,
+    "avg_loss": -0.372,
+    "max_dd_pct": -1.221,
+    "profit_factor": 1.294,
+    "trades": 23,
+    "gross_pct": 3.722,
+    "net_at_0.05": 2.572
+   },
+   "ha_flip": {
+    "net_pct": -119.043,
+    "max_dd_pct": -115.113,
+    "trades": 1105,
+    "win_rate": 18.5
+   },
+   "ha_3confirm": {
+    "net_pct": -44.979,
+    "max_dd_pct": -44.383,
+    "trades": 498,
+    "win_rate": 25.5
    },
    "verdict": "held up"
   },
   "TATASTEEL": {
    "symbol": "TATASTEEL",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 52.381,
-    "net_pct": 1.065,
-    "net_points": 5.97,
-    "avg_win": 0.509,
+    "win_rate": 54.545,
+    "net_pct": 1.244,
+    "net_points": 6.41,
+    "avg_win": 0.481,
     "avg_loss": -0.453,
     "max_dd_pct": -2.614,
-    "profit_factor": 1.235,
-    "trades": 21,
-    "gross_pct": 3.165,
-    "net_at_0.05": 2.115
+    "profit_factor": 1.274,
+    "trades": 22,
+    "gross_pct": 3.444,
+    "net_at_0.05": 2.344
    },
    "ha_flip": {
-    "net_pct": -105.321,
-    "max_dd_pct": -104.647,
-    "trades": 1108,
-    "win_rate": 21.9
+    "net_pct": -111.352,
+    "max_dd_pct": -111.324,
+    "trades": 1124,
+    "win_rate": 21.3
    },
    "ha_3confirm": {
-    "net_pct": -53.589,
-    "max_dd_pct": -54.241,
-    "trades": 488,
-    "win_rate": 29.5
+    "net_pct": -53.615,
+    "max_dd_pct": -53.314,
+    "trades": 494,
+    "win_rate": 29.1
    },
    "verdict": "held up"
   },
-  "ULTRACEMCO": {
-   "symbol": "ULTRACEMCO",
+  "TRENT": {
+   "symbol": "TRENT",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 38.462,
-    "net_pct": 0.324,
-    "net_points": 301.0,
-    "avg_win": 0.66,
-    "avg_loss": -0.392,
-    "max_dd_pct": -2.092,
-    "profit_factor": 1.052,
-    "trades": 26,
-    "gross_pct": 2.924,
-    "net_at_0.05": 1.624
+    "win_rate": 38.095,
+    "net_pct": 1.169,
+    "net_points": 95.7,
+    "avg_win": 0.824,
+    "avg_loss": -0.417,
+    "max_dd_pct": -1.641,
+    "profit_factor": 1.216,
+    "trades": 21,
+    "gross_pct": 3.269,
+    "net_at_0.05": 2.219
    },
    "ha_flip": {
-    "net_pct": -102.347,
-    "max_dd_pct": -99.985,
-    "trades": 1050,
-    "win_rate": 21.5
+    "net_pct": -113.997,
+    "max_dd_pct": -112.166,
+    "trades": 1102,
+    "win_rate": 21.3
    },
    "ha_3confirm": {
-    "net_pct": -42.483,
-    "max_dd_pct": -45.081,
-    "trades": 481,
-    "win_rate": 30.6
+    "net_pct": -31.915,
+    "max_dd_pct": -32.374,
+    "trades": 473,
+    "win_rate": 31.3
+   },
+   "verdict": "held up"
+  },
+  "ONGC": {
+   "symbol": "ONGC",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 48.276,
+    "net_pct": 1.102,
+    "net_points": 9.42,
+    "avg_win": 0.586,
+    "avg_loss": -0.473,
+    "max_dd_pct": -4.629,
+    "profit_factor": 1.155,
+    "trades": 29,
+    "gross_pct": 4.002,
+    "net_at_0.05": 2.552
+   },
+   "ha_flip": {
+    "net_pct": -104.343,
+    "max_dd_pct": -103.372,
+    "trades": 1064,
+    "win_rate": 19.3
+   },
+   "ha_3confirm": {
+    "net_pct": -41.048,
+    "max_dd_pct": -39.259,
+    "trades": 476,
+    "win_rate": 26.9
+   },
+   "verdict": "held up"
+  },
+  "MAXHEALTH": {
+   "symbol": "MAXHEALTH",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 57.143,
+    "net_pct": 0.898,
+    "net_points": 30.75,
+    "avg_win": 0.524,
+    "avg_loss": -0.599,
+    "max_dd_pct": -1.89,
+    "profit_factor": 1.167,
+    "trades": 21,
+    "gross_pct": 2.998,
+    "net_at_0.05": 1.948
+   },
+   "ha_flip": {
+    "net_pct": -139.223,
+    "max_dd_pct": -133.61,
+    "trades": 1168,
+    "win_rate": 22.2
+   },
+   "ha_3confirm": {
+    "net_pct": -40.975,
+    "max_dd_pct": -43.561,
+    "trades": 469,
+    "win_rate": 30.5
+   },
+   "verdict": "held up"
+  },
+  "M&M": {
+   "symbol": "M&M",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 46.154,
+    "net_pct": 0.491,
+    "net_points": 109.0,
+    "avg_win": 0.75,
+    "avg_loss": -0.608,
+    "max_dd_pct": -3.602,
+    "profit_factor": 1.058,
+    "trades": 26,
+    "gross_pct": 3.091,
+    "net_at_0.05": 1.791
+   },
+   "ha_flip": {
+    "net_pct": -98.876,
+    "max_dd_pct": -97.231,
+    "trades": 1079,
+    "win_rate": 23.1
+   },
+   "ha_3confirm": {
+    "net_pct": -34.686,
+    "max_dd_pct": -35.528,
+    "trades": 488,
+    "win_rate": 33.4
    },
    "verdict": "only at low cost"
   },
-  "TCS": {
-   "symbol": "TCS",
+  "BAJAJ-AUTO": {
+   "symbol": "BAJAJ-AUTO",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 51.852,
-    "net_pct": 0.247,
-    "net_points": 84.6,
-    "avg_win": 0.627,
-    "avg_loss": -0.656,
-    "max_dd_pct": -4.239,
-    "profit_factor": 1.029,
-    "trades": 27,
-    "gross_pct": 2.947,
-    "net_at_0.05": 1.597
+    "win_rate": 45.0,
+    "net_pct": 0.44,
+    "net_points": 263.0,
+    "avg_win": 0.593,
+    "avg_loss": -0.445,
+    "max_dd_pct": -3.305,
+    "profit_factor": 1.09,
+    "trades": 20,
+    "gross_pct": 2.44,
+    "net_at_0.05": 1.44
    },
    "ha_flip": {
-    "net_pct": -102.876,
-    "max_dd_pct": -100.236,
-    "trades": 1098,
-    "win_rate": 23.2
+    "net_pct": -118.316,
+    "max_dd_pct": -116.941,
+    "trades": 1115,
+    "win_rate": 20.5
    },
    "ha_3confirm": {
-    "net_pct": -27.332,
-    "max_dd_pct": -25.636,
-    "trades": 457,
-    "win_rate": 33.5
+    "net_pct": -33.214,
+    "max_dd_pct": -35.825,
+    "trades": 472,
+    "win_rate": 31.4
    },
    "verdict": "only at low cost"
   },
   "ADANIENT": {
    "symbol": "ADANIENT",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 44.0,
-    "net_pct": -0.326,
-    "net_points": 51.8,
-    "avg_win": 0.77,
-    "avg_loss": -0.628,
-    "max_dd_pct": -3.014,
-    "profit_factor": 0.963,
-    "trades": 25,
-    "gross_pct": 2.174,
-    "net_at_0.05": 0.924
+    "win_rate": 47.826,
+    "net_pct": 0.432,
+    "net_points": 66.8,
+    "avg_win": 0.777,
+    "avg_loss": -0.677,
+    "max_dd_pct": -2.673,
+    "profit_factor": 1.053,
+    "trades": 23,
+    "gross_pct": 2.732,
+    "net_at_0.05": 1.582
    },
    "ha_flip": {
-    "net_pct": -106.223,
-    "max_dd_pct": -105.621,
-    "trades": 1093,
-    "win_rate": 23.1
+    "net_pct": -105.299,
+    "max_dd_pct": -106.362,
+    "trades": 1080,
+    "win_rate": 24.4
    },
    "ha_3confirm": {
-    "net_pct": -48.084,
-    "max_dd_pct": -49.821,
-    "trades": 486,
+    "net_pct": -50.42,
+    "max_dd_pct": -49.052,
+    "trades": 489,
     "win_rate": 31.5
    },
    "verdict": "only at low cost"
   },
-  "MARUTI": {
-   "symbol": "MARUTI",
+  "EICHERMOT": {
+   "symbol": "EICHERMOT",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
     "win_rate": 25.0,
-    "net_pct": -0.326,
-    "net_points": 274.0,
-    "avg_win": 1.42,
-    "avg_loss": -0.491,
-    "max_dd_pct": -3.295,
-    "profit_factor": 0.963,
+    "net_pct": 0.097,
+    "net_points": 156.5,
+    "avg_win": 1.333,
+    "avg_loss": -0.439,
+    "max_dd_pct": -4.58,
+    "profit_factor": 1.012,
     "trades": 24,
-    "gross_pct": 2.074,
-    "net_at_0.05": 0.874
+    "gross_pct": 2.497,
+    "net_at_0.05": 1.297
    },
    "ha_flip": {
-    "net_pct": -97.058,
-    "max_dd_pct": -93.906,
-    "trades": 1062,
-    "win_rate": 21.7
+    "net_pct": -103.54,
+    "max_dd_pct": -100.864,
+    "trades": 1098,
+    "win_rate": 22.4
    },
    "ha_3confirm": {
-    "net_pct": -34.073,
-    "max_dd_pct": -33.623,
-    "trades": 477,
-    "win_rate": 31.9
+    "net_pct": -44.31,
+    "max_dd_pct": -44.774,
+    "trades": 510,
+    "win_rate": 30.8
    },
    "verdict": "only at low cost"
   },
-  "GRASIM": {
-   "symbol": "GRASIM",
+  "POWERGRID": {
+   "symbol": "POWERGRID",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 42.308,
-    "net_pct": -0.433,
-    "net_points": 63.4,
-    "avg_win": 0.666,
-    "avg_loss": -0.517,
-    "max_dd_pct": -4.135,
-    "profit_factor": 0.944,
-    "trades": 26,
-    "gross_pct": 2.167,
-    "net_at_0.05": 0.867
+    "win_rate": 41.176,
+    "net_pct": -0.208,
+    "net_points": 3.8,
+    "avg_win": 0.646,
+    "avg_loss": -0.473,
+    "max_dd_pct": -3.305,
+    "profit_factor": 0.956,
+    "trades": 17,
+    "gross_pct": 1.492,
+    "net_at_0.05": 0.642
    },
    "ha_flip": {
-    "net_pct": -113.333,
-    "max_dd_pct": -111.081,
-    "trades": 1104,
-    "win_rate": 20.7
+    "net_pct": -114.427,
+    "max_dd_pct": -109.615,
+    "trades": 1103,
+    "win_rate": 19.9
    },
    "ha_3confirm": {
-    "net_pct": -45.199,
-    "max_dd_pct": -43.85,
-    "trades": 479,
-    "win_rate": 28.6
-   },
-   "verdict": "only at low cost"
-  },
-  "TATACONSUM": {
-   "symbol": "TATACONSUM",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 48.148,
-    "net_pct": -0.704,
-    "net_points": 23.4,
-    "avg_win": 0.595,
-    "avg_loss": -0.603,
-    "max_dd_pct": -3.277,
-    "profit_factor": 0.917,
-    "trades": 27,
-    "gross_pct": 1.996,
-    "net_at_0.05": 0.646
-   },
-   "ha_flip": {
-    "net_pct": -93.983,
-    "max_dd_pct": -92.072,
-    "trades": 1044,
-    "win_rate": 23.4
-   },
-   "ha_3confirm": {
-    "net_pct": -43.647,
-    "max_dd_pct": -44.563,
-    "trades": 494,
-    "win_rate": 29.4
-   },
-   "verdict": "only at low cost"
-  },
-  "COALINDIA": {
-   "symbol": "COALINDIA",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 40.0,
-    "net_pct": -0.904,
-    "net_points": 6.35,
-    "avg_win": 0.622,
-    "avg_loss": -0.475,
-    "max_dd_pct": -2.091,
-    "profit_factor": 0.873,
-    "trades": 25,
-    "gross_pct": 1.596,
-    "net_at_0.05": 0.346
-   },
-   "ha_flip": {
-    "net_pct": -114.512,
-    "max_dd_pct": -113.263,
-    "trades": 1099,
-    "win_rate": 19.3
-   },
-   "ha_3confirm": {
-    "net_pct": -37.527,
-    "max_dd_pct": -37.452,
-    "trades": 488,
-    "win_rate": 27.3
+    "net_pct": -47.155,
+    "max_dd_pct": -47.962,
+    "trades": 485,
+    "win_rate": 28.7
    },
    "verdict": "only at low cost"
   },
   "INDIGO": {
    "symbol": "INDIGO",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 50.0,
-    "net_pct": -1.19,
-    "net_points": 76.8,
-    "avg_win": 0.54,
-    "avg_loss": -0.625,
+    "win_rate": 51.852,
+    "net_pct": -0.421,
+    "net_points": 112.3,
+    "avg_win": 0.503,
+    "avg_loss": -0.574,
     "max_dd_pct": -3.919,
-    "profit_factor": 0.864,
-    "trades": 28,
-    "gross_pct": 1.61,
-    "net_at_0.05": 0.21
+    "profit_factor": 0.944,
+    "trades": 27,
+    "gross_pct": 2.279,
+    "net_at_0.05": 0.929
    },
    "ha_flip": {
-    "net_pct": -124.365,
-    "max_dd_pct": -120.902,
-    "trades": 1115,
-    "win_rate": 18.7
+    "net_pct": -125.469,
+    "max_dd_pct": -124.853,
+    "trades": 1118,
+    "win_rate": 18.8
    },
    "ha_3confirm": {
-    "net_pct": -50.691,
-    "max_dd_pct": -48.879,
-    "trades": 496,
-    "win_rate": 26.0
+    "net_pct": -48.839,
+    "max_dd_pct": -51.362,
+    "trades": 491,
+    "win_rate": 26.7
    },
    "verdict": "only at low cost"
   },
-  "ITC": {
-   "symbol": "ITC",
+  "MARUTI": {
+   "symbol": "MARUTI",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 46.154,
-    "net_pct": -1.229,
-    "net_points": 4.7,
-    "avg_win": 0.528,
-    "avg_loss": -0.541,
-    "max_dd_pct": -5.167,
-    "profit_factor": 0.838,
-    "trades": 26,
-    "gross_pct": 1.371,
-    "net_at_0.05": 0.071
+    "win_rate": 27.273,
+    "net_pct": -0.447,
+    "net_points": 219.0,
+    "avg_win": 1.42,
+    "avg_loss": -0.56,
+    "max_dd_pct": -2.868,
+    "profit_factor": 0.95,
+    "trades": 22,
+    "gross_pct": 1.753,
+    "net_at_0.05": 0.653
    },
    "ha_flip": {
-    "net_pct": -106.392,
-    "max_dd_pct": -104.029,
-    "trades": 1123,
+    "net_pct": -92.425,
+    "max_dd_pct": -93.162,
+    "trades": 1062,
+    "win_rate": 22.1
+   },
+   "ha_3confirm": {
+    "net_pct": -31.658,
+    "max_dd_pct": -32.397,
+    "trades": 474,
+    "win_rate": 32.7
+   },
+   "verdict": "only at low cost"
+  },
+  "LT": {
+   "symbol": "LT",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 52.632,
+    "net_pct": -0.487,
+    "net_points": 63.1,
+    "avg_win": 0.391,
+    "avg_loss": -0.488,
+    "max_dd_pct": -3.024,
+    "profit_factor": 0.889,
+    "trades": 19,
+    "gross_pct": 1.413,
+    "net_at_0.05": 0.463
+   },
+   "ha_flip": {
+    "net_pct": -109.688,
+    "max_dd_pct": -108.669,
+    "trades": 1093,
     "win_rate": 21.2
    },
    "ha_3confirm": {
-    "net_pct": -40.434,
-    "max_dd_pct": -38.889,
-    "trades": 474,
-    "win_rate": 27.8
+    "net_pct": -52.871,
+    "max_dd_pct": -52.362,
+    "trades": 483,
+    "win_rate": 27.1
+   },
+   "verdict": "only at low cost"
+  },
+  "NESTLEIND": {
+   "symbol": "NESTLEIND",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 50.0,
+    "net_pct": -0.637,
+    "net_points": 26.3,
+    "avg_win": 0.4,
+    "avg_loss": -0.445,
+    "max_dd_pct": -2.959,
+    "profit_factor": 0.898,
+    "trades": 28,
+    "gross_pct": 2.163,
+    "net_at_0.05": 0.763
+   },
+   "ha_flip": {
+    "net_pct": -103.775,
+    "max_dd_pct": -102.932,
+    "trades": 1089,
+    "win_rate": 23.5
+   },
+   "ha_3confirm": {
+    "net_pct": -53.744,
+    "max_dd_pct": -53.843,
+    "trades": 495,
+    "win_rate": 28.7
+   },
+   "verdict": "only at low cost"
+  },
+  "TCS": {
+   "symbol": "TCS",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 50.0,
+    "net_pct": -0.764,
+    "net_points": 61.2,
+    "avg_win": 0.62,
+    "avg_loss": -0.671,
+    "max_dd_pct": -4.239,
+    "profit_factor": 0.924,
+    "trades": 30,
+    "gross_pct": 2.236,
+    "net_at_0.05": 0.736
+   },
+   "ha_flip": {
+    "net_pct": -100.162,
+    "max_dd_pct": -101.936,
+    "trades": 1089,
+    "win_rate": 23.7
+   },
+   "ha_3confirm": {
+    "net_pct": -26.57,
+    "max_dd_pct": -28.138,
+    "trades": 453,
+    "win_rate": 32.7
+   },
+   "verdict": "only at low cost"
+  },
+  "TECHM": {
+   "symbol": "TECHM",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 40.909,
+    "net_pct": -0.805,
+    "net_points": 9.95,
+    "avg_win": 0.633,
+    "avg_loss": -0.5,
+    "max_dd_pct": -4.425,
+    "profit_factor": 0.876,
+    "trades": 22,
+    "gross_pct": 1.395,
+    "net_at_0.05": 0.295
+   },
+   "ha_flip": {
+    "net_pct": -102.918,
+    "max_dd_pct": -103.616,
+    "trades": 1103,
+    "win_rate": 21.9
+   },
+   "ha_3confirm": {
+    "net_pct": -30.147,
+    "max_dd_pct": -29.547,
+    "trades": 473,
+    "win_rate": 32.1
    },
    "verdict": "only at low cost"
   },
   "BHARTIARTL": {
    "symbol": "BHARTIARTL",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 39.13,
-    "net_pct": -1.469,
-    "net_points": 13.2,
-    "avg_win": 0.74,
-    "avg_loss": -0.58,
+    "win_rate": 40.0,
+    "net_pct": -1.01,
+    "net_points": 26.4,
+    "avg_win": 0.732,
+    "avg_loss": -0.556,
     "max_dd_pct": -3.196,
-    "profit_factor": 0.819,
-    "trades": 23,
-    "gross_pct": 0.831,
-    "net_at_0.05": -0.319
+    "profit_factor": 0.879,
+    "trades": 25,
+    "gross_pct": 1.49,
+    "net_at_0.05": 0.24
    },
    "ha_flip": {
-    "net_pct": -116.038,
-    "max_dd_pct": -116.723,
-    "trades": 1093,
-    "win_rate": 21.5
+    "net_pct": -112.634,
+    "max_dd_pct": -108.714,
+    "trades": 1083,
+    "win_rate": 21.9
    },
    "ha_3confirm": {
-    "net_pct": -44.075,
-    "max_dd_pct": -45.447,
-    "trades": 493,
-    "win_rate": 30.0
+    "net_pct": -41.623,
+    "max_dd_pct": -41.574,
+    "trades": 485,
+    "win_rate": 30.1
+   },
+   "verdict": "only at low cost"
+  },
+  "GRASIM": {
+   "symbol": "GRASIM",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 39.286,
+    "net_pct": -1.264,
+    "net_points": 45.2,
+    "avg_win": 0.672,
+    "avg_loss": -0.509,
+    "max_dd_pct": -4.135,
+    "profit_factor": 0.854,
+    "trades": 28,
+    "gross_pct": 1.536,
+    "net_at_0.05": 0.136
+   },
+   "ha_flip": {
+    "net_pct": -113.552,
+    "max_dd_pct": -112.232,
+    "trades": 1106,
+    "win_rate": 20.6
+   },
+   "ha_3confirm": {
+    "net_pct": -37.47,
+    "max_dd_pct": -39.601,
+    "trades": 462,
+    "win_rate": 30.7
+   },
+   "verdict": "only at low cost"
+  },
+  "SHRIRAMFIN": {
+   "symbol": "SHRIRAMFIN",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 33.333,
+    "net_pct": -1.3,
+    "net_points": 8.0,
+    "avg_win": 0.594,
+    "avg_loss": -0.39,
+    "max_dd_pct": -3.395,
+    "profit_factor": 0.762,
+    "trades": 21,
+    "gross_pct": 0.8,
+    "net_at_0.05": -0.25
+   },
+   "ha_flip": {
+    "net_pct": -112.424,
+    "max_dd_pct": -113.874,
+    "trades": 1095,
+    "win_rate": 22.6
+   },
+   "ha_3confirm": {
+    "net_pct": -52.628,
+    "max_dd_pct": -55.96,
+    "trades": 489,
+    "win_rate": 29.9
    },
    "verdict": "lost money"
   },
-  "SUNPHARMA": {
-   "symbol": "SUNPHARMA",
+  "ASIANPAINT": {
+   "symbol": "ASIANPAINT",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 45.0,
-    "net_pct": -1.537,
-    "net_points": 7.0,
-    "avg_win": 0.432,
-    "avg_loss": -0.493,
-    "max_dd_pct": -2.754,
-    "profit_factor": 0.717,
-    "trades": 20,
-    "gross_pct": 0.463,
-    "net_at_0.05": -0.537
+    "win_rate": 29.167,
+    "net_pct": -1.632,
+    "net_points": 15.801,
+    "avg_win": 0.781,
+    "avg_loss": -0.418,
+    "max_dd_pct": -4.048,
+    "profit_factor": 0.77,
+    "trades": 24,
+    "gross_pct": 0.768,
+    "net_at_0.05": -0.432
    },
    "ha_flip": {
-    "net_pct": -104.067,
-    "max_dd_pct": -102.482,
-    "trades": 1078,
-    "win_rate": 21.5
+    "net_pct": -85.513,
+    "max_dd_pct": -84.297,
+    "trades": 1059,
+    "win_rate": 23.0
    },
    "ha_3confirm": {
-    "net_pct": -66.834,
-    "max_dd_pct": -66.469,
-    "trades": 495,
-    "win_rate": 26.3
+    "net_pct": -33.961,
+    "max_dd_pct": -34.77,
+    "trades": 476,
+    "win_rate": 31.3
+   },
+   "verdict": "lost money"
+  },
+  "TATACONSUM": {
+   "symbol": "TATACONSUM",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 42.857,
+    "net_pct": -2.001,
+    "net_points": 8.2,
+    "avg_win": 0.61,
+    "avg_loss": -0.582,
+    "max_dd_pct": -3.454,
+    "profit_factor": 0.785,
+    "trades": 28,
+    "gross_pct": 0.799,
+    "net_at_0.05": -0.601
+   },
+   "ha_flip": {
+    "net_pct": -92.996,
+    "max_dd_pct": -90.661,
+    "trades": 1051,
+    "win_rate": 23.5
+   },
+   "ha_3confirm": {
+    "net_pct": -44.539,
+    "max_dd_pct": -44.432,
+    "trades": 493,
+    "win_rate": 28.6
    },
    "verdict": "lost money"
   },
   "AXISBANK": {
    "symbol": "AXISBANK",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 37.5,
-    "net_pct": -1.728,
-    "net_points": 11.0,
-    "avg_win": 0.625,
-    "avg_loss": -0.49,
+    "win_rate": 36.364,
+    "net_pct": -2.068,
+    "net_points": 5.4,
+    "avg_win": 0.659,
+    "avg_loss": -0.524,
     "max_dd_pct": -4.815,
-    "profit_factor": 0.765,
-    "trades": 24,
-    "gross_pct": 0.672,
-    "net_at_0.05": -0.528
+    "profit_factor": 0.718,
+    "trades": 22,
+    "gross_pct": 0.132,
+    "net_at_0.05": -0.968
    },
    "ha_flip": {
-    "net_pct": -111.476,
-    "max_dd_pct": -109.687,
+    "net_pct": -109.907,
+    "max_dd_pct": -107.338,
     "trades": 1090,
-    "win_rate": 21.3
+    "win_rate": 22.0
    },
    "ha_3confirm": {
-    "net_pct": -64.454,
-    "max_dd_pct": -64.803,
-    "trades": 504,
-    "win_rate": 23.8
+    "net_pct": -61.955,
+    "max_dd_pct": -62.306,
+    "trades": 499,
+    "win_rate": 24.6
    },
    "verdict": "lost money"
   },
-  "POWERGRID": {
-   "symbol": "POWERGRID",
+  "BAJAJFINSV": {
+   "symbol": "BAJAJFINSV",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 38.095,
-    "net_pct": -1.793,
-    "net_points": 0.65,
-    "avg_win": 0.571,
-    "avg_loss": -0.489,
-    "max_dd_pct": -4.954,
-    "profit_factor": 0.718,
-    "trades": 21,
-    "gross_pct": 0.307,
-    "net_at_0.05": -0.743
+    "win_rate": 40.909,
+    "net_pct": -2.122,
+    "net_points": 4.0,
+    "avg_win": 0.541,
+    "avg_loss": -0.538,
+    "max_dd_pct": -3.474,
+    "profit_factor": 0.696,
+    "trades": 22,
+    "gross_pct": 0.078,
+    "net_at_0.05": -1.022
    },
    "ha_flip": {
-    "net_pct": -108.265,
-    "max_dd_pct": -107.02,
-    "trades": 1079,
-    "win_rate": 20.6
+    "net_pct": -102.9,
+    "max_dd_pct": -102.021,
+    "trades": 1106,
+    "win_rate": 21.7
    },
    "ha_3confirm": {
-    "net_pct": -42.824,
-    "max_dd_pct": -41.21,
+    "net_pct": -57.848,
+    "max_dd_pct": -59.628,
+    "trades": 515,
+    "win_rate": 27.0
+   },
+   "verdict": "lost money"
+  },
+  "INFY": {
+   "symbol": "INFY",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 30.769,
+    "net_pct": -2.531,
+    "net_points": 1.9,
+    "avg_win": 0.659,
+    "avg_loss": -0.434,
+    "max_dd_pct": -2.611,
+    "profit_factor": 0.676,
+    "trades": 26,
+    "gross_pct": 0.069,
+    "net_at_0.05": -1.231
+   },
+   "ha_flip": {
+    "net_pct": -106.459,
+    "max_dd_pct": -105.717,
+    "trades": 1079,
+    "win_rate": 22.8
+   },
+   "ha_3confirm": {
+    "net_pct": -23.712,
+    "max_dd_pct": -27.499,
+    "trades": 455,
+    "win_rate": 32.3
+   },
+   "verdict": "lost money"
+  },
+  "ULTRACEMCO": {
+   "symbol": "ULTRACEMCO",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 25.926,
+    "net_pct": -2.568,
+    "net_points": -29.0,
+    "avg_win": 0.872,
+    "avg_loss": -0.434,
+    "max_dd_pct": -4.252,
+    "profit_factor": 0.704,
+    "trades": 27,
+    "gross_pct": 0.132,
+    "net_at_0.05": -1.218
+   },
+   "ha_flip": {
+    "net_pct": -100.682,
+    "max_dd_pct": -101.066,
+    "trades": 1041,
+    "win_rate": 21.6
+   },
+   "ha_3confirm": {
+    "net_pct": -37.684,
+    "max_dd_pct": -42.596,
     "trades": 475,
+    "win_rate": 30.7
+   },
+   "verdict": "lost money"
+  },
+  "ITC": {
+   "symbol": "ITC",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 42.857,
+    "net_pct": -2.816,
+    "net_points": 0.8,
+    "avg_win": 0.491,
+    "avg_loss": -0.544,
+    "max_dd_pct": -5.167,
+    "profit_factor": 0.677,
+    "trades": 28,
+    "gross_pct": -0.016,
+    "net_at_0.05": -1.416
+   },
+   "ha_flip": {
+    "net_pct": -104.137,
+    "max_dd_pct": -104.882,
+    "trades": 1109,
+    "win_rate": 21.4
+   },
+   "ha_3confirm": {
+    "net_pct": -34.667,
+    "max_dd_pct": -35.943,
+    "trades": 468,
+    "win_rate": 29.3
+   },
+   "verdict": "lost money"
+  },
+  "APOLLOHOSP": {
+   "symbol": "APOLLOHOSP",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 37.5,
+    "net_pct": -3.106,
+    "net_points": -76.5,
+    "avg_win": 0.574,
+    "avg_loss": -0.552,
+    "max_dd_pct": -4.089,
+    "profit_factor": 0.625,
+    "trades": 24,
+    "gross_pct": -0.706,
+    "net_at_0.05": -1.906
+   },
+   "ha_flip": {
+    "net_pct": -104.405,
+    "max_dd_pct": -102.197,
+    "trades": 1108,
+    "win_rate": 21.1
+   },
+   "ha_3confirm": {
+    "net_pct": -52.6,
+    "max_dd_pct": -52.993,
+    "trades": 491,
     "win_rate": 29.7
    },
    "verdict": "lost money"
@@ -1025,558 +1242,341 @@
   "HDFCBANK": {
    "symbol": "HDFCBANK",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 31.579,
-    "net_pct": -1.91,
-    "net_points": -0.3,
-    "avg_win": 0.514,
-    "avg_loss": -0.384,
-    "max_dd_pct": -2.155,
-    "profit_factor": 0.617,
-    "trades": 19,
-    "gross_pct": -0.01,
-    "net_at_0.05": -0.96
-   },
-   "ha_flip": {
-    "net_pct": -109.927,
-    "max_dd_pct": -109.189,
-    "trades": 1069,
-    "win_rate": 21.0
-   },
-   "ha_3confirm": {
-    "net_pct": -44.802,
-    "max_dd_pct": -44.092,
-    "trades": 490,
-    "win_rate": 31.0
-   },
-   "verdict": "lost money"
-  },
-  "INFY": {
-   "symbol": "INFY",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 30.769,
-    "net_pct": -1.929,
-    "net_points": 8.3,
-    "avg_win": 0.717,
-    "avg_loss": -0.426,
-    "max_dd_pct": -3.093,
-    "profit_factor": 0.748,
-    "trades": 26,
-    "gross_pct": 0.671,
-    "net_at_0.05": -0.629
-   },
-   "ha_flip": {
-    "net_pct": -100.563,
-    "max_dd_pct": -99.62,
-    "trades": 1076,
-    "win_rate": 23.1
-   },
-   "ha_3confirm": {
-    "net_pct": -21.196,
-    "max_dd_pct": -20.947,
-    "trades": 443,
-    "win_rate": 33.0
-   },
-   "verdict": "lost money"
-  },
-  "BEL": {
-   "symbol": "BEL",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 38.889,
-    "net_pct": -2.047,
-    "net_points": -2.0,
+    "win_rate": 25.0,
+    "net_pct": -3.261,
+    "net_points": -11.2,
     "avg_win": 0.612,
-    "avg_loss": -0.576,
-    "max_dd_pct": -3.339,
-    "profit_factor": 0.677,
-    "trades": 18,
-    "gross_pct": -0.247,
-    "net_at_0.05": -1.147
-   },
-   "ha_flip": {
-    "net_pct": -99.286,
-    "max_dd_pct": -96.296,
-    "trades": 1112,
-    "win_rate": 20.8
-   },
-   "ha_3confirm": {
-    "net_pct": -42.636,
-    "max_dd_pct": -44.991,
-    "trades": 498,
-    "win_rate": 27.1
-   },
-   "verdict": "lost money"
-  },
-  "LT": {
-   "symbol": "LT",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 40.0,
-    "net_pct": -2.382,
-    "net_points": -9.5,
-    "avg_win": 0.373,
-    "avg_loss": -0.447,
-    "max_dd_pct": -3.024,
-    "profit_factor": 0.556,
+    "avg_loss": -0.421,
+    "max_dd_pct": -3.889,
+    "profit_factor": 0.484,
     "trades": 20,
-    "gross_pct": -0.382,
-    "net_at_0.05": -1.382
+    "gross_pct": -1.261,
+    "net_at_0.05": -2.261
    },
    "ha_flip": {
-    "net_pct": -109.854,
-    "max_dd_pct": -106.953,
-    "trades": 1093,
-    "win_rate": 21.0
+    "net_pct": -114.7,
+    "max_dd_pct": -110.818,
+    "trades": 1088,
+    "win_rate": 20.7
    },
    "ha_3confirm": {
-    "net_pct": -51.359,
-    "max_dd_pct": -50.625,
-    "trades": 478,
-    "win_rate": 27.4
+    "net_pct": -48.975,
+    "max_dd_pct": -47.01,
+    "trades": 491,
+    "win_rate": 30.5
    },
    "verdict": "lost money"
   },
   "JIOFIN": {
    "symbol": "JIOFIN",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 38.889,
-    "net_pct": -2.403,
-    "net_points": 2.94,
-    "avg_win": 0.647,
-    "avg_loss": -0.521,
+    "win_rate": 38.235,
+    "net_pct": -3.272,
+    "net_points": 0.42,
+    "avg_win": 0.626,
+    "avg_loss": -0.543,
     "max_dd_pct": -6.134,
-    "profit_factor": 0.79,
-    "trades": 36,
-    "gross_pct": 1.197,
-    "net_at_0.05": -0.603
+    "profit_factor": 0.713,
+    "trades": 34,
+    "gross_pct": 0.128,
+    "net_at_0.05": -1.572
    },
    "ha_flip": {
-    "net_pct": -104.394,
-    "max_dd_pct": -102.156,
-    "trades": 1077,
-    "win_rate": 19.6
+    "net_pct": -103.037,
+    "max_dd_pct": -101.744,
+    "trades": 1080,
+    "win_rate": 20.1
    },
    "ha_3confirm": {
-    "net_pct": -42.86,
-    "max_dd_pct": -41.434,
-    "trades": 479,
-    "win_rate": 28.2
-   },
-   "verdict": "lost money"
-  },
-  "NESTLEIND": {
-   "symbol": "NESTLEIND",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 40.625,
-    "net_pct": -2.428,
-    "net_points": 7.2,
-    "avg_win": 0.47,
-    "avg_loss": -0.449,
-    "max_dd_pct": -2.959,
-    "profit_factor": 0.715,
-    "trades": 32,
-    "gross_pct": 0.772,
-    "net_at_0.05": -0.828
-   },
-   "ha_flip": {
-    "net_pct": -102.989,
-    "max_dd_pct": -102.455,
-    "trades": 1081,
-    "win_rate": 24.0
-   },
-   "ha_3confirm": {
-    "net_pct": -56.343,
-    "max_dd_pct": -55.227,
-    "trades": 499,
+    "net_pct": -45.392,
+    "max_dd_pct": -45.488,
+    "trades": 476,
     "win_rate": 27.9
-   },
-   "verdict": "lost money"
-  },
-  "ASIANPAINT": {
-   "symbol": "ASIANPAINT",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 29.167,
-    "net_pct": -2.441,
-    "net_points": -4.199,
-    "avg_win": 0.692,
-    "avg_loss": -0.428,
-    "max_dd_pct": -3.408,
-    "profit_factor": 0.665,
-    "trades": 24,
-    "gross_pct": -0.041,
-    "net_at_0.05": -1.241
-   },
-   "ha_flip": {
-    "net_pct": -83.174,
-    "max_dd_pct": -80.629,
-    "trades": 1054,
-    "win_rate": 23.1
-   },
-   "ha_3confirm": {
-    "net_pct": -40.695,
-    "max_dd_pct": -40.656,
-    "trades": 485,
-    "win_rate": 29.7
-   },
-   "verdict": "lost money"
-  },
-  "BAJAJFINSV": {
-   "symbol": "BAJAJFINSV",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 37.5,
-    "net_pct": -2.532,
-    "net_points": -0.3,
-    "avg_win": 0.576,
-    "avg_loss": -0.515,
-    "max_dd_pct": -3.422,
-    "profit_factor": 0.672,
-    "trades": 24,
-    "gross_pct": -0.132,
-    "net_at_0.05": -1.332
-   },
-   "ha_flip": {
-    "net_pct": -106.036,
-    "max_dd_pct": -102.769,
-    "trades": 1112,
-    "win_rate": 21.2
-   },
-   "ha_3confirm": {
-    "net_pct": -57.188,
-    "max_dd_pct": -57.006,
-    "trades": 511,
-    "win_rate": 27.4
-   },
-   "verdict": "lost money"
-  },
-  "APOLLOHOSP": {
-   "symbol": "APOLLOHOSP",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 40.0,
-    "net_pct": -2.658,
-    "net_points": -66.5,
-    "avg_win": 0.535,
-    "avg_loss": -0.578,
-    "max_dd_pct": -2.818,
-    "profit_factor": 0.617,
-    "trades": 20,
-    "gross_pct": -0.658,
-    "net_at_0.05": -1.658
-   },
-   "ha_flip": {
-    "net_pct": -99.142,
-    "max_dd_pct": -98.702,
-    "trades": 1096,
-    "win_rate": 21.4
-   },
-   "ha_3confirm": {
-    "net_pct": -49.675,
-    "max_dd_pct": -51.155,
-    "trades": 483,
-    "win_rate": 29.6
-   },
-   "verdict": "lost money"
-  },
-  "TECHM": {
-   "symbol": "TECHM",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 33.333,
-    "net_pct": -2.977,
-    "net_points": -7.15,
-    "avg_win": 0.602,
-    "avg_loss": -0.487,
-    "max_dd_pct": -4.425,
-    "profit_factor": 0.618,
-    "trades": 24,
-    "gross_pct": -0.577,
-    "net_at_0.05": -1.777
-   },
-   "ha_flip": {
-    "net_pct": -104.033,
-    "max_dd_pct": -103.893,
-    "trades": 1102,
-    "win_rate": 21.6
-   },
-   "ha_3confirm": {
-    "net_pct": -32.482,
-    "max_dd_pct": -32.77,
-    "trades": 473,
-    "win_rate": 31.9
-   },
-   "verdict": "lost money"
-  },
-  "SHRIRAMFIN": {
-   "symbol": "SHRIRAMFIN",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 28.0,
-    "net_pct": -3.149,
-    "net_points": -6.25,
-    "avg_win": 0.68,
-    "avg_loss": -0.439,
-    "max_dd_pct": -3.405,
-    "profit_factor": 0.602,
-    "trades": 25,
-    "gross_pct": -0.649,
-    "net_at_0.05": -1.899
-   },
-   "ha_flip": {
-    "net_pct": -117.967,
-    "max_dd_pct": -116.807,
-    "trades": 1111,
-    "win_rate": 21.9
-   },
-   "ha_3confirm": {
-    "net_pct": -51.79,
-    "max_dd_pct": -52.012,
-    "trades": 483,
-    "win_rate": 30.0
    },
    "verdict": "lost money"
   },
   "BAJFINANCE": {
    "symbol": "BAJFINANCE",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 36.364,
-    "net_pct": -4.899,
-    "net_points": -28.5,
-    "avg_win": 0.694,
-    "avg_loss": -0.746,
-    "max_dd_pct": -4.761,
-    "profit_factor": 0.531,
-    "trades": 22,
-    "gross_pct": -2.699,
-    "net_at_0.05": -3.799
+    "win_rate": 45.0,
+    "net_pct": -3.502,
+    "net_points": -15.6,
+    "avg_win": 0.616,
+    "avg_loss": -0.823,
+    "max_dd_pct": -4.476,
+    "profit_factor": 0.613,
+    "trades": 20,
+    "gross_pct": -1.502,
+    "net_at_0.05": -2.502
    },
    "ha_flip": {
-    "net_pct": -131.577,
-    "max_dd_pct": -129.678,
-    "trades": 1126,
-    "win_rate": 20.3
+    "net_pct": -124.194,
+    "max_dd_pct": -123.483,
+    "trades": 1103,
+    "win_rate": 21.4
    },
    "ha_3confirm": {
-    "net_pct": -35.426,
-    "max_dd_pct": -34.405,
-    "trades": 478,
-    "win_rate": 32.2
-   },
-   "verdict": "lost money"
-  },
-  "CIPLA": {
-   "symbol": "CIPLA",
-   "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
-   "srt": {
-    "win_rate": 39.13,
-    "net_pct": -5.266,
-    "net_points": -41.0,
-    "avg_win": 0.228,
-    "avg_loss": -0.523,
-    "max_dd_pct": -6.144,
-    "profit_factor": 0.28,
-    "trades": 23,
-    "gross_pct": -2.966,
-    "net_at_0.05": -4.116
-   },
-   "ha_flip": {
-    "net_pct": -116.602,
-    "max_dd_pct": -115.042,
-    "trades": 1123,
-    "win_rate": 20.6
-   },
-   "ha_3confirm": {
-    "net_pct": -56.224,
-    "max_dd_pct": -56.485,
-    "trades": 484,
-    "win_rate": 27.5
+    "net_pct": -36.229,
+    "max_dd_pct": -36.207,
+    "trades": 487,
+    "win_rate": 32.4
    },
    "verdict": "lost money"
   },
   "KOTAKBANK": {
    "symbol": "KOTAKBANK",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 24.138,
-    "net_pct": -5.731,
-    "net_points": -13.6,
-    "avg_win": 0.785,
-    "avg_loss": -0.51,
-    "max_dd_pct": -5.372,
-    "profit_factor": 0.489,
+    "win_rate": 31.034,
+    "net_pct": -4.214,
+    "net_points": -6.85,
+    "avg_win": 0.657,
+    "avg_loss": -0.506,
+    "max_dd_pct": -5.233,
+    "profit_factor": 0.584,
     "trades": 29,
-    "gross_pct": -2.831,
-    "net_at_0.05": -4.281
+    "gross_pct": -1.314,
+    "net_at_0.05": -2.764
    },
    "ha_flip": {
-    "net_pct": -113.763,
-    "max_dd_pct": -112.789,
-    "trades": 1124,
-    "win_rate": 21.7
+    "net_pct": -119.007,
+    "max_dd_pct": -115.442,
+    "trades": 1151,
+    "win_rate": 21.1
    },
    "ha_3confirm": {
-    "net_pct": -42.485,
-    "max_dd_pct": -46.13,
-    "trades": 449,
-    "win_rate": 29.2
+    "net_pct": -38.225,
+    "max_dd_pct": -36.849,
+    "trades": 443,
+    "win_rate": 29.3
    },
    "verdict": "lost money"
   },
-  "NTPC": {
-   "symbol": "NTPC",
+  "SUNPHARMA": {
+   "symbol": "SUNPHARMA",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 31.818,
-    "net_pct": -6.234,
-    "net_points": -12.95,
-    "avg_win": 0.216,
-    "avg_loss": -0.516,
-    "max_dd_pct": -6.33,
-    "profit_factor": 0.195,
-    "trades": 22,
-    "gross_pct": -4.034,
-    "net_at_0.05": -5.134
+    "win_rate": 33.333,
+    "net_pct": -4.322,
+    "net_points": -38.7,
+    "avg_win": 0.424,
+    "avg_loss": -0.482,
+    "max_dd_pct": -4.439,
+    "profit_factor": 0.439,
+    "trades": 24,
+    "gross_pct": -1.922,
+    "net_at_0.05": -3.122
    },
    "ha_flip": {
-    "net_pct": -109.282,
-    "max_dd_pct": -106.629,
-    "trades": 1120,
-    "win_rate": 20.0
+    "net_pct": -100.254,
+    "max_dd_pct": -98.752,
+    "trades": 1063,
+    "win_rate": 21.5
    },
    "ha_3confirm": {
-    "net_pct": -32.052,
-    "max_dd_pct": -29.2,
-    "trades": 449,
-    "win_rate": 30.5
+    "net_pct": -64.174,
+    "max_dd_pct": -63.372,
+    "trades": 495,
+    "win_rate": 27.3
+   },
+   "verdict": "lost money"
+  },
+  "BEL": {
+   "symbol": "BEL",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 26.316,
+    "net_pct": -5.187,
+    "net_points": -14.4,
+    "avg_win": 0.757,
+    "avg_loss": -0.641,
+    "max_dd_pct": -5.978,
+    "profit_factor": 0.422,
+    "trades": 19,
+    "gross_pct": -3.287,
+    "net_at_0.05": -4.237
+   },
+   "ha_flip": {
+    "net_pct": -103.11,
+    "max_dd_pct": -105.27,
+    "trades": 1118,
+    "win_rate": 20.7
+   },
+   "ha_3confirm": {
+    "net_pct": -45.413,
+    "max_dd_pct": -49.125,
+    "trades": 501,
+    "win_rate": 27.1
    },
    "verdict": "lost money"
   },
   "JSWSTEEL": {
    "symbol": "JSWSTEEL",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 24.0,
-    "net_pct": -6.976,
-    "net_points": -60.5,
-    "avg_win": 0.468,
-    "avg_loss": -0.515,
-    "max_dd_pct": -7.338,
-    "profit_factor": 0.287,
-    "trades": 25,
-    "gross_pct": -4.476,
-    "net_at_0.05": -5.726
+    "win_rate": 29.63,
+    "net_pct": -6.035,
+    "net_points": -45.7,
+    "avg_win": 0.503,
+    "avg_loss": -0.529,
+    "max_dd_pct": -7.741,
+    "profit_factor": 0.4,
+    "trades": 27,
+    "gross_pct": -3.335,
+    "net_at_0.05": -4.685
    },
    "ha_flip": {
-    "net_pct": -115.112,
-    "max_dd_pct": -113.52,
-    "trades": 1118,
-    "win_rate": 22.1
+    "net_pct": -117.326,
+    "max_dd_pct": -116.496,
+    "trades": 1121,
+    "win_rate": 21.9
    },
    "ha_3confirm": {
-    "net_pct": -37.344,
-    "max_dd_pct": -37.459,
-    "trades": 468,
-    "win_rate": 30.1
+    "net_pct": -44.779,
+    "max_dd_pct": -45.195,
+    "trades": 477,
+    "win_rate": 28.5
+   },
+   "verdict": "lost money"
+  },
+  "NTPC": {
+   "symbol": "NTPC",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 28.571,
+    "net_pct": -6.285,
+    "net_points": -13.45,
+    "avg_win": 0.235,
+    "avg_loss": -0.513,
+    "max_dd_pct": -6.139,
+    "profit_factor": 0.184,
+    "trades": 21,
+    "gross_pct": -4.185,
+    "net_at_0.05": -5.235
+   },
+   "ha_flip": {
+    "net_pct": -102.467,
+    "max_dd_pct": -99.73,
+    "trades": 1102,
+    "win_rate": 20.8
+   },
+   "ha_3confirm": {
+    "net_pct": -32.166,
+    "max_dd_pct": -32.57,
+    "trades": 455,
+    "win_rate": 31.0
+   },
+   "verdict": "lost money"
+  },
+  "CIPLA": {
+   "symbol": "CIPLA",
+   "days": 60,
+   "from": "2026-09-15",
+   "to": "2026-12-11",
+   "srt": {
+    "win_rate": 31.818,
+    "net_pct": -7.061,
+    "net_points": -69.6,
+    "avg_win": 0.168,
+    "avg_loss": -0.549,
+    "max_dd_pct": -6.8,
+    "profit_factor": 0.142,
+    "trades": 22,
+    "gross_pct": -4.861,
+    "net_at_0.05": -5.961
+   },
+   "ha_flip": {
+    "net_pct": -120.396,
+    "max_dd_pct": -118.789,
+    "trades": 1140,
+    "win_rate": 20.2
+   },
+   "ha_3confirm": {
+    "net_pct": -55.481,
+    "max_dd_pct": -56.045,
+    "trades": 479,
+    "win_rate": 27.1
    },
    "verdict": "lost money"
   },
   "SBILIFE": {
    "symbol": "SBILIFE",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 40.741,
-    "net_pct": -7.05,
-    "net_points": -73.5,
-    "avg_win": 0.436,
+    "win_rate": 38.462,
+    "net_pct": -8.024,
+    "net_points": -91.6,
+    "avg_win": 0.382,
     "avg_loss": -0.74,
     "max_dd_pct": -8.47,
-    "profit_factor": 0.405,
-    "trades": 27,
-    "gross_pct": -4.35,
-    "net_at_0.05": -5.7
+    "profit_factor": 0.323,
+    "trades": 26,
+    "gross_pct": -5.424,
+    "net_at_0.05": -6.724
    },
    "ha_flip": {
-    "net_pct": -120.165,
-    "max_dd_pct": -118.295,
-    "trades": 1144,
-    "win_rate": 21.2
+    "net_pct": -123.125,
+    "max_dd_pct": -120.418,
+    "trades": 1158,
+    "win_rate": 21.3
    },
    "ha_3confirm": {
-    "net_pct": -33.076,
-    "max_dd_pct": -35.58,
+    "net_pct": -37.462,
+    "max_dd_pct": -40.695,
     "trades": 471,
-    "win_rate": 34.0
+    "win_rate": 33.5
    },
    "verdict": "lost money"
   },
   "HDFCLIFE": {
    "symbol": "HDFCLIFE",
    "days": 60,
-   "from": "2026-09-07",
-   "to": "2026-12-04",
+   "from": "2026-09-15",
+   "to": "2026-12-11",
    "srt": {
-    "win_rate": 17.391,
-    "net_pct": -8.928,
-    "net_points": -36.05,
-    "avg_win": 0.716,
-    "avg_loss": -0.621,
-    "max_dd_pct": -8.165,
-    "profit_factor": 0.243,
-    "trades": 23,
-    "gross_pct": -6.628,
-    "net_at_0.05": -7.778
+    "win_rate": 20.0,
+    "net_pct": -9.246,
+    "net_points": -36.7,
+    "avg_win": 0.668,
+    "avg_loss": -0.629,
+    "max_dd_pct": -8.483,
+    "profit_factor": 0.265,
+    "trades": 25,
+    "gross_pct": -6.746,
+    "net_at_0.05": -7.996
    },
    "ha_flip": {
-    "net_pct": -100.666,
-    "max_dd_pct": -99.23,
-    "trades": 1082,
-    "win_rate": 22.2
+    "net_pct": -104.026,
+    "max_dd_pct": -100.509,
+    "trades": 1076,
+    "win_rate": 22.8
    },
    "ha_3confirm": {
-    "net_pct": -58.204,
-    "max_dd_pct": -57.349,
-    "trades": 520,
-    "win_rate": 29.4
+    "net_pct": -57.71,
+    "max_dd_pct": -58.194,
+    "trades": 514,
+    "win_rate": 29.8
    },
    "verdict": "lost money"
   }
