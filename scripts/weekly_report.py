@@ -92,6 +92,29 @@ def basket_section(title: str, b: pd.DataFrame, mon, fri) -> list[str]:
     return out
 
 
+def swing_section(mon, fri) -> list[str]:
+    out = ["## 🌊 Swing trend journal (₹80,000, up to 5 stocks, held for weeks)"]
+    closed, op = _read("swing_journal.csv"), _read("swing_open.csv")
+    if closed.empty and op.empty:
+        return out + ["No swing trades yet (counted from 14 Dec 2026)."]
+    if len(closed):
+        c = closed.assign(d=pd.to_datetime(closed.exit_date))
+        wk = c[(c.d >= mon) & (c.d <= fri)]
+        for r in wk.itertuples():
+            tag = f" · portfolio {money(float(r.net_rupees))}" if r.portfolio == "yes" else ""
+            out.append(f"- Closed {r.symbol}: {r.entry_date} at {float(r.entry):,.2f} → {r.exit_date} at "
+                       f"{float(r.exit):,.2f} ({r.days} days) = {float(r.net_pct):+.2f}%{tag}")
+        out.append(f"- All closed swing trades so far: {stats_line(c.net_pct)}.")
+    port = op[op.portfolio == "yes"] if len(op) else op
+    if len(port):
+        out += ["", "Open in the paper portfolio:", "", "| Stock | Since | Entry | Last | Stop now | Open result |",
+                "|---|---|---|---|---|---|"]
+        for r in port.itertuples():
+            out.append(f"| {r.symbol} | {r.entry_date} | {float(r.entry):,.2f} | {float(r.last_close):,.2f} | "
+                       f"{float(r.stop_now):,.2f} | {float(r.open_pct):+.2f}% ({money(float(r.open_rupees))}) |")
+    return out
+
+
 def build(today: pd.Timestamp) -> tuple[str, pd.Timestamp]:
     mon, fri = week_bounds(today)
     tr, days = _read("srt_journal.csv"), _read("srt_days.csv")
@@ -146,6 +169,7 @@ def build(today: pd.Timestamp) -> tuple[str, pd.Timestamp]:
         "First signal of the day", _read("srt_basket_journal.csv"), mon, fri), "", *basket_section(
         "First signal the market agrees with", _read("srt_basket_agree_journal.csv"), mon, fri), ""]
 
+    lines += swing_section(mon, fri) + [""]
     lines += ["## 📝 Reminders for next week",
               "- Trade only on trend-friendly days, only signals marked ✅ with the market.",
               "- One loss and done for the day. Always use the stop; size with the 📏 calculator.",

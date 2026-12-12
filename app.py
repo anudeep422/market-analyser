@@ -2393,6 +2393,18 @@ def page_weekly():
     st.title("📅 Weekly report")
     st.caption("Made automatically every Saturday from the paper journal. Paper results only — not advice.")
     root = Path(__file__).resolve().parent / "reports"
+    so = root / "swing_open.csv"
+    if so.exists():
+        with st.expander("🌊 Swing trend journal — open now", expanded=False):
+            o = pd.read_csv(so)
+            o = o[o.portfolio == "yes"] if len(o) else o
+            if o.empty:
+                st.caption("No open swing trades in the paper portfolio.")
+            else:
+                st.dataframe(o[["symbol", "entry_date", "entry", "last_close", "stop_now", "open_pct", "shares",
+                                "open_rupees"]], hide_index=True, width="stretch")
+            st.caption("Buy on a new 20-day high above the 100-day average; sell when a close falls below the stop. "
+                       "Paper trades from 14 Dec 2026, updated after each close.")
     files = sorted((root / "weekly").glob("*.md"), reverse=True) if (root / "weekly").exists() else []
     if not files:
         st.info("The first weekly report appears after Saturday's run.")
