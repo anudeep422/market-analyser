@@ -1422,6 +1422,28 @@ def demo_srt_bars(days: int = 110, seed: int = 7, start: float = 24000.0) -> pd.
     return SRT.to_5min(pd.concat(parts))
 
 
+@st.cache_data(ttl=300, show_spinner="Checking the whole market (NIFTY 50)…")
+def market_breadth_now(_key: str) -> tuple[float | None, str]:
+    """Share of NIFTY 50 stocks above their TWAP on the latest 5-minute candle, and that candle's time."""
+    import market_breadth as MBR
+    import yfinance as yf
+    from scripts.pro_research import NIFTY50
+    raw = yf.download([f"{s}.NS" for s in NIFTY50], period="1d", interval="5m", group_by="ticker",
+                      auto_adjust=False, progress=False, threads=True)
+    series = {}
+    for s_ in NIFTY50:
+        try:
+            d = SRT.to_5min(raw[f"{s_}.NS"][["Open", "High", "Low", "Close"]].dropna())
+        except Exception:  # noqa: BLE001
+            continue
+        if len(d):
+            series[s_] = MBR.above_twap(d)
+    br = MBR.breadth(series).dropna()
+    if br.empty:
+        return None, ""
+    return float(br.iloc[-1]), f"{br.index[-1]:%H:%M}"
+
+
 def srt_data(symbol: str) -> dict:
     """Bars, daily context, parameters and a source label for NIFTY or any NSE stock."""
     if symbol in SRT_INDEX_NAMES:
@@ -1582,6 +1604,21 @@ def page_srt():
             sv = SS.simple_view(stt, int((bars.date == day).sum()), dt, x["params"], is_latest=(day == days[0] and day == pd.Timestamp.now(tz="Asia/Kolkata").normalize().tz_localize(None)), public=PUB.PUBLIC)
             box = {"success": st.success, "error": st.error, "warning": st.warning, "info": st.info}[sv["kind"]]
             box(f"### {symbol}: {sv['title']}\n" + "\n".join(f"{ln}  " for ln in sv["lines"]))
+            is_today = day == pd.Timestamp.now(tz="Asia/Kolkata").normalize().tz_localize(None)
+            if not x.get("index", False) and is_today and stt["narrow"] and not st.session_state.get("demo"):
+                import market_breadth as MBR
+                try:
+                    share, at = market_breadth_now(pd.Timestamp.now(tz="Asia/Kolkata").strftime("%Y-%m-%d %H:%M")[:-1])
+                except Exception:  # noqa: BLE001
+                    share, at = None, ""
+                side = {"LONG": 1, "SHORT": -1}.get(stt["position"], 0)
+                note = MBR.explain(share) + (f" (candle {at} IST)" if at else "")
+                if side and share is not None:
+                    v = MBR.verdict(side, share)
+                    note += {"agree": " ✅ This trade is **with** the market.",
+                             "mixed": " ⚠️ This trade is in a **mixed** market (weaker in testing).",
+                             "against": " ⚠️ This trade goes **against** the market (weaker in testing)."}[v]
+                st.caption(note)
             k = st.columns(4)
             k[0].metric("Day type", "Trend-friendly" if stt["narrow"] else "Sit-out",
                         f"CPR width percentile {stt['cpr_pct']:.0f}", delta_color="off")

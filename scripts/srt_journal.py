@@ -33,13 +33,15 @@ TRADES = REPORTS / "srt_journal.csv"
 DAYS = REPORTS / "srt_days.csv"
 SUMMARY = REPORTS / "srt_journal_summary.json"
 BASKET = REPORTS / "srt_basket_journal.csv"
+BASKET_AGREE = REPORTS / "srt_basket_agree_journal.csv"
+AGREE_START = "2026-12-14"    # market agreement rule fixed on 2026-12-12; counted from the next trading day
 BASKET_START = "2026-12-11"   # rule fixed on 2026-12-10; only days after it count as live proof
 CAPITAL = 80_000              # paper account for the basket: whole capital in the one trade of the day
 BASKET_COLS = ["date", "symbol", "side", "entry_time", "entry", "exit_time", "exit", "shares",
                "net_pct", "net_rupees", "note"]
 START = "2026-12-07"          # first trading day recorded (forward only)
 TRADE_COLS = ["date", "symbol", "kind", "side", "entry_time", "entry", "exit_time", "exit",
-              "points", "gross_pct", "cost_pct", "net_pct"]
+              "points", "gross_pct", "cost_pct", "net_pct", "breadth"]   # breadth: from 2026-12-14
 DAY_COLS = ["date", "symbol", "kind", "cpr_pct", "day_type", "expiry", "trades", "net_pct"]
 
 
@@ -58,7 +60,7 @@ def day_rows(symbol: str, kind: str, bars: pd.DataFrame, trades: pd.DataFrame, c
                           "exit_time": x.exit_time.strftime("%H:%M") if pd.notna(x.exit_time) else "",
                           "exit": round(float(x.exit), 2), "points": round(float(x.points), 2),
                           "gross_pct": round(float(x.gross_pct), 4), "cost_pct": round(p.cost * 100, 4),
-                          "net_pct": round(float(x.pct), 4)})
+                          "net_pct": round(float(x.pct), 4), "breadth": ""})
         rank = float(ctx.loc[d, "cpr_rank"])
         drows.append({"date": str(d.date()), "symbol": symbol, "kind": kind, "cpr_pct": round(rank * 100, 1),
                       "day_type": "trend" if rank <= p.cpr_q else "range", "expiry": bool(b.expiry.iloc[0]),
@@ -95,7 +97,8 @@ def stock_rows(start: str, now: pd.Timestamp, symbols: list[str]):
     tickers = [f"{s}.NS" for s in symbols]
     daily = download(tickers, "2y", "1d")
     intra = download(tickers, "1mo", "5m")
-    trows, drows = [], []
+    import market_breadth as MBR
+    trows, drows, above = [], [], {}
     for t in tickers:
         if t not in intra or t not in daily:
             print("missing", t)
@@ -103,11 +106,17 @@ def stock_rows(start: str, now: pd.Timestamp, symbols: list[str]):
         try:
             d = srt.to_5min(intra[t][["Open", "High", "Low", "Close"]])
             bars, trades, ctx = srt.compute(d, p, srt.daily_context_from_daily(daily[t]))
+            above[t] = MBR.above_twap(bars)
             a, b_ = day_rows(t[:-3], "stock", bars, trades, ctx, p, completed_days(bars, start, now))
             trows += a
             drows += b_
         except Exception as e:  # noqa: BLE001
             print("skip", t, repr(e))
+    br = MBR.breadth(above)
+    for r in trows:
+        ts = pd.Timestamp(f"{r['date']} {r['entry_time']}") - pd.Timedelta(minutes=5)
+        v = br.get(ts)
+        r["breadth"] = "" if v is None or pd.isna(v) else round(float(v), 3)
     return trows, drows
 
 
@@ -136,19 +145,31 @@ def stats(t: pd.DataFrame) -> dict:
             "max_dd_pct": round(float((eq - eq.cummax()).min()), 3) if len(eq) else 0.0}
 
 
-def basket(trades: pd.DataFrame, days: pd.DataFrame) -> pd.DataFrame:
+def _agrees(t: pd.DataFrame) -> pd.Series:
+    import market_breadth as MBR
+    b = pd.to_numeric(t.get("breadth", pd.Series(index=t.index, dtype=float)), errors="coerce")
+    return pd.Series([MBR.verdict(1 if sd == "LONG" else -1, v) == "agree" for sd, v in zip(t.side, b)], index=t.index)
+
+
+def basket(trades: pd.DataFrame, days: pd.DataFrame, agree_only: bool = False) -> pd.DataFrame:
     """The basket paper trade: each day take only the first stock signal (earliest entry; tie -> narrower CPR).
+    agree_only: first signal that the market agrees with (see market_breadth.py), counted from AGREE_START.
     Built only from the frozen journal files, so it can never change after the fact."""
     rows = []
     if days.empty:
         return pd.DataFrame(columns=BASKET_COLS)
     st = trades[trades.kind == "stock"] if len(trades) else trades
+    start = AGREE_START if agree_only else BASKET_START
+    if agree_only and len(st):
+        st = st[_agrees(st)]
     cpr = {(r.date, r.symbol): float(r.cpr_pct) for r in days[days.kind == "stock"].itertuples()}
     for d in sorted(days[days.kind == "stock"].date.unique()):
         t = st[st.date == d] if len(st) else st
         if t.empty:
             rows.append({"date": d, "symbol": "", "side": "", "entry_time": "", "entry": "", "exit_time": "",
-                         "exit": "", "shares": 0, "net_pct": 0.0, "net_rupees": 0.0, "note": "NO TRADE (no signal)"})
+                         "exit": "", "shares": 0, "net_pct": 0.0, "net_rupees": 0.0,
+                         "note": "before rule was fixed (not counted)" if d < start else
+                         "NO TRADE (no signal with market agreement)" if agree_only else "NO TRADE (no signal)"})
             continue
         t = t.assign(_c=[cpr.get((r.date, r.symbol), 999.0) for r in t.itertuples()])
         x = t.sort_values(["entry_time", "_c", "symbol"]).iloc[0]
@@ -157,7 +178,7 @@ def basket(trades: pd.DataFrame, days: pd.DataFrame) -> pd.DataFrame:
         rows.append({"date": d, "symbol": x.symbol, "side": x.side, "entry_time": x.entry_time, "entry": x.entry,
                      "exit_time": x.exit_time, "exit": x.exit, "shares": sh, "net_pct": round(net, 4),
                      "net_rupees": round(sh * entry * net / 100, 2),
-                     "note": "paper trade" if d >= BASKET_START else "before rule was fixed (not counted)"})
+                     "note": "paper trade" if d >= start else "before rule was fixed (not counted)"})
     return pd.DataFrame(rows, columns=BASKET_COLS)
 
 
@@ -186,14 +207,15 @@ def summarize(trades: pd.DataFrame, days: pd.DataFrame) -> dict:
         a = json.loads(f.read_text()).get("aggregate", {}).get("srt", {})
         if a:
             exp["stock"] = {"source": "60-day stock test", "avg_net_pct_per_stock": a.get("avg_net_pct")}
-    b = basket(trades, days)
-    b = b[b.date >= BASKET_START]
-    bt = b[b.symbol != ""]
-    bs = stats(bt.assign(net_pct=bt.net_pct.astype(float))) if len(bt) else {"trades": 0}
-    bs.update({"days": int(len(b)), "no_trade_days": int((b.symbol == "").sum()),
-               "total_rupees": round(float(b.net_rupees.astype(float).sum()), 2) if len(b) else 0.0,
-               "capital": CAPITAL, "counted_from": BASKET_START})
-    out["basket"] = bs
+    for key, agree, start in (("basket", False, BASKET_START), ("basket_agree", True, AGREE_START)):
+        b = basket(trades, days, agree)
+        b = b[b.date >= start]
+        bt = b[b.symbol != ""]
+        bs = stats(bt.assign(net_pct=bt.net_pct.astype(float))) if len(bt) else {"trades": 0}
+        bs.update({"days": int(len(b)), "no_trade_days": int((b.symbol == "").sum()),
+                   "total_rupees": round(float(b.net_rupees.astype(float).sum()), 2) if len(b) else 0.0,
+                   "capital": CAPITAL, "counted_from": start})
+        out[key] = bs
     exp["basket"] = {"source": "60-day test 2026-09-11..2026-12-10", "win_rate": 45.0,
                      "avg_net_pct": 0.087, "profit_factor": 1.23, "max_dd_pct": -3.12}
     out["expected"] = exp
@@ -224,9 +246,10 @@ def main():
     trades.to_csv(TRADES, index=False)
     print(f"{TRADES.name}: +{len(trows)} trades (total {len(trades)})")
     days = append_new(DAYS, drows, DAY_COLS)
-    b = basket(trades, days)
-    b.to_csv(BASKET, index=False)
-    print(f"{BASKET.name}: {len(b)} days")
+    for path, agree in ((BASKET, False), (BASKET_AGREE, True)):
+        b = basket(trades, days, agree)
+        b.to_csv(path, index=False)
+        print(f"{path.name}: {len(b)} days")
     summ = summarize(trades, days)
     SUMMARY.write_text(json.dumps(summ, indent=2))
     print(json.dumps(summ, indent=2))
