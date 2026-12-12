@@ -69,4 +69,4 @@ Verdicts: held up 17 · only at low cost (0.05%) 13 · lost money 20 · too few 
 | SBILIFE | lost money | 26 | 38 | -8.02 | -6.72 | -8.47 | -37.46 | -123.12 |
 | HDFCLIFE | lost money | 25 | 20 | -9.25 | -8.00 | -8.48 | -57.71 | -104.03 |
 
-_Generated 2026-12-12T21:33:10+00:00 by scripts/srt_stock_research.py_
+_Generated 2026-12-12T21:59:17+00:00 by scripts/srt_stock_research.py_
