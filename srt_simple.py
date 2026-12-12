@@ -99,3 +99,35 @@ def _view(stt: dict, n_bars: int, dt: pd.DataFrame, p: SRT.Params, is_latest: bo
     if p.lunch[0] <= t < p.lunch[1]:
         return {"kind": "warning", "title": "WAIT — lunch break, no new entries until 13:15", "lines": lines + done_lines}
     return {"kind": "warning", "title": "WAIT — no signal yet", "lines": lines + done_lines}
+
+
+def position_size(entry: float, stop: float, risk: float = 800, capital: float = 80_000) -> dict | None:
+    """Shares so that hitting the stop loses about `risk` rupees, never more than `capital` in the trade."""
+    gap = abs(entry - stop)
+    if not entry or entry <= 0 or not gap or pd.isna(gap):
+        return None
+    by_risk, by_cash = int(risk // gap), int(capital // entry)
+    n = max(0, min(by_risk, by_cash))
+    return {"shares": n, "loss_at_stop": round(n * gap, 2), "value": round(n * entry, 2),
+            "per_share_risk": round(gap, 2), "capped_by_cash": by_cash < by_risk}
+
+
+def size_lines(stt: dict, p: SRT.Params = SRT.Params(), risk: float = 800, capital: float = 80_000) -> list[str]:
+    """Plain-language share counts for the current state (open trade, or the BUY/SELL trigger levels)."""
+    def line(label, entry, stop):
+        z = position_size(entry, stop, risk, capital)
+        if not z or not z["shares"]:
+            return f"{label}: stop too wide for a ₹{risk:,.0f} risk — skip this one."
+        cap = " (limited by your capital)" if z["capped_by_cash"] else ""
+        return (f"{label}: **{z['shares']} shares** (≈ ₹{z['value']:,.0f}){cap}. "
+                f"If the stop is hit you lose about ₹{z['loss_at_stop']:,.0f} + charges.")
+    if not stt:
+        return []
+    pos, close, atr = stt.get("position"), stt.get("close"), stt.get("atr")
+    if pos in ("LONG", "SHORT") and stt.get("stop"):
+        return ["📏 " + line("Entering now", close, stt["stop"])]
+    if not stt.get("narrow") or atr is None or pd.isna(atr):
+        return []
+    buy_at, sell_at = max(stt["or_h"], stt["twap"]), min(stt["or_l"], stt["twap"])
+    return ["📏 " + line(f"If BUY triggers near ₹{buy_at:,.2f} (stop ≈ ₹{buy_at - p.k * atr:,.2f})", buy_at, buy_at - p.k * atr),
+            "📏 " + line(f"If SELL triggers near ₹{sell_at:,.2f} (stop ≈ ₹{sell_at + p.k * atr:,.2f})", sell_at, sell_at + p.k * atr)]

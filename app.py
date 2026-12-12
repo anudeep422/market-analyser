@@ -260,7 +260,7 @@ if quick.strip() and quick != st.session_state.get("_last_quick"):
     st.session_state["_last_quick"] = quick
     st.session_state["symbol"] = quick.strip().upper()
     st.session_state["page"] = "Stock analysis"
-page = st.sidebar.radio("Go to", format_func=PUB.page_label, options=["☀️ Morning briefing", "Market overview", "🚦 Can I buy this?", "📚 Learn", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
+page = st.sidebar.radio("Go to", format_func=PUB.page_label, options=["☀️ Morning briefing", "📅 Weekly report", "Market overview", "🚦 Can I buy this?", "📚 Learn", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
 if PUB.PUBLIC:
     st.sidebar.info(PUB.NOTICE)
 st.sidebar.toggle("Demo data (offline)", key="demo",
@@ -1604,6 +1604,14 @@ def page_srt():
             sv = SS.simple_view(stt, int((bars.date == day).sum()), dt, x["params"], is_latest=(day == days[0] and day == pd.Timestamp.now(tz="Asia/Kolkata").normalize().tz_localize(None)), public=PUB.PUBLIC)
             box = {"success": st.success, "error": st.error, "warning": st.warning, "info": st.info}[sv["kind"]]
             box(f"### {symbol}: {sv['title']}\n" + "\n".join(f"{ln}  " for ln in sv["lines"]))
+            if not x.get("index", False) and not PUB.PUBLIC and day == days[0] and sv["kind"] != "info":
+                with st.expander("📏 Position size (your account)", expanded=True):
+                    c1, c2 = st.columns(2)
+                    capital = c1.number_input("Capital ₹", 1000, 10_000_000, 80_000, 5000, key="acct_capital")
+                    risk = c2.number_input("Max loss per trade ₹", 100, 1_000_000, 800, 100, key="acct_risk")
+                    for ln in SS.size_lines(stt, x["params"], risk, capital):
+                        st.markdown(ln)
+                    st.caption("Shares = max loss ÷ distance to the stop. Charges (about ₹60–100 a trade) come on top.")
             is_today = day == pd.Timestamp.now(tz="Asia/Kolkata").normalize().tz_localize(None)
             if not x.get("index", False) and is_today and stt["narrow"] and not st.session_state.get("demo"):
                 import market_breadth as MBR
@@ -2381,6 +2389,18 @@ def page_brief():
                "Read the headline yourself before deciding. For learning only — not investment advice.")
 
 
+def page_weekly():
+    st.title("📅 Weekly report")
+    st.caption("Made automatically every Saturday from the paper journal. Paper results only — not advice.")
+    root = Path(__file__).resolve().parent / "reports"
+    files = sorted((root / "weekly").glob("*.md"), reverse=True) if (root / "weekly").exists() else []
+    if not files:
+        st.info("The first weekly report appears after Saturday's run.")
+        return
+    f = st.selectbox("Week ending", files, format_func=lambda x: pd.Timestamp(x.stem).strftime("%a %d %b %Y"))
+    st.markdown(f.read_text())
+
+
 def page_learn():
     st.title("📚 Learn")
     st.markdown(LEARN.INTRO)
@@ -2676,6 +2696,7 @@ if page == "Market overview":
     st.caption("All terms, strategies and safety rules: **📚 Learn** in the menu.")
 
 {"☀️ Morning briefing": page_brief,
+ "📅 Weekly report": page_weekly,
  "🚦 Can I buy this?": page_decide,
  "📚 Learn": page_learn,
  "Market overview": page_overview,
