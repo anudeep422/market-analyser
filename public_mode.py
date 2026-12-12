@@ -22,7 +22,7 @@ WORDS = {
     "Buy around": "Reference price",
 }
 PAGES = {
-    "🚦 Can I buy this?": "🚦 Stock checklist",
+    "🚦 One-stock check": "🚦 One-stock check",
     "⭐ Pro signals": "⭐ Pro setups",
     "Buy / Sell signals": "📍 Setup signals",
     "📈 Momentum portfolio": "📈 Momentum research",
