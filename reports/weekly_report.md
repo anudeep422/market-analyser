@@ -35,6 +35,9 @@ Since 11 Dec: 1 trade · 0% winners · average -1.01% · profit factor 0.00 · t
 ### First signal the market agrees with
 Not recorded yet.
 
+## 🌊 Swing trend journal (₹80,000, up to 5 stocks, held for weeks)
+No swing trades yet (counted from 14 Dec 2026).
+
 ## 📝 Reminders for next week
 - Trade only on trend-friendly days, only signals marked ✅ with the market.
 - One loss and done for the day. Always use the stop; size with the 📏 calculator.
