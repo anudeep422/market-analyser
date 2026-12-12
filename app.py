@@ -260,7 +260,7 @@ if quick.strip() and quick != st.session_state.get("_last_quick"):
     st.session_state["_last_quick"] = quick
     st.session_state["symbol"] = quick.strip().upper()
     st.session_state["page"] = "Stock analysis"
-page = st.sidebar.radio("Go to", format_func=PUB.page_label, options=["☀️ Morning briefing", "📅 Weekly report", "Market overview", "🚦 Can I buy this?", "📚 Learn", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
+page = st.sidebar.radio("Go to", format_func=PUB.page_label, options=["☀️ Morning briefing", "📅 Weekly report", "Market overview", "🚦 One-stock check", "📚 Learn", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
 if PUB.PUBLIC:
     st.sidebar.info(PUB.NOTICE)
 st.sidebar.toggle("Demo data (offline)", key="demo",
@@ -2594,82 +2594,105 @@ def _decision_results(part: str):
                + ". Past results don't guarantee future results.")
 
 
+@st.cache_data(ttl=900, show_spinner=False)
+def _stock_news(symbol: str) -> list[dict]:
+    import stock_check as SC
+    try:
+        return SC.fetch_news(symbol)
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def page_decide():
-    st.title("🚦 Can I buy this?")
-    st.caption("Runs every check before a trade and gives one answer. Buy trades only. "
-               "It cannot guarantee profit — it helps you skip risky trades and keep losses small.")
-    sym = st.text_input("Stock", value=st.session_state.get("symbol", "INFY"), key="dec_symbol").strip().upper()
+    import stock_check as SC
+    st.title("🚦 One-stock check")
+    st.caption("Type one stock: every rule that passed our tests is checked, and you get one answer for "
+               "intraday and one for swing. News and levels are shown for understanding only — they don't decide. "
+               + ("Rule readings for learning — not advice." if PUB.PUBLIC else "It cannot guarantee profit; it keeps you to the tested rules."))
+    sym = st.text_input("Stock", value=st.session_state.get("symbol", "ADANIENT"), key="dec_symbol").strip().upper()
     if not sym:
         return
     st.session_state["symbol"] = sym
     ticker = D.to_yahoo(sym)
-    if ticker.startswith("^"):
-        st.info("Use this page for individual stocks. For NIFTY, see ⏱️ Intraday levels → India Pulse.")
+    if ticker.startswith("^") or sym in SRT_INDEX_NAMES:
+        st.info("This page is for single stocks. For NIFTY use 🧭 SRT regime.")
         return
-    _, rules = rm_load()
-    t_intra, t_swing = st.tabs(["⚡ Intraday (same day)", "📅 Swing (days–weeks)"])
+    word = (lambda v: SC.PUBLIC_VERDICT.get(v, v)) if PUB.PUBLIC else (lambda v: v)
+    colour = {"TRADE BUY": st.success, "BUY": st.success, "HOLD": st.success, "TRADE SELL": st.error,
+              "EXIT": st.error, "SKIP": st.warning, "WAIT": st.warning, "NO TRADE": st.info, "NO": st.info}
+    icon = {True: "✅", False: "❌", None: "⏳"}
+    now = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None)
 
-    with t_intra:
-        st.warning("Honest test result: in 60 days of real data, intraday buys that passed every check still "
-                   "lost money after costs. Use this tab to learn and paper trade — not with real money.", icon="⚠️")
-        with st.spinner("Running intraday checks…"):
-            raw5 = get_intraday(ticker)
-            nb, nf, got = live_nbp()
-            daily = get_history(ticker, "2y")
-            nday = get_history("^NSEI", "2y")
-        if raw5.empty or len(raw5) < 20:
-            st.error("No 5-minute data for this stock right now. Try again in a minute.")
-        elif nb is None:
-            st.warning(f"Market breadth needs data for most NIFTY 50 stocks (got {got}). Try again shortly.")
-        else:
-            d = I.features(raw5)
-            nchg = (nf["Close"] / nf["PDC"] - 1) * 100
-            s = IP.sps(d, nchg, nb["NBP"])
-            facts = {}
-            if not daily.empty and len(daily) > 210:
-                dd = A.add_indicators(daily)
-                prev = dd.iloc[-2] if dd.index[-1].normalize() == d["Day"].iloc[-1] else dd.iloc[-1]
-                facts.update(close=float(prev["Close"]), sma50=float(prev["SMA50"]), sma200=float(prev["SMA200"]))
-            if not nday.empty and len(nday) > 210:
-                facts["nifty_regime"] = int(PRO.regime(nday).iloc[-1])
-            dres = None if st.session_state.get("demo") else D.days_to_results(ticker)
-            last = d.iloc[-1]
-            nb_now = IP.nbp_at(nb, last.name)
-            nrow = nf[nf.index <= last.name].iloc[-1] if (nf.index <= last.name).any() else nf.iloc[-1]
-            res = DC.intraday_checks(last, s.iloc[-1], nrow, nb_now, facts, days_to_results=dres,
-                                     limits=_limits_from_rm())
-            plan = res["plan"]
-            qty = RM.position_size(rules, plan["entry"], plan["stop"])["qty"]
-            st.caption(f"Latest 5-minute candle: {last.name:%a %d %b %H:%M}. Refresh the page to re-check.")
-            _verdict_card(res["verdict"], sym, plan, qty, intraday=True)
-            if res["verdict"] == "BUY OK":
-                st.caption("Exit everything by 3:10 PM. Move the stop-loss to your buy price once halfway to target.")
-                _log_button("Intraday", sym, plan, qty)
-            st.write("")
-            _checklist(res["checks"])
-            _decision_results("intraday")
+    with st.spinner(f"Checking {sym}…"):
+        x = srt_data(sym)
+        daily = get_history(ticker, "2y")
+    if x["bars"].empty or daily.empty or len(daily) < 130:
+        st.error(f"Couldn't load enough data for **{sym}**. Check the symbol or try again in a minute.")
+        return
+    bars, trades, ctx = SRT.compute(x["bars"], x["params"], x["ctx"])
+    day = bars.date.max()
+    stt = SRT.day_status(bars, ctx, day, x["params"])
+    is_today = day == now.normalize() and not st.session_state.get("demo")
+    share = None
+    if is_today and stt.get("narrow"):
+        try:
+            share, _ = market_breadth_now(now.strftime("%Y-%m-%d %H:%M")[:-1])
+        except Exception:  # noqa: BLE001
+            share = None
+    intra = SC.intraday(stt, int((bars.date == day).sum()), trades[trades.date == day], share, x["params"], is_today)
+    dd = daily.copy()
+    dd.index = pd.DatetimeIndex(dd.index).tz_localize(None) if pd.DatetimeIndex(dd.index).tz is not None else dd.index
+    if len(dd) and dd.index[-1].normalize() == now.normalize() and now.time() < pd.Timestamp("15:35").time():
+        dd = dd.iloc[:-1]                      # today's daily candle isn't finished yet
+    sw = SC.swing(dd)
+    price = float(stt.get("close", dd.Close.iloc[-1]))
+    st.caption(f"Price ₹{price:,.2f} · last candle {pd.Timestamp(stt['time']):%a %d %b %H:%M} IST · {x['src']}")
 
-    with t_swing:
-        with st.spinner("Running swing checks…"):
-            daily = get_history(ticker, "2y")
-            nday = get_history("^NSEI", "2y")
-        if daily.empty or len(daily) < 260 or nday.empty:
-            st.error("Not enough daily data for this stock right now.")
-        else:
-            d = PRO.features(daily, nday)
-            score_now = float(PRO.score(d).iloc[-1])
-            dres = None if st.session_state.get("demo") else D.days_to_results(ticker)
-            res = DC.swing_checks(d, score_now, days_to_results=dres, limits=_limits_from_rm())
-            plan = res["plan"]
-            qty = RM.position_size(rules, plan["entry"], plan["stop"])["qty"]
-            st.caption(f"Based on the close of {d.index[-1]:%a %d %b %Y}. Buy next morning if still valid.")
-            _verdict_card(res["verdict"], sym, plan, qty)
-            if res["verdict"] == "BUY OK":
-                st.caption("Hold up to ~5 weeks. Exit at the stop-loss or target, whichever comes first.")
-                _log_button("Swing", sym, plan, qty)
-            st.write("")
-            _checklist(res["checks"])
-            _decision_results("swing")
+    c1, c2 = st.columns(2)
+    with c1:
+        colour[intra["verdict"]](f"### ⚡ Intraday: {word(intra['verdict'])}\n{intra['why']}")
+    with c2:
+        colour[sw["verdict"]](f"### 🌊 Swing: {word(sw['verdict'])}\n{sw['why']}")
+
+    if not PUB.PUBLIC:
+        with st.expander("📏 Position size", expanded=intra["verdict"].startswith("TRADE") or sw["verdict"] == "BUY"):
+            k1, k2 = st.columns(2)
+            capital = k1.number_input("Capital ₹", 1000, 10_000_000, 80_000, 5000, key="acct_capital")
+            risk = k2.number_input("Max loss per trade ₹", 100, 1_000_000, 800, 100, key="acct_risk")
+            if intra["verdict"].startswith("TRADE"):
+                for ln in SS.size_lines(stt, x["params"], risk, capital):
+                    st.markdown("Intraday " + ln)
+            if sw.get("stop") and sw["verdict"] in ("BUY", "HOLD"):
+                z = SS.position_size(price, sw["stop"], risk, capital)
+                if z and z["shares"]:
+                    st.markdown(f"🌊 Swing: **{z['shares']} shares** (≈ ₹{z['value']:,.0f}) with the stop at "
+                                f"₹{sw['stop']:,.2f}; you lose about ₹{z['loss_at_stop']:,.0f} + charges if it's hit.")
+            if not intra["verdict"].startswith("TRADE") and sw["verdict"] not in ("BUY", "HOLD"):
+                st.caption("No trade to size right now.")
+
+    st.subheader("Checks")
+    rows = [{"": icon[c["ok"]], "Check": c["name"], "Now": c["detail"], "Test evidence": c["evidence"]}
+            for c in intra["checks"]] + [{"": icon[c["ok"]], "Check": "Swing · " + c["name"], "Now": c["detail"],
+                                          "Test evidence": c["evidence"]} for c in sw["checks"]]
+    if rows:
+        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+
+    lv = SC.levels(dd, price)
+    st.subheader("Levels (for understanding)")
+    l1, l2 = st.columns(2)
+    l1.markdown("**Resistance above**\n\n" + "\n".join(f"- {k}: ₹{v:,.2f}" for k, v in lv["resistance"]) if lv["resistance"] else "**Resistance above**\n\n- none nearby")
+    l2.markdown("**Support below**\n\n" + "\n".join(f"- {k}: ₹{v:,.2f}" for k, v in lv["support"]) if lv["support"] else "**Support below**\n\n- none nearby")
+    st.caption("Reminder from testing: buying just because price is at support lost money. Levels help you place "
+               "stops and expect pauses — they are not signals.")
+
+    with st.expander(f"📰 {sym} news (last 7 days)"):
+        news = [] if st.session_state.get("demo") else _stock_news(sym)
+        if not news:
+            st.caption("No headlines found.")
+        mood = {"positive": "🟢", "negative": "🔴", "neutral": "⚪"}
+        for n in news:
+            st.markdown(f"{mood[n['mood']]} [{n['title']}]({n['link']}) · *{n['source']} {n['time']}*")
+        st.caption("News explains moves; in our tests it did not predict the direction after the open.")
 
 
 # ------------------------------------------------------------------------ main
@@ -2709,7 +2732,7 @@ if page == "Market overview":
 
 {"☀️ Morning briefing": page_brief,
  "📅 Weekly report": page_weekly,
- "🚦 Can I buy this?": page_decide,
+ "🚦 One-stock check": page_decide,
  "📚 Learn": page_learn,
  "Market overview": page_overview,
  "Stock analysis": page_stock,
