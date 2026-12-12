@@ -352,5 +352,6 @@ def day_status(bars: pd.DataFrame, ctx: pd.DataFrame, day, p: Params = Params())
         "stop": float(last.stop) if pd.notna(last.stop) else None,
         "expiry": bool(last.expiry), "close": float(last.Close), "time": b.index[-1],
         "or_h": float(last.OR_H), "or_l": float(last.OR_L), "twap": float(last.TWAP),
+        "atr": float(last.ATR) if pd.notna(last.ATR) else float("nan"),
         "signals_today": int((b.signal.isin(["buy", "sell"])).sum()),
     }
