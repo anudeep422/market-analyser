@@ -1,6 +1,6 @@
 # Momentum portfolio — research report
 
-Generated 2026-12-12T21:58+00:00 UTC · 110 NSE stocks · monthly rebalance · costs 0.15% per side on every trade.
+Generated 2026-12-13T18:08+00:00 UTC · 110 NSE stocks · monthly rebalance · costs 0.15% per side on every trade.
 
 Settings chosen on 2012–2020 only (best risk-adjusted return among 24 combinations), then judged on 2021 onwards.
 
