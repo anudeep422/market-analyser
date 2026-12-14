@@ -15,10 +15,12 @@ import pandas as pd
 
 import market_breadth as MBR
 import srt as SRT
+import srt_simple as SS
 
 PUBLIC_VERDICT = {"TRADE BUY": "BULLISH SETUP", "TRADE SELL": "BEARISH SETUP", "NO TRADE": "NO SETUP",
                   "WAIT": "NOT YET", "SKIP": "SETUP, MARKET DISAGREES", "BUY": "BREAKOUT SETUP",
-                  "HOLD": "TREND STILL UP", "NO": "NO SETUP", "EXIT": "TREND BROKEN"}
+                  "HOLD": "TREND STILL UP", "NO": "NO SETUP", "EXIT": "TREND BROKEN",
+                  "LATE": "SETUP ALREADY STARTED"}
 
 
 def _c(name: str, ok: bool | None, detail: str, evidence: str = "") -> dict:
@@ -26,8 +28,10 @@ def _c(name: str, ok: bool | None, detail: str, evidence: str = "") -> dict:
 
 
 def intraday(stt: dict, n_bars: int, day_trades: pd.DataFrame, share: float | None,
-             p: SRT.Params = SRT.Params(), is_today: bool = True) -> dict:
-    """Verdict TRADE BUY / TRADE SELL / SKIP / WAIT / NO TRADE with the checks behind it."""
+             p: SRT.Params = SRT.Params(), is_today: bool = True, share_signal: float | None = None) -> dict:
+    """Verdict TRADE BUY / TRADE SELL / SKIP / LATE / WAIT / NO TRADE with the checks behind it.
+    share: market breadth now; share_signal: breadth on the open trade's signal candle (what the tests used —
+    when given, it decides market agreement for that trade)."""
     checks = []
     if not stt:
         return {"verdict": "NO TRADE", "why": "No data for today.", "checks": checks}
@@ -56,13 +60,30 @@ def intraday(stt: dict, n_bars: int, day_trades: pd.DataFrame, share: float | No
         return {"verdict": "WAIT", "why": "Opening range forms until 09:45. Don't trade the first 30 minutes.",
                 "checks": checks, "levels": None}
     if side:
-        v = MBR.verdict(side, share)
+        if share_signal is not None:
+            v = MBR.verdict(side, share_signal)
+            mk = (f"{share_signal * 100:.0f}% at the signal candle"
+                  + (f" (now {share * 100:.0f}%)" if share is not None else ""))
+        else:
+            v = MBR.verdict(side, share)
         checks.append(_c("SRT signal", True, f"{pos} — stop now ₹{stt['stop']:,.2f}", "core rule"))
         checks.append(_c("Market agreement", v == "agree", f"{mk} → {v}", "with: PF 1.09 · without: PF 0.75"))
         if v == "agree":
-            return {"verdict": "TRADE BUY" if side == 1 else "TRADE SELL",
+            late = SS.late_note(stt, day_trades, p)
+            checks.append(_c("On time", late is None or late["level"] == "ok",
+                             "entry candle is the latest candle" if late is None else
+                             f"signal was {late['entry_time']} at ₹{late['entry']:,.2f}; now "
+                             f"{late['move_pct']:+.2f}% from it", "late entries in no-entry times or after the move = chasing"))
+            started = (f"The setup started at {late['entry_time']} (rule entry ₹{late['entry']:,.2f}); "
+                       "its entry candle has passed.") if late else ""
+            if late and late["level"] != "ok":
+                return {"verdict": "LATE", "why": late["text"], "why_public": started, "checks": checks, "late": late}
+            return {"verdict": "TRADE BUY" if side == 1 else "TRADE SELL", "late": late,
                     "why": f"SRT {('BUY' if side == 1 else 'SELL')} signal and the market agrees. "
-                           f"Stop ₹{stt['stop']:,.2f}; exit by 15:10.", "checks": checks,
+                           f"Stop ₹{stt['stop']:,.2f}; exit by 15:10." + (f" {late['text']}" if late else ""),
+                    "why_public": f"SRT {('bullish' if side == 1 else 'bearish')} setup and the market agrees. "
+                                  f"Rule stop ₹{stt['stop']:,.2f}; the rule exits by 15:10. {started}".strip(),
+                    "checks": checks,
                     "entry": stt["close"], "stop": stt["stop"]}
         return {"verdict": "SKIP", "why": f"SRT gave a {('BUY' if side == 1 else 'SELL')} signal, but the market is "
                 f"{v}. Signals like this lost in testing.", "checks": checks}
