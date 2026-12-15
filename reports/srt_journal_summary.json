@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-12T03:48+00:00",
+  "updated": "2026-12-15T08:02+00:00",
   "start": "2026-12-07",
-  "days_recorded": 5,
+  "days_recorded": 6,
   "index": {
     "trades": 1,
     "win_rate": 100.0,
@@ -9,33 +9,46 @@
     "total_net_pct": 0.27,
     "profit_factor": null,
     "max_dd_pct": 0.0,
-    "symbol_days": 4,
-    "trend_day_pct": 25.0,
-    "stood_aside_pct": 75.0
+    "symbol_days": 6,
+    "trend_day_pct": 16.7,
+    "stood_aside_pct": 83.3
   },
   "stock": {
-    "trades": 116,
-    "win_rate": 31.9,
-    "avg_net_pct": -0.2689,
-    "total_net_pct": -31.191,
-    "profit_factor": 0.339,
-    "max_dd_pct": -25.61,
-    "symbol_days": 250,
-    "trend_day_pct": 54.8,
-    "stood_aside_pct": 60.8
+    "trades": 136,
+    "win_rate": 30.9,
+    "avg_net_pct": -0.2739,
+    "total_net_pct": -37.251,
+    "profit_factor": 0.322,
+    "max_dd_pct": -31.671,
+    "symbol_days": 300,
+    "trend_day_pct": 54.0,
+    "stood_aside_pct": 61.7
   },
   "basket": {
+    "trades": 2,
+    "win_rate": 0.0,
+    "avg_net_pct": -1.0389,
+    "total_net_pct": -2.078,
+    "profit_factor": 0.0,
+    "max_dd_pct": -1.064,
+    "days": 2,
+    "no_trade_days": 0,
+    "total_rupees": -1645.32,
+    "capital": 80000,
+    "counted_from": "2026-12-11"
+  },
+  "basket_agree": {
     "trades": 1,
     "win_rate": 0.0,
-    "avg_net_pct": -1.0134,
-    "total_net_pct": -1.013,
+    "avg_net_pct": -0.317,
+    "total_net_pct": -0.317,
     "profit_factor": 0.0,
     "max_dd_pct": 0.0,
     "days": 1,
     "no_trade_days": 0,
-    "total_rupees": -803.78,
+    "total_rupees": -248.39,
     "capital": 80000,
-    "counted_from": "2026-12-11"
+    "counted_from": "2026-12-14"
   },
   "expected": {
     "index": {
@@ -46,7 +59,7 @@
     },
     "stock": {
       "source": "60-day stock test",
-      "avg_net_pct_per_stock": -0.38
+      "avg_net_pct_per_stock": -0.633
     },
     "basket": {
       "source": "60-day test 2026-09-11..2026-12-10",

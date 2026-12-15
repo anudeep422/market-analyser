@@ -1,0 +1,7 @@
+date,symbol,side,entry_time,entry,exit_time,exit,shares,net_pct,net_rupees,note
+2026-12-07,,,,,,,0,0.0,0.0,before rule was fixed (not counted)
+2026-12-08,,,,,,,0,0.0,0.0,before rule was fixed (not counted)
+2026-12-09,,,,,,,0,0.0,0.0,before rule was fixed (not counted)
+2026-12-10,,,,,,,0,0.0,0.0,before rule was fixed (not counted)
+2026-12-11,,,,,,,0,0.0,0.0,before rule was fixed (not counted)
+2026-12-14,GRASIM,SHORT,10:00,3134.2,11:55,3141.0,25,-0.317,-248.39,paper trade
