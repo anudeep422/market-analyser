@@ -29,6 +29,15 @@ def breadth(series: dict[str, pd.Series]) -> pd.Series:
     return df.mean(axis=1).where(df.notna().sum(axis=1) >= 25)
 
 
+def at_signal(series: pd.Series | None, entry_time) -> float | None:
+    """Breadth on the signal candle (the candle before the entry candle), as the tests and journal use it."""
+    if series is None or not len(series) or entry_time is None or pd.isna(entry_time):
+        return None
+    s = series.dropna()
+    s = s[s.index <= pd.Timestamp(entry_time) - pd.Timedelta(minutes=5)]
+    return float(s.iloc[-1]) if len(s) else None
+
+
 def verdict(side: int, share: float | None, th: float = THRESHOLD) -> str:
     """"agree" / "mixed" / "against" for a signal side (+1 buy, -1 sell)."""
     if share is None or pd.isna(share):

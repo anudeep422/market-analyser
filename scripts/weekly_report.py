@@ -92,6 +92,54 @@ def basket_section(title: str, b: pd.DataFrame, mon, fri) -> list[str]:
     return out
 
 
+TARGET_TRADES = 35      # judge the rules only after this many counted basket trades
+KEEP_PF, STOP_PF, STOP_DD = 1.1, 0.9, -6.0   # decision rules agreed on 2026-12-14
+
+
+def tracker(b: pd.DataFrame, capital: float = 80_000) -> dict:
+    """Progress and verdict for one basket journal (counted rows only)."""
+    if b.empty:
+        return {"trades": 0, "days": 0, "pf": None, "dd": 0.0, "rupees": 0.0, "verdict": "Not recorded yet", "icon": "⏳"}
+    c = b[b.note.str.startswith(("paper trade", "NO TRADE"), na=False)]
+    t = c[c.symbol.notna() & (c.symbol.astype(str) != "") & (c.symbol.astype(str) != "nan")]
+    x = pd.to_numeric(t.net_pct, errors="coerce").dropna()
+    w, l = x[x > 0].sum(), -x[x <= 0].sum()
+    pf = float(w / l) if l else None
+    eq = pd.to_numeric(c.net_rupees, errors="coerce").fillna(0).cumsum()
+    e0 = pd.concat([pd.Series([0.0]), eq], ignore_index=True)       # start from 0 so a first loss counts
+    dd = float((e0 - e0.cummax()).min() / capital * 100)
+    n = len(x)
+    if dd <= STOP_DD:
+        v, icon = f"Stop: drawdown {dd:.1f}% is worse than {STOP_DD:.0f}%", "❌"
+    elif n < TARGET_TRADES:
+        v, icon = f"Too early — {TARGET_TRADES - n} more trades needed", "⏳"
+    elif pf is not None and pf < STOP_PF:
+        v, icon = f"Stop: profit factor below {STOP_PF}", "❌"
+    elif pf is None or pf >= KEEP_PF:
+        v, icon = f"Working: profit factor {KEEP_PF} or better", "✅"
+    else:
+        v, icon = "No clear edge yet — keep paper trading", "⚠️"
+    return {"trades": n, "days": len(c), "pf": pf, "dd": dd, "rupees": float(eq.iloc[-1]) if len(eq) else 0.0,
+            "verdict": v, "icon": icon, "last": str(c.date.max()) if len(c) else ""}
+
+
+def tracker_section() -> list[str]:
+    out = ["## 🎯 Is SRT working? (decision tracker)",
+           f"Rules agreed in advance: judge after **{TARGET_TRADES} basket trades**. Profit factor {KEEP_PF}+ → working; "
+           f"below {STOP_PF} → stop; a drawdown worse than {STOP_DD:.0f}% of ₹80,000 → stop at any time.", "",
+           "| Basket | Progress | Trades | Profit factor | Worst drawdown | Total | Verdict |",
+           "|---|---|---|---|---|---|---|"]
+    for name, f in (("Market agrees (main rule)", "srt_basket_agree_journal.csv"),
+                    ("First signal", "srt_basket_journal.csv")):
+        k = tracker(_read(f))
+        bar = "▓" * min(10, k["trades"] * 10 // TARGET_TRADES) + "░" * (10 - min(10, k["trades"] * 10 // TARGET_TRADES))
+        pf = "—" if k["pf"] is None else f"{k['pf']:.2f}"
+        out.append(f"| {name} | {bar} | {k['trades']}/{TARGET_TRADES} | {pf} | {k['dd']:.1f}% | {money(k['rupees'])} | "
+                   f"{k['icon']} {k['verdict']} |")
+    out.append("\nBacktest expectation for the basket: profit factor about 1.1–1.2, worst drawdown about −3%.")
+    return out
+
+
 def swing_section(mon, fri) -> list[str]:
     out = ["## 🌊 Swing trend journal (₹80,000, up to 5 stocks, held for weeks)"]
     closed, op = _read("swing_journal.csv"), _read("swing_open.csv")
@@ -169,6 +217,7 @@ def build(today: pd.Timestamp) -> tuple[str, pd.Timestamp]:
         "First signal of the day", _read("srt_basket_journal.csv"), mon, fri), "", *basket_section(
         "First signal the market agrees with", _read("srt_basket_agree_journal.csv"), mon, fri), ""]
 
+    lines += tracker_section() + [""]
     lines += swing_section(mon, fri) + [""]
     lines += ["## 📝 Reminders for next week",
               "- Trade only on trend-friendly days, only signals marked ✅ with the market.",

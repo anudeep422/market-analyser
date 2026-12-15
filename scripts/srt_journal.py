@@ -91,7 +91,7 @@ def nifty_rows(start: str, now: pd.Timestamp):
     return day_rows("NIFTY 50", "index", bars, trades, ctx, p, completed_days(bars, start, now))
 
 
-def stock_rows(start: str, now: pd.Timestamp, symbols: list[str]):
+def stock_rows(start: str, now: pd.Timestamp, symbols: list[str], with_breadth: bool = False):
     from scripts.srt_stock_research import download
     p = srt.Params(cost=srt.STOCK_COST, expiry="monthly")
     tickers = [f"{s}.NS" for s in symbols]
@@ -117,7 +117,7 @@ def stock_rows(start: str, now: pd.Timestamp, symbols: list[str]):
         ts = pd.Timestamp(f"{r['date']} {r['entry_time']}") - pd.Timedelta(minutes=5)
         v = br.get(ts)
         r["breadth"] = "" if v is None or pd.isna(v) else round(float(v), 3)
-    return trows, drows
+    return (trows, drows, br) if with_breadth else (trows, drows)
 
 
 def append_new(path: Path, rows: list[dict], cols: list[str], key=("date", "symbol")) -> pd.DataFrame:

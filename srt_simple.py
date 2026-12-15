@@ -49,8 +49,48 @@ def _neutral(v: dict) -> dict:
         for a, b in PUBLIC_WORDS:
             text = text.replace(a, b)
         return text
-    lines = [w(x) for x in v["lines"] if not x.startswith("Move your stop-loss order")]
+    lines = [w(x) for x in v["lines"] if not x.startswith(("Move your stop-loss order", "⚠️ Late?", "ℹ️ Late?"))]
     return {"kind": v["kind"], "title": w(v["title"]), "lines": lines}
+
+
+LATE_TOL_PCT = 0.25   # a late entry is acceptable only within this distance of the signal's entry price
+
+
+def late_note(stt: dict, dt: pd.DataFrame, p: SRT.Params = SRT.Params(), tol_pct: float = LATE_TOL_PCT) -> dict | None:
+    """Warning for someone who sees an open SRT trade after its entry candle has passed.
+
+    level "ok": still near the signal price and entries allowed now — a late entry with the same stop is acceptable.
+    level "block": now inside a no-entry window (lunch, after 14:45, expiry cut) — don't enter.
+    level "chase": price already moved more than tol_pct in the trade's favour — don't chase.
+    None when there is no open trade or the entry candle is the latest candle (not late)."""
+    if not stt or stt.get("position") not in ("LONG", "SHORT") or dt is None or not len(dt):
+        return None
+    op = dt[dt.open]
+    if not len(op):
+        return None
+    r = op.iloc[-1]
+    now = pd.Timestamp(stt["time"])
+    if now <= pd.Timestamp(r.entry_time):
+        return None
+    side = 1 if stt["position"] == "LONG" else -1
+    entry, close = float(r.entry), float(stt["close"])
+    move = (close - entry) * side
+    pct = move / entry * 100 if entry else 0.0
+    t = now.time()
+    blocked = p.lunch[0] <= t < p.lunch[1] or t >= p.last_entry or (bool(stt.get("expiry")) and t >= p.expiry_cut)
+    head = (f"Signal entry was {_t(r.entry_time)} at ₹{entry:,.2f}; price now ₹{close:,.2f} "
+            f"({abs(move):,.2f} pts {'in the trade’s favour' if move >= 0 else 'against it'}).")
+    if blocked:
+        level, advice = "block", ("It's now a no-entry time. If you're not in already, don't enter — "
+                                  "follow it as a paper trade.")
+    elif pct > tol_pct:
+        level, advice = "chase", (f"The move has already gone ({pct:.2f}% > {tol_pct}%). If you're not in, "
+                                  "don't chase — skip it.")
+    else:
+        level, advice = "ok", (f"Still within {tol_pct}% of the signal price: a late entry is acceptable only with "
+                               f"the same stop ₹{stt['stop']:,.2f}.")
+    return {"level": level, "text": f"Late? {head} {advice}", "entry": entry, "entry_time": _t(r.entry_time),
+            "move": round(move, 2), "move_pct": round(pct, 3)}
 
 
 def _view(stt: dict, n_bars: int, dt: pd.DataFrame, p: SRT.Params, is_latest: bool) -> dict:
@@ -72,6 +112,9 @@ def _view(stt: dict, n_bars: int, dt: pd.DataFrame, p: SRT.Params, is_latest: bo
         if len(op):
             r = op.iloc[-1]
             lines = [f"Entered at ₹{r.entry:,.2f} ({_t(r.entry_time)}). Price now ₹{stt['close']:,.2f}."]
+            ln = late_note(stt, dt, p)
+            if ln:
+                lines.append(("⚠️ " if ln["level"] != "ok" else "ℹ️ ") + ln["text"])
         else:
             lines = [f"Signal on the candle that just closed. Enter at the next candle's open (about ₹{stt['close']:,.2f})."]
         lines += [f"Stop-loss now: ₹{stt['stop']:,.2f}. Exit if price {exit_word} it, or at 15:10 at the latest.",

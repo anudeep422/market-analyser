@@ -260,7 +260,7 @@ if quick.strip() and quick != st.session_state.get("_last_quick"):
     st.session_state["_last_quick"] = quick
     st.session_state["symbol"] = quick.strip().upper()
     st.session_state["page"] = "Stock analysis"
-page = st.sidebar.radio("Go to", format_func=PUB.page_label, options=["☀️ Morning briefing", "📅 Weekly report", "Market overview", "🚦 One-stock check", "📚 Learn", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
+page = st.sidebar.radio("Go to", format_func=PUB.page_label, options=["☀️ Morning briefing", "🌇 Day review", "📅 Weekly report", "Market overview", "🚦 One-stock check", "📚 Learn", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
 if PUB.PUBLIC:
     st.sidebar.info(PUB.NOTICE)
 st.sidebar.toggle("Demo data (offline)", key="demo",
@@ -1422,9 +1422,26 @@ def demo_srt_bars(days: int = 110, seed: int = 7, start: float = 24000.0) -> pd.
     return SRT.to_5min(pd.concat(parts))
 
 
-@st.cache_data(ttl=300, show_spinner="Checking the whole market (NIFTY 50)…")
 def market_breadth_now(_key: str) -> tuple[float | None, str]:
     """Share of NIFTY 50 stocks above their TWAP on the latest 5-minute candle, and that candle's time."""
+    br = breadth_series_now(_key)
+    if br.empty:
+        return None, ""
+    return float(br.iloc[-1]), f"{br.index[-1]:%H:%M}"
+
+
+def breadth_at_entry(_key: str, entry_time) -> float | None:
+    """Breadth on the signal candle of a trade that entered at entry_time (what the tests used)."""
+    import market_breadth as MBR
+    try:
+        return MBR.at_signal(breadth_series_now(_key), entry_time)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+@st.cache_data(ttl=300, show_spinner="Checking the whole market (NIFTY 50)…")
+def breadth_series_now(_key: str) -> pd.Series:
+    """Share of NIFTY 50 stocks above their TWAP for every 5-minute candle today."""
     import market_breadth as MBR
     import yfinance as yf
     from scripts.pro_research import NIFTY50
@@ -1438,10 +1455,7 @@ def market_breadth_now(_key: str) -> tuple[float | None, str]:
             continue
         if len(d):
             series[s_] = MBR.above_twap(d)
-    br = MBR.breadth(series).dropna()
-    if br.empty:
-        return None, ""
-    return float(br.iloc[-1]), f"{br.index[-1]:%H:%M}"
+    return MBR.breadth(series).dropna()
 
 
 def srt_data(symbol: str) -> dict:
@@ -1621,6 +1635,12 @@ def page_srt():
                     share, at = None, ""
                 side = {"LONG": 1, "SHORT": -1}.get(stt["position"], 0)
                 note = MBR.explain(share) + (f" (candle {at} IST)" if at else "")
+                op = dt[dt.open] if len(dt) else dt
+                sig = breadth_at_entry(pd.Timestamp.now(tz="Asia/Kolkata").strftime("%Y-%m-%d %H:%M")[:-1],
+                                       op.entry_time.iloc[-1]) if side and len(op) else None
+                if sig is not None:
+                    note += f" At the signal candle it was {sig * 100:.0f}% — that is what counts."
+                    share = sig
                 if side and share is not None:
                     v = MBR.verdict(side, share)
                     note += {"agree": " ✅ This trade is **with** the market.",
@@ -2389,6 +2409,19 @@ def page_brief():
                "Read the headline yourself before deciding. For learning only — not investment advice.")
 
 
+def page_review():
+    st.title("🌇 Day review")
+    st.caption("Made automatically after each close (about 15:50 IST): the market, and what the rules said vs "
+               "what happened. Paper / education only — not advice.")
+    root = Path(__file__).resolve().parent / "reports" / "daily"
+    files = sorted(root.glob("*.md"), reverse=True) if root.exists() else []
+    if not files:
+        st.info("The first day review appears after today's close.")
+        return
+    f = st.selectbox("Day", files, format_func=lambda x: pd.Timestamp(x.stem).strftime("%a %d %b %Y"))
+    st.markdown(f.read_text())
+
+
 def page_weekly():
     st.title("📅 Weekly report")
     st.caption("Made automatically every Saturday from the paper journal. Paper results only — not advice.")
@@ -2618,7 +2651,7 @@ def page_decide():
         st.info("This page is for single stocks. For NIFTY use 🧭 SRT regime.")
         return
     word = (lambda v: SC.PUBLIC_VERDICT.get(v, v)) if PUB.PUBLIC else (lambda v: v)
-    colour = {"TRADE BUY": st.success, "BUY": st.success, "HOLD": st.success, "TRADE SELL": st.error,
+    colour = {"TRADE BUY": st.success, "BUY": st.success, "HOLD": st.success, "TRADE SELL": st.error, "LATE": st.warning,
               "EXIT": st.error, "SKIP": st.warning, "WAIT": st.warning, "NO TRADE": st.info, "NO": st.info}
     icon = {True: "✅", False: "❌", None: "⏳"}
     now = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None)
@@ -2633,13 +2666,18 @@ def page_decide():
     day = bars.date.max()
     stt = SRT.day_status(bars, ctx, day, x["params"])
     is_today = day == now.normalize() and not st.session_state.get("demo")
-    share = None
+    share = share_sig = None
+    dtr = trades[trades.date == day]
     if is_today and stt.get("narrow"):
+        key = now.strftime("%Y-%m-%d %H:%M")[:-1]
         try:
-            share, _ = market_breadth_now(now.strftime("%Y-%m-%d %H:%M")[:-1])
+            share, _ = market_breadth_now(key)
         except Exception:  # noqa: BLE001
             share = None
-    intra = SC.intraday(stt, int((bars.date == day).sum()), trades[trades.date == day], share, x["params"], is_today)
+        op = dtr[dtr.open] if len(dtr) else dtr
+        if len(op):
+            share_sig = breadth_at_entry(key, op.entry_time.iloc[-1])
+    intra = SC.intraday(stt, int((bars.date == day).sum()), dtr, share, x["params"], is_today, share_signal=share_sig)
     dd = daily.copy()
     dd.index = pd.DatetimeIndex(dd.index).tz_localize(None) if pd.DatetimeIndex(dd.index).tz is not None else dd.index
     if len(dd) and dd.index[-1].normalize() == now.normalize() and now.time() < pd.Timestamp("15:35").time():
@@ -2650,7 +2688,8 @@ def page_decide():
 
     c1, c2 = st.columns(2)
     with c1:
-        colour[intra["verdict"]](f"### ⚡ Intraday: {word(intra['verdict'])}\n{intra['why']}")
+        why = intra.get("why_public", intra["why"]) if PUB.PUBLIC else intra["why"]
+        colour[intra["verdict"]](f"### ⚡ Intraday: {word(intra['verdict'])}\n{why}")
     with c2:
         colour[sw["verdict"]](f"### 🌊 Swing: {word(sw['verdict'])}\n{sw['why']}")
 
@@ -2731,6 +2770,7 @@ if page == "Market overview":
     st.caption("All terms, strategies and safety rules: **📚 Learn** in the menu.")
 
 {"☀️ Morning briefing": page_brief,
+ "🌇 Day review": page_review,
  "📅 Weekly report": page_weekly,
  "🚦 One-stock check": page_decide,
  "📚 Learn": page_learn,
