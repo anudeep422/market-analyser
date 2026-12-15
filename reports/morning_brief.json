@@ -1,5 +1,5 @@
 {
-  "made_at": "2026-12-16 04:23",
+  "made_at": "2026-12-16 05:15",
   "date": "2026-12-16",
   "cues": [
     {
@@ -53,15 +53,15 @@
     {
       "name": "Brent crude oil",
       "symbol": "BZ=F",
-      "last": 81.9,
-      "change_pct": -3.4,
+      "last": 81.78,
+      "change_pct": -3.54,
       "as_of": "2026-12-15",
       "effect": "positive"
     },
     {
       "name": "US dollar index",
       "symbol": "DX-Y.NYB",
-      "last": 105.8,
+      "last": 105.81,
       "change_pct": -0.11,
       "as_of": "2026-12-15",
       "effect": "neutral"
@@ -85,8 +85,8 @@
     {
       "name": "Gold",
       "symbol": "GC=F",
-      "last": 3724.9,
-      "change_pct": 0.96,
+      "last": 3723.3,
+      "change_pct": 0.91,
       "as_of": "2026-12-15",
       "effect": "neutral"
     },
@@ -110,10 +110,42 @@
         "score": -2
       },
       {
+        "title": "Kotak Neo pegs Nifty at 28,980 by Dec 2027",
+        "source": "The Hans India",
+        "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNRUdtNVdhQ1kwQXNKOFR4Q0t4a3BNM25ISERvWjJHenBRbUFSdnlRV2hRU1VMSjdMT0lnUHVlbXVYQjBVTWxsODVQeTNYWGg5R3d1MmVUX0pzU3lkelVLMVZzWmpkZW5PNTlIX1pCT2JhelJNa1I2RDlYOUViUmxJWE8tTlRNc1JFOEJVMXoyWUjSAZYBQVVfeXFMTlo3emNfNklnNkRwWjZVZWNkcEMyZzItTUVtUFFBMXdqdlYtTVViMzZTMmtsaHZrR0JJT1FIZFBLcTNPeDYtd3FPTlpPcV9aY09zbERLcVNtRnl4ZWRBWjBmMkUyU0pYUjFabk9DTFRFY1BwZjNIZTJ3ZVJ1bVVHclRxTlp2R3JCbFZ3R0hKdnNMNFItRkpB?oc=5",
+        "time": "16 Dec 04:10",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
         "title": "Nifty 50 Ends Flat as Put Writers Add Positions Near ATM Strikes",
         "source": "Multibagg AI",
         "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPa1NVSF9CSXE2YzZzcHNYQTEteVVYSy1ja1FkN0p5cHRaN2MyekZzeVVRY3lmaVRFd3kyNXBWdG11TDJ6UkJQRndJaGgzd3NFbzhBZnl4WExBZkRBNWRRdEdlRWJkU2dxQTEzWGxpOWt0Ni11VkpUQi14ZEtFeW10dg?oc=5",
         "time": "16 Dec 03:00",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
+        "title": "Nifty 50 Prediction for Tomorrow: 26,000 Test, 16 Dec 2026",
+        "source": "Univest",
+        "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE04TE1XM3ZDTDdObElWaW9lbmFDQ3BITWlTTzB0b2plbnlhRnRPOHVhcGIzWGItSzdGRjEzMDA4eFY5THI0TnlkdjlzWVRqa3IwOThRLVNzQWE4ZTl5Y0VESFIxck96ZTJKTkh4LW04WQ?oc=5",
+        "time": "16 Dec 02:39",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
+        "title": "Kotak Nifty Infrastructure Index Fund Direct growth",
+        "source": "Upstox",
+        "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPTEk2X0JjZHB3eGtTS1FGNElVUU05c1RSaFhaNE0wa2hVc1BWMjhZUDhEcVBsLWc1c093cnA1d1FZUmZiR2k1cnVuMjR2YzN0WmkzalFUbHVNRHVlOEItbk9oTDktMW10ejk3SE43QTF2OGxMWWN2WVNTLUZQMDV6RzZyYW9XdnR6RzN6UTFYaGZkOWNFS3VNbDRiZU05dlZ6?oc=5",
+        "time": "16 Dec 02:22",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
+        "title": "HDFC Nifty Metal ETF Share Price Today,, HDFCNIMEG Share Price NSE, BSE",
+        "source": "Business Today",
+        "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPZDJXdTRONWFCb3lIa3V3MDEzNnZzLV9FRm5xYkhmTm9PYmVqU01NU2djRENNdDhSMndnZ1VfcWtBaXdPcjdiemowXzVhemxXcmdTWndKc1pIdHZLUlRxa0FXbEhuUVlMNEZwMkg3c3ExVml4NGRRdkZzNXJKTW5sLQ?oc=5",
+        "time": "16 Dec 02:16",
         "mood": "neutral",
         "score": 0
       },
@@ -126,47 +158,71 @@
         "score": 0
       },
       {
-        "title": "Kotak Nifty Infrastructure Index Fund Direct growth",
-        "source": "Upstox",
-        "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPTEk2X0JjZHB3eGtTS1FGNElVUU05c1RSaFhaNE0wa2hVc1BWMjhZUDhEcVBsLWc1c093cnA1d1FZUmZiR2k1cnVuMjR2YzN0WmkzalFUbHVNRHVlOEItbk9oTDktMW10ejk3SE43QTF2OGxMWWN2WVNTLUZQMDV6RzZyYW9XdnR6RzN6UTFYaGZkOWNFS3VNbDRiZU05dlZ6?oc=5",
-        "time": "16 Dec 01:24",
-        "mood": "neutral",
-        "score": 0
-      },
-      {
         "title": "Stock Market Prediction for Tomorrow: Key Levels, 16 Dec 2026",
         "source": "Univest",
         "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBZZTdUQmRkZXZUeDhWQURUY1BDTHI3ZGtCOGdKQ3FwbXAyR19uZ21JYk9OOGRjREs3ZlpxVGJNX0lJQ2w1Y0J6aHg0OFhXVThJLTYtRm9lMEdZOGdlZ052cjgwd3hETDlPSDFaMHhleG5fTmdW?oc=5",
         "time": "16 Dec 01:24",
         "mood": "neutral",
         "score": 0
+      }
+    ],
+    "Global": [
+      {
+        "title": "WTI Crude Oil futures hit August lows despite Saudi cuts.",
+        "source": "CME Group",
+        "link": "https://news.google.com/rss/articles/CBMiggJBVV95cUxNYmVPYnBEY0NIRjIyYVhBY1d2UEVqeXJjYno1YWstUVlSV196R25HTlR2Z3ZUSFVuYU1lSDdhQmdBWUF6a19fWnR0aEpfQXhBdVdScUZPb1owLXAyQVBzX0hwdGFVZHFtSHc3NUtZOUh4bFMzVGhFNXdBSExmS2EyUHdJbTNqeC05Y1FSdXZKOUpncGN3U21fNW1CdWZoMXh3dHl4UFU0aFhkS2sxWUZDRWQxN0pzbkF2X012N1VuSlFRejM1ZEE5WVMzamlZSUNQaXE4X2xpRmtCWmtXdXo3bmpYS0tmVW9WcGxFTmZXQURRTjduVWpCa2FBMi1hdlU0dEE?oc=5",
+        "time": "16 Dec 05:13",
+        "mood": "neutral",
+        "score": 0
       },
       {
-        "title": "Nifty 50 Fails to Hold 26,000 After Trade-Deal Rally",
-        "source": "Multibagg AI",
-        "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPYzFYZnRXdHZjblRuc2V1WjR0S3VVM1M2QlhENnNCamhxcEZja0NWLXNSTkZ4M09jbzlvcFZrYkZNMDF2akJTcTlHS2xZb0RHN3h4X1dDaU5UUHJmdXVjaGVhbHo2VHVLTTc4M0NwUVJ2b0ZLOENGa2FFbmhxWGMzWXp3?oc=5",
-        "time": "16 Dec 01:01",
+        "title": "Gold rebounds above $3,700 despite Fed hike bets",
+        "source": "FXStreet",
+        "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNWEhzbFFjdmJaZmVjaFJjdldIS1hpcjBTbllfdFhubHFXTHR5WGhhYVlyTTZvMWFoUUlLMnJGX0g2R0NuWmhzcjJTTWZXVElkSklfSHBMYm9FMlY4US13ZV9lT01QWlZEUW1ieUZMb3l5Xzg0VFJMbjd5czlaNmVwMzRDdW1tdU8xVDkxd2FQU3M4NmFl?oc=5",
+        "time": "16 Dec 04:58",
         "mood": "positive",
         "score": 1
       },
       {
-        "title": "Nifty 50 Slips Below 26,000 Despite India-US Trade Deal",
-        "source": "Multibagg AI",
-        "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBGVGg1Ym1DQVpKczlLY2NNZi1TR1NobFB2aTQ0d2lha1RrR1M5MHFpbWtQZHVFa3RKOWtEay1iczJQamIyNTlpdWQzLWQxT1I5Q2MySHFvQmxQbUI2c0VGNURybElLeWt1WWVJY3doX0NSTzdJYnZjOVpB?oc=5",
-        "time": "15 Dec 23:30",
+        "title": "Crude slips to $83.95 despite Saudi output cuts, West Asia conflict | The Morning Standard - newspaper",
+        "source": "Magzter",
+        "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPRzdDdGx6TEUtYWRzdk04RENNOWE0TUJFeHVzUTk4Y1FlRTNnVFRoUDZzSGU4aDE0ZmQ2YmF3Tzh2MG1UOTRaaVVxVFpzcThVWGlzMjJRRzdBRlZhYTdTaDZYSXBCcjhsTDdmRDBQQlZoNGVmLTF2TTJPajFGdGpqcW9hM0JGU09NSDVrOW92ekVXZkNQekVSaXZNRjVOM05QVVllNnhxbFBKWHk0UEF0UUlHejVqYXZZclJaR1RwVEFic0pKNWc?oc=5",
+        "time": "16 Dec 04:52",
         "mood": "negative",
         "score": -1
       },
       {
-        "title": "Trade Setup for December 16: Top 15 things to know before the opening bell",
-        "source": "Moneycontrol.com",
-        "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNRE8yTnF2Szc0LXJfZ0JvTE1RbnNXRFloeEJiSWkybDFLM0FqUTJ6LXkxbUNiOEYzcWFabnliZGRnWDNJV0Y4UEEzQlMwSzBrd1BsazZXX0hQMEZBYUhkWlR5VVRYZGNwb3BSZnoyY2dqUVlVZnRDNVZyMFhqMmVLaVpiaEdZS0dDcVF3Q1UtbWtwdzd0UHptRDVjU0dfVjhacURKMEt3a21yYkktNEg0blVCQXpnQXhpY2cwdjJxUkVYb2xUcE15WFNvWUh6ZmhKLWVzN9IB2gFBVV95cUxNR1oxcWZQVE4zYUx0ME1JazRjZDBxNzdrX3FSWGFXb2Q4SXZ4LTNldVNFUGJHeldqWHJlR1VsaS1fMzZ6WFdFYnNyUEpvSWNqN3FHRjByajMxN0xCSllxbFBKc0tjUG5ST0U1X3NMUTZ1emdrYlVzei0yNlplZl9TQkpvcUNlaTZ4R0lTNllJakVpOVgyWXdZTFQzbDB0ZkpaTUZBdnJ1bTZmMGFsc2RVNzZ3RVdBMkU4X2JBcnA2ODE2US1waFVlTFpGbkpTczJUS3ZzalJyN0FHdw?oc=5",
-        "time": "15 Dec 23:22",
+        "title": "US stocks drop for second day on Fed, AI concerns",
+        "source": "The Edge Malaysia",
+        "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE92aFlqX1VTWkhFMDd6M1lueVBBdmplcnd6Q2pwTllZZ1BHby0tLTdMTUtXOFdCWFJvdUlyREpTWWU5ZldNbTJMV1VZYlQzdmVD?oc=5",
+        "time": "16 Dec 04:51",
+        "mood": "negative",
+        "score": -1
+      },
+      {
+        "title": "Oracle Just Proved Its AI Cloud Is Booming. Here's the Problem Wall Street Can't Ignore.",
+        "source": "The Motley Fool",
+        "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNbUR5ZU41VjU1SFNkU094Q19LVzJQNFBTc0NPV1RoNWRLU3F3TnNodU5KaWVSdFZNZDd3VkVTWmlqNWsydmNneU1fVGpUamJON201c1lQbGIzdEY1eFJ2dHhOQTF4a3liR0FxX1FTTGltbkFoam9pWkROakxzQ29uUVY5RHppdXBodUJ6VUpNQU1OaHRGTFVvdk1hV3VwWTl6OXBKc3FoVGF2UVlCaldfRDg2dHJOcEwtUmdkMHpsM1FtVjdzYTREag?oc=5",
+        "time": "16 Dec 04:36",
         "mood": "neutral",
         "score": 0
-      }
-    ],
-    "Global": [
+      },
+      {
+        "title": "U.S. crude stockpiles fell 1.4M barrels last week, API says",
+        "source": "TradingView",
+        "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNUVpIbmlBdjktTjFnQWI4N0N3MTBLazA4dWRLZUs3SGYyVlN3eG1zUWFpcHE1bVl5WjFBMnA1QXkyT09jdEhwQlVSNl9hTS1kcFNSajZOR2dUaUxoNVdmbUNDQUIwNGlLOWstNzMxZ0o0VFJaenI3UU9sMUVGaU41VjNBVjd1cHZsMXUxTVdUY1BadTVELVY3UHRELWxXS1NvTS0tWGpJd0lfM1VxLTdLaWcxNzhIWGxSSTFKbQ?oc=5",
+        "time": "16 Dec 04:35",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
+        "title": "NY Crude Falls to 4.5-Month Low as Supply Recovery Expectations and Rate Hike Concerns Weigh",
+        "source": "BigGo Finance",
+        "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFA2RW9hMGxjTUttemxmS0h1OUxTSFFzZ2p1WkhCUzNPMThxWVJjWE1GdDQyZl9NblVMcC1OSnlxWWRIek9oek1kRlB4YVQ5Q3VvemgyMlBTRVdwWkhtUEdJeC1uVzd2c2FBQVlRZXdrc05fOFRuckE?oc=5",
+        "time": "16 Dec 04:25",
+        "mood": "negative",
+        "score": -3
+      },
       {
         "title": "Dow Jones Industrial Average (DJIA) falls below 48,000 as Wall Street cuts 2027 forecasts",
         "source": "Beinsure",
@@ -174,62 +230,6 @@
         "time": "16 Dec 04:11",
         "mood": "negative",
         "score": -2
-      },
-      {
-        "title": "Dow Turns Red for 2026 as Fed Fears Drag Stocks",
-        "source": "WSJ",
-        "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOM0VSaHlqUGxjMkFCblo4R2xRaUhYSkJrTVdIQWg3ZWdGMjA2a3ZtNnRMOVQza2lNUzI4TEExcElQNmRTZFJieDNHT2U1cDBMbl9kLVlFcGJqbmJISFVlaUxBNl9nYmtwcGJadVhlRng2UnNkWXdxbVRqcVVpMXJvTTAwTVlULUM0R1hFeGp4VzBWLXREbGNkQU5R?oc=5",
-        "time": "16 Dec 04:05",
-        "mood": "neutral",
-        "score": 0
-      },
-      {
-        "title": "Trump Floats US-China Energy Deal, Proposes Sending American Crude to China for Refining",
-        "source": "Hindusthan Samachar English",
-        "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOd01XUXdyejFucDA4M184UV82TUVYR3hONGpkWktuNnFzMXY4X2p0M3lUdE9jUWpoQVI4WFVaX013TExqbWVhbFVyMS02ajl1SFVtMlRSdl80c0p2ZnRYVEdWZ3lleFZfSThnVDFYaTI1Y1BRRnRjQzQxU3gyZTEwY0JpRGRHUF9BZzZIX0toSGlYTGM?oc=5",
-        "time": "16 Dec 04:04",
-        "mood": "neutral",
-        "score": 0
-      },
-      {
-        "title": "Canada's Imperial Oil forecasts higher 2027 output despite weaker crude price outlook",
-        "source": "Reuters",
-        "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNQ1pzeUY4ZkpRRjBXXy1pN1NUN2RJazlDQS16Y3VPVWpONW1VbnJCVWJsZUJQMUc3UW5HOVZYZ3Rqa3pJX1JiTUpvOFJ3NkRGbF9hWXRMMU9MaDZGQlZ1S2lYMUhRbUVfMlhYS0JLYWhJbXVBaDl6ZFJJN3NSRG9sQ3I0d0Y0c0FTN19kNFUwdU5iSk9rOXJBdVp5NWYzQU05dlJkb2ZlbFlxbmhmZlNGNg?oc=5",
-        "time": "16 Dec 04:03",
-        "mood": "neutral",
-        "score": 0
-      },
-      {
-        "title": "Naughty Or Nice? WSJ’s Kimberley Strassel On Corruption, Iran, The Fed And AI",
-        "source": "Hoover Institution",
-        "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQaTltZVdManlKRkMxTTVBT2drNU1uS2c3X2lQNWVWY2h0MlUwTkhrdWxtckRZN1F5LWVONGpZSHJxUUtUX0xyazEyNnpsOFN6VHJfZ1lKQlpEaEl3TUw5VWlscXVNczI0YXFCblRaanVOWFdTZEsxWER4NGtkQlhDOU9GejdieFlLQWpZbjVFZW9UT1B6emdlNWJ2b2hMQjZMQXp5dVF3?oc=5",
-        "time": "16 Dec 03:56",
-        "mood": "neutral",
-        "score": 0
-      },
-      {
-        "title": "Easing Supply Concerns Weigh on Crude Prices",
-        "source": "Nasdaq",
-        "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE05TG5DWXk1b3hDWFRkc1I0cnhtc1Q2aVQ0d1BaNDZxZ21vZlVDVzVXNTBFMVhoczNNQVM5SzJYRFFGZC1CSk5ITW8teDFaaUhVWTY4OWJYaHF4OGFlellMNkFNTmJuYUhEZ0luSHNaZFhkaVhvekl4UHBLRE11dw?oc=5",
-        "time": "16 Dec 03:46",
-        "mood": "neutral",
-        "score": 0
-      },
-      {
-        "title": "Dollar Erases Early Gains as Crude Prices and Bond Yields Fall",
-        "source": "Nasdaq",
-        "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOLWRpd3NidVBxRWgtMENMSW1RRnY4eDZfUTdzdEVHOFdmTWpfYklCaHBSQ3JxOXl5blpRczJmY3RmUkVLRVhHWnhRbkZKa0FyZ2hhNEx3YnJUN3l3Zml6ck1ieUYwTFBJalpSYzR6RENtNmszMmo4eXVhOUJEdHZra2lUaGtwQlplMS0yaGpfb0tvMlFlM0E?oc=5",
-        "time": "16 Dec 03:46",
-        "mood": "positive",
-        "score": 1
-      },
-      {
-        "title": "API shows fall in weekly crude stocks, rise in fuel inventories, sources say",
-        "source": "www.marketscreener.com",
-        "link": "https://news.google.com/rss/articles/CBMirwJBVV95cUxQWGo1YnJKdDREY3pnTXpQMktTbHFGQXVzWHkxQWJmdUdrbkRla2ZNUjB6RUcyYmIzV29YTTQySDN2SzJGS3JCeF9pX3EyUkFjUTZBQndVcGV5cnF1cHpycl9RX0hPUHpHMXNRZ2xvenQycGUxRVZfWmxtLW01VHVQekE1UVNHNzZzd25JOGdnRW9ZUFZZS3l5VVQ3Nk9pRlZlbW1UQUZRNkJxZXU4TDR4cU1aNExTcWhCNGxTS0czaUhUZHhLUmh6bGxmNWFiSlVRZUFMMzZkRkZ2eVQweDZwM3BHNGloS2tqRWVyalB6M3FnaGxPZ1BlN3lwSzEwY213cnAyaHJadld4Sm9wXzRJdWY4MWF3TWhleTVHRDJrU28yMVgwb0ZWTXNwR0J4OEU?oc=5",
-        "time": "16 Dec 03:36",
-        "mood": "negative",
-        "score": -1
       }
     ]
   },
@@ -250,8 +250,8 @@
   },
   "mood": {
     "label": "mixed",
-    "positive": 8,
-    "negative": 8,
+    "positive": 7,
+    "negative": 9,
     "text": "Mixed cues. No clear direction from the news; let the first 30 minutes show the way."
   }
 }
