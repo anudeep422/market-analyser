@@ -89,3 +89,25 @@ def test_first_break():
     fb = DR.first_break(day, P)
     assert fb["side"] == "SELL" and fb["time"] == "10:35" and fb["points"] < 0
     assert DR.first_break(day.iloc[:5], P) is None
+
+
+def test_days_to_review_catches_up():
+    now = pd.Timestamp("2026-12-16 11:00")          # Wednesday morning: today not finished yet
+    d = DR.days_to_review(now, {"2026-12-14"})
+    assert [x.strftime("%Y-%m-%d") for x in d] == ["2026-12-15"]          # looks back 4 days, skips the weekend
+    d2 = DR.days_to_review(pd.Timestamp("2026-12-16 16:00"), {"2026-12-14"})
+    assert [x.strftime("%Y-%m-%d") for x in d2] == ["2026-12-15", "2026-12-16"]
+    assert DR.days_to_review(pd.Timestamp("2026-12-16 16:00"), {"2026-12-14", "2026-12-15", "2026-12-16"}) == []
+
+
+def test_fill_missing_days():
+    import morning_brief as MB
+    daily = pd.DataFrame({"Open": [1.0, 2.0], "High": [1.0, 2.0], "Low": [1.0, 2.0], "Close": [1.0, 2.0]},
+                         index=pd.to_datetime(["2026-12-11", "2026-12-14"]))
+    idx = pd.date_range("2026-12-15 09:15", "2026-12-15 15:25", freq="5min")
+    m = pd.DataFrame({"Open": 10.0, "High": 12.0, "Low": 9.0, "Close": 11.0}, index=idx)
+    out = MB.fill_missing_days(daily, m, pd.Timestamp("2026-12-16 08:00"))
+    assert list(out.index.strftime("%Y-%m-%d")) == ["2026-12-11", "2026-12-14", "2026-12-15"]
+    assert out.loc["2026-12-15", "High"] == 12.0 and out.loc["2026-12-15", "Close"] == 11.0
+    same_day = MB.fill_missing_days(daily, m, pd.Timestamp("2026-12-15 11:00"))   # unfinished session is not added
+    assert len(same_day) == 2
