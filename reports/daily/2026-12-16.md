@@ -56,6 +56,7 @@ Signals the market agreed with (the ones the app says TRADE):
 | BAJAJFINSV | SELL | 14:50 1,863.30 | 15:15 1,861.50 | -0.00% ❌ |
 
 Together: -0.21% (average -0.01% per trade, after costs).
+- Today's first clean signal was a **SELL** (DRREDDY 09:50). Same direction: 14 trades, +1.56%. Flips (opposite direction, the app now says SKIP): 5 trades, -1.78%.
 - Signals the app said **SKIP** (market mixed or against): 11, together -2.80% (skipping helped ✅).
 - **Paper basket (₹80,000):** ICICIBANK SHORT at 09:50 → +0.30% = **+₹233**.
 

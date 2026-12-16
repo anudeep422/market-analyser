@@ -260,7 +260,7 @@ if quick.strip() and quick != st.session_state.get("_last_quick"):
     st.session_state["_last_quick"] = quick
     st.session_state["symbol"] = quick.strip().upper()
     st.session_state["page"] = "Stock analysis"
-page = st.sidebar.radio("Go to", format_func=PUB.page_label, options=["☀️ Morning briefing", "🌇 Day review", "📅 Weekly report", "Market overview", "🚦 One-stock check", "📚 Learn", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
+page = st.sidebar.radio("Go to", format_func=PUB.page_label, options=["☀️ Morning briefing", *([] if PUB.PUBLIC else ["🔎 Check now"]), "🌇 Day review", "📅 Weekly report", "Market overview", "🚦 One-stock check", "📚 Learn", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
 if PUB.PUBLIC:
     st.sidebar.info(PUB.NOTICE)
 st.sidebar.toggle("Demo data (offline)", key="demo",
@@ -2409,6 +2409,107 @@ def page_brief():
                "Read the headline yourself before deciding. For learning only — not investment advice.")
 
 
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def _scan_daily(day: str) -> dict:
+    from scripts.pro_research import NIFTY50
+    return D.history_many(tuple(f"{s}.NS" for s in NIFTY50), "2y")
+
+
+@st.cache_data(ttl=150, show_spinner=False)
+def _scan_intraday(key: str) -> dict:
+    from scripts.pro_research import NIFTY50
+    return D.intraday_many(tuple(f"{s}.NS" for s in NIFTY50), "1mo")
+
+
+def page_scan():
+    import live_scan as LV
+    import market_breadth as MBR
+    st.title("🔎 Check now")
+    st.caption("All NIFTY 50 stocks and NIFTY through the tested rules at once. Paper / learning use — it cannot "
+               "guarantee profit; it keeps you to the rules. Prices from Yahoo can be a few minutes late.")
+    now = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None)
+    today = now.normalize()
+    c1, c2, c3 = st.columns([1, 1, 1])
+    capital = c1.number_input("Capital ₹", 1000, 10_000_000, 80_000, 5000, key="acct_capital")
+    risk = c2.number_input("Max loss per trade ₹", 100, 1_000_000, 800, 100, key="acct_risk")
+    if c3.button("🔄 Refresh now", width="stretch"):
+        _scan_intraday.clear()
+    if st.session_state.get("demo"):
+        st.info("Turn off demo data to scan live prices.")
+        return
+    with st.spinner("Checking all 50 stocks… (about a minute the first time)"):
+        intra = _scan_intraday(now.strftime("%Y-%m-%d %H:%M")[:-1])
+        daily = _scan_daily(str(today.date()))
+        p = SRT.Params(cost=SRT.STOCK_COST, expiry="monthly")
+        res = LV.compute_all(intra, daily, today, p)
+    if not res:
+        st.info("No candles for today yet — the market may be closed (holiday or weekend), or opens at 09:15.")
+        return
+    df, br, dd = LV.scan(res, today, p, risk, capital)
+    last = max(b.index.max() for b, _, _ in res.values())
+    share = float(br.iloc[-1]) if len(br) else None
+    st.session_state["day_dir"] = (str(today.date()), dd["side"]) if dd else None
+
+    k = st.columns(4)
+    k[0].metric("Last candle", f"{last:%H:%M} IST")
+    k[1].metric("Market agreement", "—" if share is None else f"{share * 100:.0f}%",
+                "favours BUYs" if share is not None and share >= MBR.THRESHOLD else
+                "favours SELLs" if share is not None and share <= 1 - MBR.THRESHOLD else "mixed", delta_color="off")
+    k[2].metric("Today's direction", "not set yet" if not dd else ("BUY" if dd["side"] == 1 else "SELL"),
+                f"{dd['symbol']} {dd['time']}" if dd else "first clean signal sets it", delta_color="off")
+    k[3].metric("Signals now", int(df.Verdict.isin(["TRADE BUY", "TRADE SELL"]).sum()) if len(df) else 0)
+    if len(br) > 1:
+        st.line_chart((br * 100).rename("% of NIFTY 50 above their TWAP"), height=160)
+    if dd:
+        st.caption(f"Today's first clean signal: **{dd['symbol']} {'BUY' if dd['side'] == 1 else 'SELL'} at {dd['time']}** "
+                   f"(₹{dd['entry']:,.2f}). Signals in the other direction are skipped today — in testing such "
+                   "flips lost (PF 0.51 vs 1.24).")
+
+    # NIFTY
+    with st.expander("🧭 NIFTY", expanded=True):
+        try:
+            x = srt_data("NIFTY 50")
+            bars, trades, ctx = SRT.compute(x["bars"], x["params"], x["ctx"])
+            day = bars.date.max()
+            stt = SRT.day_status(bars, ctx, day, x["params"])
+            sv = SS.simple_view(stt, int((bars.date == day).sum()), trades[trades.date == day], x["params"],
+                                is_latest=(day == today))
+            box = {"success": st.success, "error": st.error, "warning": st.warning, "info": st.info}[sv["kind"]]
+            box(f"**NIFTY: {sv['title']}**  \n" + "  \n".join(sv["lines"]))
+        except Exception as e:  # noqa: BLE001
+            st.caption(f"NIFTY not available ({e!r}).")
+
+    def show(frame, cols, title, note=""):
+        if frame.empty:
+            return
+        st.subheader(title)
+        if note:
+            st.caption(note)
+        st.dataframe(frame[cols], hide_index=True, width="stretch")
+
+    if df.empty:
+        return
+    trade = df[df.Verdict.isin(["TRADE BUY", "TRADE SELL"])]
+    if trade.empty:
+        st.info("**No TRADE signal right now.** Waiting is part of the plan.")
+    show(trade, ["Stock", "Verdict", "Entry time", "Entry", "Price", "Stop", "Shares", "Risk ₹", "Market at signal", "CPR %"],
+         "✅ TRADE now", "Take one, not all — they are usually the same bet on the market. Enter only near the entry "
+         "price; place the stop at once; exit by 15:10.")
+    show(df[df.Verdict == "LATE"], ["Stock", "Side", "Entry time", "Entry", "Price", "Result %", "Why"], "⏰ LATE — don't chase")
+    show(df[df.Verdict == "SKIP"], ["Stock", "Side", "Entry time", "Entry", "Price", "Market at signal", "Why"],
+         "⚠️ SKIP — signal, but a tested check failed")
+    w = df[df.Verdict == "WAIT"].sort_values("Distance %")
+    show(w.head(12), ["Stock", "Price", "BUY above", "SELL below", "Distance %", "Trend strength", "CPR %"],
+         "👀 Closest to a signal", "A signal needs a 5-minute close beyond the line, trend strength 0.50+, and the market "
+         "agreeing on that candle.")
+    closed = [(r.Stock, *c) for r in df.itertuples() for c in r.closed]
+    if closed:
+        st.subheader("📒 Closed today")
+        st.dataframe(pd.DataFrame(closed, columns=["Stock", "Side", "Entry", "Result %"]), hide_index=True, width="stretch")
+    n_off = int((df.Verdict == "NO TRADE").sum())
+    st.caption(f"{n_off} stocks have no trade today (sit-out day, one loss and done, two trades already, or too late).")
+
+
 def page_review():
     st.title("🌇 Day review")
     st.caption("Made automatically after each close (about 15:50 IST): the market, and what the rules said vs "
@@ -2677,7 +2778,10 @@ def page_decide():
         op = dtr[dtr.open] if len(dtr) else dtr
         if len(op):
             share_sig = breadth_at_entry(key, op.entry_time.iloc[-1])
-    intra = SC.intraday(stt, int((bars.date == day).sum()), dtr, share, x["params"], is_today, share_signal=share_sig)
+    ddir = st.session_state.get("day_dir")
+    ddir = ddir[1] if ddir and ddir[0] == str(now.normalize().date()) else None
+    intra = SC.intraday(stt, int((bars.date == day).sum()), dtr, share, x["params"], is_today, share_signal=share_sig,
+                        day_dir=ddir)
     dd = daily.copy()
     dd.index = pd.DatetimeIndex(dd.index).tz_localize(None) if pd.DatetimeIndex(dd.index).tz is not None else dd.index
     if len(dd) and dd.index[-1].normalize() == now.normalize() and now.time() < pd.Timestamp("15:35").time():
@@ -2770,6 +2874,7 @@ if page == "Market overview":
     st.caption("All terms, strategies and safety rules: **📚 Learn** in the menu.")
 
 {"☀️ Morning briefing": page_brief,
+ "🔎 Check now": page_scan,
  "🌇 Day review": page_review,
  "📅 Weekly report": page_weekly,
  "🚦 One-stock check": page_decide,
