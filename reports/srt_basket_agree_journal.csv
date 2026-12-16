@@ -6,3 +6,4 @@ date,symbol,side,entry_time,entry,exit_time,exit,shares,net_pct,net_rupees,note
 2026-12-11,,,,,,,0,0.0,0.0,before rule was fixed (not counted)
 2026-12-14,GRASIM,SHORT,10:00,3134.2,11:55,3141.0,25,-0.317,-248.39,paper trade
 2026-12-15,ICICIBANK,SHORT,10:15,1659.4,12:30,1668.2,48,-0.6303,-502.04,paper trade
+2026-12-16,ICICIBANK,SHORT,09:50,1644.2,15:15,1637.7,48,0.2953,233.06,paper trade

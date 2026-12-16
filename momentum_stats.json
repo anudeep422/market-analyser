@@ -1614,7 +1614,7 @@
     ]
   ],
   "now": {
-    "date": "2026-12-16",
+    "date": "2026-12-15",
     "market_ok": true,
     "hold": true,
     "stocks": [
@@ -1627,16 +1627,16 @@
       "MARICO",
       "TITAN",
       "ABB",
-      "INDHOTEL",
       "BOSCHLTD",
-      "TECHM",
+      "INDHOTEL",
       "ZYDUSLIFE",
       "TVSMOTOR",
       "ADANIPORTS",
       "BAJAJ-AUTO",
       "ICICIBANK",
-      "KOTAKBANK",
+      "TECHM",
       "PETRONET",
+      "KOTAKBANK",
       "PNB"
     ]
   }

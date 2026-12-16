@@ -6,3 +6,4 @@ date,symbol,side,entry_time,entry,exit_time,exit,shares,net_pct,net_rupees,note
 2026-12-11,TATACONSUM,LONG,09:50,1149.5,12:00,1139.0,69,-1.0134,-803.78,paper trade
 2026-12-14,TRENT,SHORT,09:55,3162.5,10:30,3193.0,25,-1.0644,-841.54,paper trade
 2026-12-15,ICICIBANK,SHORT,10:15,1659.4,12:30,1668.2,48,-0.6303,-502.04,paper trade
+2026-12-16,ICICIBANK,SHORT,09:50,1644.2,15:15,1637.7,48,0.2953,233.06,paper trade
