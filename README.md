@@ -1,5 +1,7 @@
 # 📈 Indian Market Analyser
 
+> New here? Read **[HANDBOOK.md](HANDBOOK.md)** — daily routine, what runs automatically, and what to do when something breaks.
+
 A free dashboard for analysing NSE/BSE stocks, built with Python + Streamlit.
 
 ## Features
