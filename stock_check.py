@@ -28,10 +28,12 @@ def _c(name: str, ok: bool | None, detail: str, evidence: str = "") -> dict:
 
 
 def intraday(stt: dict, n_bars: int, day_trades: pd.DataFrame, share: float | None,
-             p: SRT.Params = SRT.Params(), is_today: bool = True, share_signal: float | None = None) -> dict:
+             p: SRT.Params = SRT.Params(), is_today: bool = True, share_signal: float | None = None,
+             day_dir: int | None = None) -> dict:
     """Verdict TRADE BUY / TRADE SELL / SKIP / LATE / WAIT / NO TRADE with the checks behind it.
     share: market breadth now; share_signal: breadth on the open trade's signal candle (what the tests used —
-    when given, it decides market agreement for that trade)."""
+    when given, it decides market agreement for that trade); day_dir: side (+1/-1) of the day's first clean signal
+    across NIFTY 50 stocks (see live_scan.py) — signals against it ("flips") lost in testing (PF 0.51 vs 1.24)."""
     checks = []
     if not stt:
         return {"verdict": "NO TRADE", "why": "No data for today.", "checks": checks}
@@ -68,6 +70,15 @@ def intraday(stt: dict, n_bars: int, day_trades: pd.DataFrame, share: float | No
             v = MBR.verdict(side, share)
         checks.append(_c("SRT signal", True, f"{pos} — stop now ₹{stt['stop']:,.2f}", "core rule"))
         checks.append(_c("Market agreement", v == "agree", f"{mk} → {v}", "with: PF 1.09 · without: PF 0.75"))
+        if v == "agree" and day_dir in (1, -1):
+            same = side == day_dir
+            checks.append(_c("Same direction as today's first signal", same,
+                             f"today's first clean signal was a {'BUY' if day_dir == 1 else 'SELL'}",
+                             "same: PF 1.24 · flip: PF 0.51"))
+            if not same:
+                return {"verdict": "SKIP", "why": f"SRT {('BUY' if side == 1 else 'SELL')} signal, but today's first clean "
+                        f"signal was a {'BUY' if day_dir == 1 else 'SELL'}. Signals that flip the day's direction lost "
+                        "in testing.", "checks": checks}
         if v == "agree":
             late = SS.late_note(stt, day_trades, p)
             checks.append(_c("On time", late is None or late["level"] == "ok",
@@ -96,6 +107,8 @@ def intraday(stt: dict, n_bars: int, day_trades: pd.DataFrame, share: float | No
     checks.append(_c("Market agreement", None, f"{mk} → " + ("favours BUYs" if lean == 1 else "favours SELLs"
                      if lean == -1 else "mixed: a signal now would be skipped"), "with: PF 1.09 · without: PF 0.75"))
     lunch = p.lunch[0] <= t < p.lunch[1]
+    if day_dir in (1, -1):
+        lean = day_dir if lean in (0, day_dir) else 0
     return {"verdict": "WAIT", "why": ("Lunch break — no new entries until 13:15. " if lunch else "No signal yet. ")
             + f"BUY if a 5-minute candle closes above ₹{buy_at:,.2f}; SELL if below ₹{sell_at:,.2f}"
             + (" — only BUYs would count right now." if lean == 1 else " — only SELLs would count right now."

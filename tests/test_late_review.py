@@ -111,3 +111,31 @@ def test_fill_missing_days():
     assert out.loc["2026-12-15", "High"] == 12.0 and out.loc["2026-12-15", "Close"] == 11.0
     same_day = MB.fill_missing_days(daily, m, pd.Timestamp("2026-12-15 11:00"))   # unfinished session is not added
     assert len(same_day) == 2
+
+
+def test_flip_rule_skips_opposite_signal():
+    on = {**SHORT, "time": pd.Timestamp("2026-12-14 11:45"), "close": 2477.0}
+    same = SC.intraday(on, 31, _open(), 0.3, P, share_signal=0.30, day_dir=-1)
+    assert same["verdict"] == "TRADE SELL" and any(c["name"].startswith("Same direction") and c["ok"] for c in same["checks"])
+    flip = SC.intraday(on, 31, _open(), 0.3, P, share_signal=0.30, day_dir=1)
+    assert flip["verdict"] == "SKIP" and "first clean signal was a BUY" in flip["why"]
+    assert SC.intraday(on, 31, _open(), 0.3, P, share_signal=0.30)["verdict"] == "TRADE SELL"   # no direction yet
+
+
+def test_day_direction_picks_earliest_agreeing():
+    import live_scan as LV
+    day = pd.Timestamp("2026-12-16")
+    idx = pd.date_range("2026-12-16 09:15", periods=20, freq="5min")
+    br = pd.Series(0.3, index=idx)
+    br[idx >= pd.Timestamp("2026-12-16 10:20")] = 0.7
+    ctx = pd.DataFrame({"cpr_rank": [0.2]}, index=[day])
+    def res(side, t, cpr=0.2):
+        tr = pd.DataFrame({"date": [day], "side": [side], "entry_time": [pd.Timestamp(t)], "entry": [100.0],
+                           "open": [True], "pct": [0.0]})
+        return (None, tr, pd.DataFrame({"cpr_rank": [cpr]}, index=[day]))
+    r = {"A": res(1, "2026-12-16 09:50"),          # BUY while market weak -> not agreeing
+         "B": res(-1, "2026-12-16 10:00"),         # SELL, market 30% -> agrees, earliest agreeing
+         "C": res(1, "2026-12-16 10:30")}          # BUY, market 70% -> agrees but later
+    d = LV.day_direction(r, br, day)
+    assert d["symbol"] == "B" and d["side"] == -1 and d["time"] == "10:00"
+    assert LV.day_direction({"A": r["A"]}, br, day) is None

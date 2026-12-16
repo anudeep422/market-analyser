@@ -194,6 +194,12 @@ def srt_section(day: pd.Timestamp, now: pd.Timestamp) -> list[str]:
                 out.append(f"| {x.symbol} | {'BUY' if x.side == 'LONG' else 'SELL'} | {x.entry_time} {x.entry:,.2f} | "
                            f"{x.exit_time} {x.exit:,.2f} | {x.net_pct:+.2f}% {'✅' if x.net_pct > 0 else '❌'} |")
             out.append(f"\nTogether: {a.net_pct.sum():+.2f}% (average {a.net_pct.mean():+.2f}% per trade, after costs).")
+            first = a.sort_values("entry_time").iloc[0]
+            same, flip = a[a.side == first.side], a[a.side != first.side]
+            if len(flip):
+                out.append(f"- Today's first clean signal was a **{'BUY' if first.side == 'LONG' else 'SELL'}** "
+                           f"({first.symbol} {first.entry_time}). Same direction: {len(same)} trades, {same.net_pct.sum():+.2f}%. "
+                           f"Flips (opposite direction, the app now says SKIP): {len(flip)} trades, {flip.net_pct.sum():+.2f}%.")
         else:
             out.append("- No signal had market agreement → **no TRADE today** for stocks.")
         if len(n):
