@@ -65,17 +65,26 @@ def market_section(day: pd.Timestamp) -> tuple[list[str], bool]:
     import yfinance as yf
     from scripts.pro_research import NIFTY50
     idx = _yf_daily(["^NSEI", "^INDIAVIX", *SECTORS])
-    if day not in idx.index or pd.isna(idx.loc[day, "^NSEI"]):
-        return [f"No NSE session found for {day:%a %d %b %Y} (holiday or data not ready)."], False
-    prev = idx[idx.index < day]
-    n_c, n_p = float(idx.loc[day, "^NSEI"]), float(prev["^NSEI"].dropna().iloc[-1])
-    out = ["## 📈 NIFTY"]
     try:
-        m = yf.Ticker("^NSEI").history(period="5d", interval="5m")
-        m.index = m.index.tz_convert("Asia/Kolkata").tz_localize(None)
-        m = m[m.index.normalize() == day]
+        m5 = yf.Ticker("^NSEI").history(period="5d", interval="5m")
+        m5.index = m5.index.tz_convert("Asia/Kolkata").tz_localize(None)
     except Exception:  # noqa: BLE001
-        m = pd.DataFrame()
+        m5 = pd.DataFrame(columns=["Open", "High", "Low", "Close"])
+    m = m5[m5.index.normalize() == day]
+    nd = idx["^NSEI"].dropna() if "^NSEI" in idx else pd.Series(dtype=float)
+    # Yahoo sometimes drops a whole session from the NIFTY daily history: fall back to 5-minute candles
+    if day in nd.index:
+        n_c = float(nd.loc[day])
+    elif len(m):
+        n_c = float(m.Close.iloc[-1])
+    else:
+        return [f"No NSE session found for {day:%a %d %b %Y} (holiday or data not ready)."], False
+    prev_d = nd[nd.index < day]
+    n_p = float(prev_d.iloc[-1]) if len(prev_d) else float("nan")
+    before = m5[(m5.index.normalize() < day) & ((m5.index.normalize() > prev_d.index[-1]) if len(prev_d) else True)]
+    if len(before):
+        n_p = float(before.Close.iloc[-1])
+    out = ["## 📈 NIFTY"]
     if len(m):
         hi_t, lo_t = m.High.idxmax(), m.Low.idxmin()
         out += [f"Open **{m.Open.iloc[0]:,.0f}** · High **{m.High.max():,.0f}** ({hi_t:%H:%M}) · "
@@ -224,25 +233,44 @@ def build(day: pd.Timestamp, now: pd.Timestamp) -> str | None:
     return "\n".join(lines)
 
 
+def days_to_review(now: pd.Timestamp, have: set[str], back: int = 4, limit: int = 3) -> list[pd.Timestamp]:
+    """Finished weekdays in the last `back` days that have no review yet (GitHub schedules can run many hours
+    late, so a run reviews what it missed instead of only "today")."""
+    today = now.normalize()
+    out = []
+    for k in range(back, -1, -1):
+        d = today - pd.Timedelta(days=k)
+        if d.weekday() >= 5 or f"{d:%Y-%m-%d}" in have:
+            continue
+        if d == today and now.time() < pd.Timestamp("15:35").time():
+            continue
+        out.append(d)
+    return out[-limit:]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", default=None)
     a = ap.parse_args()
     now = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None)
-    day = pd.Timestamp(a.date) if a.date else now.normalize()
-    if a.date is None and now.time() < pd.Timestamp("15:35").time():
-        print("Market not closed yet; nothing to review.")
-        return
-    if day.weekday() >= 5 and a.date is None:
-        print("Weekend; nothing to review.")
-        return
-    text = build(day, now if a.date is None else day + pd.Timedelta(hours=23))
-    if not text:
-        return
-    (REPORTS / "daily").mkdir(parents=True, exist_ok=True)
-    (REPORTS / "daily" / f"{day:%Y-%m-%d}.md").write_text(text)
-    (REPORTS / "daily_review.md").write_text(text)
-    print(text)
+    folder = REPORTS / "daily"
+    folder.mkdir(parents=True, exist_ok=True)
+    if a.date:
+        days = [pd.Timestamp(a.date)]
+    else:
+        days = days_to_review(now, {p.stem for p in folder.glob("*.md")})
+        if not days:
+            print("Nothing to review (no finished session without a review).")
+            return
+    for day in days:
+        text = build(day, now if day == now.normalize() else day + pd.Timedelta(hours=23))
+        if not text:
+            continue
+        (folder / f"{day:%Y-%m-%d}.md").write_text(text)
+        print(text)
+    latest = sorted(folder.glob("*.md"))
+    if latest:
+        (REPORTS / "daily_review.md").write_text(latest[-1].read_text())
 
 
 if __name__ == "__main__":

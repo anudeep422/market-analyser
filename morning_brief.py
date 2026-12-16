@@ -149,6 +149,28 @@ def mood_summary(cues: list[dict], news: dict[str, list[dict]]) -> dict:
     return {"label": label, "positive": pos, "negative": neg, "text": text}
 
 
+def fill_missing_days(daily: pd.DataFrame, intraday: pd.DataFrame, now: datetime | None = None) -> pd.DataFrame:
+    """Yahoo sometimes leaves out a whole session from the NIFTY daily history. Rebuild such days from 5-minute
+    candles (finished sessions only: a day before today, or today after 15:30 IST)."""
+    if intraday is None or intraday.empty:
+        return daily
+    m = intraday.copy()
+    if m.index.tz is not None:
+        m.index = m.index.tz_convert("Asia/Kolkata").tz_localize(None)
+    now = pd.Timestamp(now or datetime.now(IST)).tz_localize(None) if pd.Timestamp(now or datetime.now(IST)).tzinfo else pd.Timestamp(now)
+    have = set(pd.DatetimeIndex(daily.index).normalize())
+    rows = {}
+    for day, g in m.groupby(m.index.normalize()):
+        if day in have or (day >= now.normalize() and now.time() < pd.Timestamp("15:30").time()):
+            continue
+        rows[day] = {"Open": g.Open.iloc[0], "High": g.High.max(), "Low": g.Low.min(), "Close": g.Close.iloc[-1]}
+    if not rows:
+        return daily
+    add = pd.DataFrame.from_dict(rows, orient="index")
+    out = pd.concat([daily, add.reindex(columns=daily.columns)]).sort_index()
+    return out[~out.index.duplicated(keep="first")]
+
+
 def build(now: datetime | None = None) -> dict:
     import yfinance as yf
     now = now or datetime.now(IST)
@@ -158,6 +180,10 @@ def build(now: datetime | None = None) -> dict:
     try:
         dly = yf.Ticker("^NSEI").history(period="1y", interval="1d", auto_adjust=False)
         dly.index = dly.index.tz_localize(None)
+        try:
+            dly = fill_missing_days(dly, yf.Ticker("^NSEI").history(period="5d", interval="5m"), now)
+        except Exception as e:  # noqa: BLE001
+            print("intraday fill failed", repr(e))
         if now.hour < 16 and len(dly) and dly.index[-1].date() == now.date():
             dly = dly.iloc[:-1]          # before the close, today's bar is not finished: use yesterday's
         lv = nifty_levels(dly)
