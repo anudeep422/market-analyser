@@ -8,3 +8,4 @@ date,symbol,side,entry_time,entry,exit_time,exit,shares,net_pct,net_rupees,note
 2026-12-15,ICICIBANK,SHORT,10:15,1659.4,12:30,1668.2,48,-0.6303,-502.04,paper trade
 2026-12-16,ICICIBANK,SHORT,09:50,1644.2,15:15,1637.7,48,0.2953,233.06,paper trade
 2026-12-17,ETERNAL,SHORT,09:50,402.45,10:55,406.05,198,-0.9945,-792.47,paper trade
+2026-12-18,ONGC,LONG,09:50,216.11,11:55,216.7,370,0.173,138.33,paper trade
