@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-18T16:32+00:00",
+  "updated": "2026-12-21T20:00+00:00",
   "start": "2026-12-07",
-  "days_recorded": 10,
+  "days_recorded": 11,
   "index": {
     "trades": 2,
     "win_rate": 100.0,
@@ -9,44 +9,44 @@
     "total_net_pct": 0.509,
     "profit_factor": null,
     "max_dd_pct": 0.0,
-    "symbol_days": 10,
-    "trend_day_pct": 30.0,
-    "stood_aside_pct": 80.0
+    "symbol_days": 11,
+    "trend_day_pct": 27.3,
+    "stood_aside_pct": 81.8
   },
   "stock": {
-    "trades": 247,
-    "win_rate": 36.4,
-    "avg_net_pct": -0.1917,
-    "total_net_pct": -47.353,
-    "profit_factor": 0.466,
+    "trades": 267,
+    "win_rate": 37.5,
+    "avg_net_pct": -0.1759,
+    "total_net_pct": -46.966,
+    "profit_factor": 0.494,
     "max_dd_pct": -48.711,
-    "symbol_days": 500,
-    "trend_day_pct": 57.4,
-    "stood_aside_pct": 57.8
+    "symbol_days": 550,
+    "trend_day_pct": 57.1,
+    "stood_aside_pct": 58.4
   },
   "basket": {
-    "trades": 6,
-    "win_rate": 33.3,
-    "avg_net_pct": -0.539,
-    "total_net_pct": -3.234,
+    "trades": 7,
+    "win_rate": 28.6,
+    "avg_net_pct": -0.4621,
+    "total_net_pct": -3.235,
     "profit_factor": 0.126,
     "max_dd_pct": -2.394,
-    "days": 6,
+    "days": 7,
     "no_trade_days": 0,
-    "total_rupees": -2568.44,
+    "total_rupees": -2569.0,
     "capital": 80000,
     "counted_from": "2026-12-11"
   },
   "basket_agree": {
-    "trades": 5,
-    "win_rate": 40.0,
-    "avg_net_pct": -0.2214,
-    "total_net_pct": -1.107,
-    "profit_factor": 0.297,
-    "max_dd_pct": -0.963,
-    "days": 5,
+    "trades": 6,
+    "win_rate": 33.3,
+    "avg_net_pct": -0.2605,
+    "total_net_pct": -1.563,
+    "profit_factor": 0.231,
+    "max_dd_pct": -1.246,
+    "days": 6,
     "no_trade_days": 0,
-    "total_rupees": -880.48,
+    "total_rupees": -1244.45,
     "capital": 80000,
     "counted_from": "2026-12-14"
   },
@@ -59,7 +59,7 @@
     },
     "stock": {
       "source": "60-day stock test",
-      "avg_net_pct_per_stock": -0.633
+      "avg_net_pct_per_stock": -1.152
     },
     "basket": {
       "source": "60-day test 2026-09-11..2026-12-10",
