@@ -10,3 +10,4 @@ date,symbol,side,entry_time,entry,exit_time,exit,shares,net_pct,net_rupees,note
 2026-12-17,ETERNAL,SHORT,09:50,402.45,10:55,406.05,198,-0.9945,-792.47,paper trade
 2026-12-18,ONGC,LONG,09:50,216.11,11:55,216.7,370,0.173,138.33,paper trade
 2026-12-21,ETERNAL,SHORT,09:50,402.65,15:15,402.25,198,-0.0007,-0.56,paper trade
+2026-12-22,BHARTIARTL,SHORT,09:55,1995.0,14:30,1977.5,40,0.7772,620.21,paper trade
