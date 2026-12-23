@@ -44,3 +44,26 @@ def test_filter_disclosed_deals_by_symbol():
                         "BUY/SELL":["BUY","SELL"],"QUANTITY":["100","200"]})
     out = R.filter_disclosed_deals(R.normalize_deals_report(raw),"INFY")
     assert len(out) == 1 and out.iloc[0]["symbol"] == "INFY"
+
+
+def test_universe_scanner_ranks_delivery_and_disclosed_buy_evidence():
+    dates = pd.date_range("2026-12-01", periods=6, freq="B")
+    delivery = pd.DataFrame({
+        "DATE":dates.strftime("%d-%m-%Y"), "SYMBOL":["INFY"]*6, "SERIES":["EQ"]*6,
+        "CLOSE_PRICE":[100,101,102,103,104,106],
+        "TTL_TRD_QNTY":[10000]*6, "DELIV_QTY":[3000,3000,3000,3000,3000,5000]})
+    deals = R.normalize_deals_report(pd.DataFrame({
+        "DATE":["08-12-2026","08-12-2026"], "SYMBOL":["INFY","INFY"],
+        "CLIENT_NAME":["Fund A","Fund B"], "BUY/SELL":["BUY","BUY"],
+        "QUANTITY_TRADED":["1000","2000"]}), "bulk")
+    result = R.scan_institutional_universe(delivery, deals, symbols=["INFY","TCS"])
+    assert len(result) == 1
+    assert result.iloc[0]["symbol"] == "INFY"
+    assert result.iloc[0]["score"] >= 60
+    assert result.iloc[0]["classification"] == "MULTI-SOURCE BUYING FOOTPRINT"
+
+def test_universe_scanner_does_not_label_single_delivery_day():
+    delivery = pd.DataFrame({"DATE":["08-12-2026"], "SYMBOL":["INFY"],
+                             "SERIES":["EQ"], "DELIV_QTY":[5000]})
+    result = R.scan_institutional_universe(delivery)
+    assert result.empty
