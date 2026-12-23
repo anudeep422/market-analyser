@@ -115,12 +115,15 @@ def assess_frame(
     if off_grid:
         issues.append(f"{off_grid} timestamp(s) do not align to the {interval_minutes}-minute grid from {session_start:%H:%M}.")
 
+    # Only compare adjacent bars within the same trading date. Overnight,
+    # weekend and holiday boundaries are not intraday missing-candle gaps.
     ordered = pd.DatetimeIndex(idx).sort_values().unique()
     gaps = 0
     missing_intervals = 0
     if len(ordered) > 1:
-        diffs = pd.Series(ordered[1:] - ordered[:-1])
-        gap_diffs = diffs[diffs > pd.Timedelta(minutes=interval_minutes)]
+        same_session = ordered.normalize()[1:] == ordered.normalize()[:-1]
+        intraday_diffs = ordered[1:][same_session] - ordered[:-1][same_session]
+        gap_diffs = intraday_diffs[intraday_diffs > pd.Timedelta(minutes=interval_minutes)]
         gaps = int(len(gap_diffs))
         for delta in gap_diffs:
             steps = delta / pd.Timedelta(minutes=interval_minutes)
