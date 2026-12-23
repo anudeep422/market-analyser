@@ -33,6 +33,7 @@ def test_sell_trade_pnl_is_direction_aware():
     {"side": "HOLD"}, {"side": "BUY", "stop": 101},
     {"side": "SELL", "stop": 99}, {"quantity": 0},
     {"entry": -1}, {"exit_price": float("nan")}, {"cost_pct": -0.1},
+    {"target1": 99}, {"side": "SELL", "stop": 110, "target1": 101},
 ])
 def test_invalid_trade_inputs_rejected(kwargs):
     args = dict(symbol="INFY", side="BUY", quantity=1, entry=100,
