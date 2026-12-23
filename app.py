@@ -2178,11 +2178,13 @@ def page_balanced_intraday():
                         cursor = st.session_state.get(cursor_key, signal_time)
                         new_bars = d.loc[d.index > cursor]
                         for bar_time, bar in new_bars.iterrows():
+                            bar_atr = float(true_range.rolling(14, min_periods=14).mean().loc[bar_time])
                             position = MPRX.monitor_position_bar(
                                 position,
                                 {"High": float(bar.High), "Low": float(bar.Low),
                                  "Close": float(bar.Close)},
                                 bar_time.to_pydatetime() if hasattr(bar_time, "to_pydatetime") else bar_time,
+                                atr=bar_atr if np.isfinite(bar_atr) and bar_atr > 0 else None,
                             )
                             st.session_state[position_key] = position
                             st.session_state[cursor_key] = bar_time
