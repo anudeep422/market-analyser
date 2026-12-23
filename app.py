@@ -2099,9 +2099,9 @@ def page_balanced_intraday():
     c[3].metric("NIFTY filter", "Aligned" if last.NiftySide != 0 else "Not aligned")
     c[4].metric("Same-slot RVOL", fmt(last.RVOL, 2, suffix="×"))
 
-    # MPR-X trigger plan: completed BUY signal plus conservative completed-bar monitoring.
+    # MPR-X trigger plan and manually confirmed paper position tracking.
     st.markdown("#### MPR-X trigger plan (paper research)")
-    st.caption("A Balanced VWAP BUY signal is required. Completed OHLC bars are checked conservatively; no broker orders or fills are simulated.")
+    st.caption("Completed OHLC bars only. A trigger touch is not a fill; position tracking starts only after you manually confirm a paper fill.")
     if len(hits) and int(hits.iloc[-1]) > 0:
         signal_time = hits.index[-1]
         signal_bar = d.loc[signal_time]
@@ -2137,21 +2137,69 @@ def page_balanced_intraday():
                         checked_time = bar_time
                         if monitor["status"] != "WAITING":
                             break
-                    st.info(f"Signal candle: {signal_time:%d %b %Y %H:%M} IST · paper status: {monitor['status']}")
+                    st.info(f"Signal candle: {signal_time:%d %b %Y %H:%M} IST · entry status: {monitor['status']}")
                     pm = st.columns(5)
                     pm[0].metric("Entry trigger", fmt(mprx_plan["entry_trigger"], 2, prefix="₹"))
                     pm[1].metric("Max entry", fmt(mprx_plan["entry_limit"], 2, prefix="₹"))
                     pm[2].metric("Stop-loss", fmt(mprx_plan["stop_loss"], 2, prefix="₹"))
                     pm[3].metric("Target 1", fmt(mprx_plan["target1"], 2, prefix="₹"))
                     pm[4].metric("Target 2", fmt(mprx_plan["target2"], 2, prefix="₹"))
-                    if checked_time is not None:
-                        st.caption(f"Last evaluated completed candle: {checked_time:%d %b %Y %H:%M} IST.")
                     st.caption(monitor["reason"])
-                    st.caption(f"Risk {mprx_plan['risk_pct']:.3f}% · 1R/2R targets · "
-                               f"entry cutoff {mprx_plan['last_entry_time']} IST. "
-                               "A trigger touch is not a confirmed fill; verify broker quote and execution manually.")
+                    st.caption(f"Risk {mprx_plan['risk_pct']:.3f}% · entry cutoff {mprx_plan['last_entry_time']} IST · no orders are sent.")
+
+                    position_key = f"_mprx_paper_position_{symbol}_{signal_time.strftime('%Y%m%d_%H%M')}"
+                    cursor_key = position_key + "_cursor"
+                    if position_key not in st.session_state:
+                        if monitor["status"] == "TRIGGER TOUCHED" and checked_time == d.index[-1]:
+                            st.markdown("**Manually confirm paper entry**")
+                            fill_price = st.number_input(
+                                "Paper fill price (₹)", min_value=0.05,
+                                value=float(mprx_plan["entry_trigger"]), step=0.05,
+                                key=position_key + "_fill",
+                            )
+                            quantity = st.number_input(
+                                "Paper quantity (shares)", min_value=1, value=1, step=1,
+                                key=position_key + "_quantity",
+                            )
+                            if st.button("Confirm paper position", key=position_key + "_confirm"):
+                                confirmed = MPRX.confirm_fill(mprx_plan, float(fill_price))
+                                if confirmed["accepted"]:
+                                    st.session_state[position_key] = MPRX.create_position_state(
+                                        confirmed, int(quantity)
+                                    )
+                                    st.session_state[cursor_key] = d.index[-1]
+                                    st.success("Paper position created in this app session. No broker order was placed.")
+                                else:
+                                    st.error("Paper fill rejected: " + confirmed["reason"])
+                        elif monitor["status"] == "TRIGGER TOUCHED":
+                            st.caption("A previous candle touched the trigger. For safety, manual paper confirmation is offered only when the latest completed candle is the trigger candle.")
+                    position = st.session_state.get(position_key)
+                    if position:
+                        cursor = st.session_state.get(cursor_key, signal_time)
+                        new_bars = d.loc[d.index > cursor]
+                        for bar_time, bar in new_bars.iterrows():
+                            position = MPRX.monitor_position_bar(
+                                position,
+                                {"High": float(bar.High), "Low": float(bar.Low),
+                                 "Close": float(bar.Close)},
+                                bar_time.to_pydatetime() if hasattr(bar_time, "to_pydatetime") else bar_time,
+                            )
+                            st.session_state[position_key] = position
+                            st.session_state[cursor_key] = bar_time
+                            if position["status"] != "OPEN":
+                                break
+                        st.markdown("**Paper position tracker**")
+                        st.info(f"{position['status']} · {position.get('event', 'OPEN')}")
+                        pc = st.columns(5)
+                        pc[0].metric("Entry", fmt(position["entry"], 2, prefix="₹"))
+                        pc[1].metric("Current stop", fmt(position["stop_loss"], 2, prefix="₹"))
+                        pc[2].metric("Target 1", fmt(position["target1"], 2, prefix="₹"))
+                        pc[3].metric("Target 2", fmt(position["target2"], 2, prefix="₹"))
+                        pc[4].metric("Quantity", position["quantity"])
+                        st.caption(position["reason"])
+                        st.caption("Target 1 is a milestone only; no partial quantity or exit is assumed. Confirm all actual executions independently.")
             except (KeyError, TypeError, ValueError) as exc:
-                st.warning(f"MPR-X could not build or monitor a plan: {exc}")
+                st.warning(f"MPR-X could not build or monitor this plan: {exc}")
     elif len(hits) and int(hits.iloc[-1]) < 0:
         st.info("Latest Balanced VWAP signal is SELL. This MPR-X dashboard panel is currently BUY-only; no short plan is displayed.")
     else:
