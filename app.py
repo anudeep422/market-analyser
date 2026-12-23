@@ -40,11 +40,12 @@ import decision as DC
 import mprx_execution as MPRX
 import mprx_journal as MPRXJ
 import mprx_backtest as MPRXBT
+import mprx_yahoo as MPRXY
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY)
 _fresh = []
 for _m in _MODS:
     try:
@@ -55,7 +56,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY = _fresh
 if PUB.PUBLIC and not getattr(A.technical_signal, "_public", False):
     _ts = A.technical_signal
 
@@ -2340,16 +2341,37 @@ def page_balanced_intraday():
 
 # ------------------------------------------------------------- strategy lab
 
+@st.cache_data(ttl=900, show_spinner=False)
+def _cached_mprx_yahoo_pair(stock_ticker: str, start_date, end_date):
+    """Cache Yahoo 5-minute stock/NIFTY downloads for 15 minutes."""
+    return MPRXY.download_pair(stock_ticker, "^NSEI", start_date, end_date)
+
+
 def page_strategy_lab():
     st.title("🧪 Intraday strategy lab")
-    st.caption("Upload matching historical 5-minute stock and NIFTY candles to compare LTR with Balanced VWAP. Research and paper testing only.")
-    st.warning("No live orders are placed. Results depend on the quality and completeness of uploaded data; estimated costs are not exact broker charges.")
+    st.caption("Compare LTR, Balanced VWAP and MPR-X using Yahoo Finance 5-minute candles or matching CSV uploads. Research and paper testing only.")
+    st.warning("No live orders are placed. Yahoo intraday history is limited; data availability and completeness are not guaranteed. Estimated costs are not exact broker charges.")
 
-    c1, c2 = st.columns(2)
-    stock_file = c1.file_uploader("Stock 5-minute CSV", type=["csv"], key="ltr_stock_csv")
-    nifty_file = c2.file_uploader("NIFTY 5-minute CSV", type=["csv"], key="ltr_nifty_csv")
+    source = st.radio("Historical data source", ["Yahoo Finance (5-minute)", "Upload CSV files"],
+                      horizontal=True, key="lab_data_source")
     symbol = st.text_input("Stock symbol", value=st.session_state.get("symbol", "INFY"), key="lab_symbol").strip().upper()
     cost_pct = st.number_input("Estimated round-trip cost (%)", min_value=0.0, max_value=2.0, value=0.15, step=0.05, key="lab_cost")
+
+    stock_file = nifty_file = None
+    if source == "Yahoo Finance (5-minute)":
+        today_ist = pd.Timestamp.now(tz="Asia/Kolkata").date()
+        min_day = today_ist - pd.Timedelta(days=59)
+        dc1, dc2 = st.columns(2)
+        start_date = dc1.date_input("Start date (Yahoo intraday window)",
+                                    value=today_ist - pd.Timedelta(days=29),
+                                    min_value=min_day, max_value=today_ist, key="lab_yahoo_start")
+        end_date = dc2.date_input("End date", value=today_ist, min_value=min_day,
+                                  max_value=today_ist, key="lab_yahoo_end")
+        st.caption("Yahoo 5-minute history is generally limited to about 60 calendar days. Choose a range within that window.")
+    else:
+        c1, c2 = st.columns(2)
+        stock_file = c1.file_uploader("Stock 5-minute CSV", type=["csv"], key="ltr_stock_csv")
+        nifty_file = c2.file_uploader("NIFTY 5-minute CSV", type=["csv"], key="ltr_nifty_csv")
 
     def read_uploaded_csv(upload, label):
         frame = pd.read_csv(upload)
@@ -2368,15 +2390,30 @@ def page_strategy_lab():
             raise ValueError(f"{label}: missing columns: {', '.join(sorted(missing))}.")
         return frame
 
-    if not stock_file or not nifty_file:
+    if source == "Upload CSV files" and (not stock_file or not nifty_file):
         st.info("Upload both CSV files to run the comparison. Keep timestamps in the same timezone and use matching 5-minute intervals.")
         st.markdown("CSV format: timestamp, Open, High, Low, Close, Volume.")
         return
 
     if st.button("Run strategy comparison", type="primary", key="run_strategy_lab"):
         try:
-            stock_raw = read_uploaded_csv(stock_file, "Stock file")
-            nifty_raw = read_uploaded_csv(nifty_file, "NIFTY file")
+            if source == "Yahoo Finance (5-minute)":
+                if start_date > end_date:
+                    st.error("Start date must be on or before end date.")
+                    return
+                if (end_date - start_date).days > 58:
+                    st.error("Choose a maximum 59-calendar-day date span for Yahoo 5-minute history.")
+                    return
+                yahoo_ticker = D.to_yahoo(symbol or "INFY")
+                pair = _cached_mprx_yahoo_pair(yahoo_ticker, str(start_date), str(end_date))
+                stock_raw, nifty_raw = pair["stock"], pair["nifty"]
+                if stock_raw.empty or nifty_raw.empty or pair["shared_candles"] == 0:
+                    st.error("Yahoo did not return matching stock and NIFTY 5-minute candles for this range. Try a more recent range or upload CSVs.")
+                    return
+                st.caption(f"Yahoo tickers: {yahoo_ticker} and ^NSEI · Shared 5-minute candles: {pair['shared_candles']}")
+            else:
+                stock_raw = read_uploaded_csv(stock_file, "Stock file")
+                nifty_raw = read_uploaded_csv(nifty_file, "NIFTY file")
             stock_quality = SC.quality_report(stock_raw)
             nifty_quality = SC.quality_report(nifty_raw)
             problems = stock_quality.get("issues", []) + nifty_quality.get("issues", [])
