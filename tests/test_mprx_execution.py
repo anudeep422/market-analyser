@@ -117,3 +117,66 @@ def test_monitor_entry_bar_supports_sell_side():
     touched = M.monitor_entry_bar(p, {"High": 100.0, "Low": p["entry_trigger"],
                                       "Close": p["entry_trigger"]}, time(10, 0), P)
     assert touched["status"] == "TRIGGER TOUCHED"
+
+
+def _confirmed_long():
+    p = M.build_plan(BAR, "BUY", atr=1.0, params=P)
+    return M.confirm_fill(p, p["entry_trigger"], P)
+
+
+def test_create_position_state_requires_confirmed_fill_and_whole_quantity():
+    fill = _confirmed_long()
+    state = M.create_position_state(fill, 10)
+    assert state["status"] == "OPEN"
+    assert state["quantity"] == 10
+    with pytest.raises(ValueError):
+        M.create_position_state({"accepted": False}, 10)
+    with pytest.raises(ValueError):
+        M.create_position_state(fill, 0)
+
+
+def test_position_monitor_target1_then_target2():
+    state = M.create_position_state(_confirmed_long(), 10)
+    t1 = M.monitor_position_bar(
+        state, {"High": state["target1"], "Low": state["entry"],
+                "Close": state["target1"] - 0.05}, time(11, 0), P)
+    assert t1["status"] == "OPEN"
+    assert t1["target1_hit"]
+    t2 = M.monitor_position_bar(
+        t1, {"High": state["target2"], "Low": state["target1"],
+             "Close": state["target2"]}, time(11, 5), P)
+    assert t2["status"] == "CLOSED"
+    assert t2["event"] == "TARGET 2 TOUCHED"
+
+
+def test_position_monitor_stop_and_target_same_bar_requires_review():
+    state = M.create_position_state(_confirmed_long(), 10)
+    result = M.monitor_position_bar(
+        state, {"High": state["target1"], "Low": state["stop_loss"],
+                "Close": state["entry"]}, time(11, 0), P)
+    assert result["status"] == "REVIEW REQUIRED"
+    assert result["event"] == "AMBIGUOUS BAR"
+
+
+def test_position_monitor_stop_and_time_exit():
+    state = M.create_position_state(_confirmed_long(), 10)
+    stopped = M.monitor_position_bar(
+        state, {"High": state["entry"], "Low": state["stop_loss"],
+                "Close": state["stop_loss"]}, time(11, 0), P)
+    assert stopped["status"] == "CLOSED"
+    timed = M.monitor_position_bar(
+        state, {"High": state["entry"], "Low": state["entry"] - 0.05,
+                "Close": state["entry"]}, time(15, 15), P)
+    assert timed["status"] == "CLOSED"
+    assert timed["event"] == "TIME EXIT"
+
+
+def test_position_monitor_sell_side_target1():
+    plan = M.build_plan(BAR, "SELL", atr=1.0, params=P)
+    fill = M.confirm_fill(plan, plan["entry_trigger"], P)
+    state = M.create_position_state(fill, 5)
+    result = M.monitor_position_bar(
+        state, {"High": state["entry"], "Low": state["target1"],
+                "Close": state["target1"]}, time(11, 0), P)
+    assert result["status"] == "OPEN"
+    assert result["target1_hit"]
