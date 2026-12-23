@@ -28,3 +28,11 @@ Tick size is configurable; do not assume every NSE instrument has the same tick 
 - Last entry: 14:30 IST; time exit: 15:15 IST.
 
 These defaults are starting hypotheses. They must be validated per instrument/timeframe and should not be presented as a proven edge.
+
+## Decision-engine integration
+`mprx_decision.py` is the fail-closed bridge to the existing `decision.py` checklist:
+- It creates an MPR-X plan only when the upstream verdict is exactly `BUY OK`.
+- `WAIT`, `DON'T BUY`, missing and unknown verdicts produce `NO TRADE`.
+- The current decision checklist is long-only; SELL/SHORT is explicitly blocked by this bridge.
+- A passing checklist does not override execution risk validation: MPR-X can still reject the plan.
+- The adapter preserves the checklist output for display/audit. It does not place orders.
