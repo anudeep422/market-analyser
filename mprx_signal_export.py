@@ -29,6 +29,7 @@ def build_signal_record(
     signal_time: str,
     decision_result: Mapping[str, object],
     plan_result: Mapping[str, object],
+    signal_bar: Mapping[str, object],
     source: str,
     published_at: str | None = None,
 ) -> dict:
@@ -54,8 +55,7 @@ def build_signal_record(
 
     execution = plan_result.get("execution")
     execution = execution if isinstance(execution, Mapping) else {}
-    bar = plan_result.get("signal_bar")
-    bar = bar if isinstance(bar, Mapping) else {}
+    bar = signal_bar
     verdict = str(plan_result.get("verdict", decision_result.get("verdict", "UNKNOWN")))
     status = str(plan_result.get("status", "NO TRADE"))
     identity = f"{symbol}|{timeframe}|{signal_dt.isoformat()}|{verdict}|{status}"
