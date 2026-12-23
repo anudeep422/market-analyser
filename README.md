@@ -235,3 +235,11 @@ This is a research aid, not a live institutional order detector. Delivery quanti
 The development dashboard can rank NIFTY 50 symbols using uploaded multi-session NSE delivery data plus optional disclosed bulk/block deals. Its evidence checklist considers changes in delivery share, delivery quantity, recent price direction and disclosed net BUY/SELL quantity. It reports the underlying metrics and evidence for each symbol.
 
 A single-day delivery file cannot establish a historical baseline; the scanner requires at least five valid daily observations per symbol. The score is a heuristic evidence score, not a probability, institutional ownership estimate, or buy/sell recommendation. Disclosed deals are event-level reports and may not represent all market activity. No automatic data collection or order placement is performed.
+
+### NSE daily report import and persistent history
+
+The development Institutional Footprint page includes an on-demand NSE importer. It requests the published Capital Market daily-report metadata and downloads the latest available full bhavcopy-with-delivery, bulk-deal and block-deal files. Downloads include retries, source filename/date provenance, empty-report handling and parse validation. NSE may omit a deal report or publish it with no rows; the importer reports that rather than inventing activity.
+
+After import, use **Save uploaded reports to history**. When the existing GitHub storage token is configured, normalized records are merged idempotently into institutional/delivery_history.csv and institutional/deals_history.csv on the separate data branch. The dashboard then displays a multi-session delivery persistence tracker. This does not write to main.
+
+The importer is on-demand, not yet a scheduled background job. GitHub scheduled workflows only run from the repository's default branch; adding a schedule there would require changing production. We are keeping the development-only constraint and will not activate a production workflow without explicit authorization.
