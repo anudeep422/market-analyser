@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import mprx_execution as M  # noqa: E402
 
 
-P = M.ExecutionParams(tick_size=0.05, min_risk_pct=0.05, max_risk_pct=2.0)
+P = M.ExecutionParams(tick_size=0.05, min_risk_pct=0.05, max_risk_pct=3.0)
 BAR = {"High": 101.0, "Low": 99.0, "Close": 100.5}
 
 
