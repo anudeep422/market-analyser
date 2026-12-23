@@ -39,6 +39,7 @@ import learn as LEARN
 import india_pulse as IP
 import decision as DC
 import mprx_execution as MPRX
+import mprx_signal_export as MPRXEXP
 import mprx_journal as MPRXJ
 import mprx_backtest as MPRXBT
 import mprx_yahoo as MPRXY
@@ -50,7 +51,7 @@ import fii_dii_flows as FII
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY, MPRXQ, MPRXR, NSER, FII)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXEXP, MPRXJ, MPRXBT, MPRXY, MPRXQ, MPRXR, NSER, FII)
 _fresh = []
 for _m in _MODS:
     try:
@@ -61,7 +62,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY, MPRXQ, MPRXR, NSER, FII = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXEXP, MPRXJ, MPRXBT, MPRXY, MPRXQ, MPRXR, NSER, FII = _fresh
 if PUB.PUBLIC and not getattr(A.technical_signal, "_public", False):
     _ts = A.technical_signal
 
@@ -2327,6 +2328,59 @@ def page_balanced_intraday():
     sig = BI.signal_frame(d, p).loc[today.index]
     hits = sig[sig != 0]
     last = today.iloc[-1]
+    # Export only completed Balanced Intraday BUY signals from the current loaded session.
+    # This is a signal/plan feed, not a broker execution feed.
+    export_rows = []
+    if len(hits):
+        prev_close_all = d.Close.shift(1)
+        tr_all = pd.concat([
+            d.High - d.Low,
+            (d.High - prev_close_all).abs(),
+            (d.Low - prev_close_all).abs(),
+        ], axis=1).max(axis=1)
+        atr_all = tr_all.rolling(14, min_periods=14).mean()
+        for export_time, export_side in hits.items():
+            if int(export_side) <= 0:
+                continue
+            export_bar = d.loc[export_time]
+            export_atr = float(atr_all.loc[export_time])
+            if not np.isfinite(export_atr) or export_atr <= 0:
+                continue
+            export_plan = MPRX.build_plan(
+                {"High": float(export_bar.High), "Low": float(export_bar.Low),
+                 "Close": float(export_bar.Close)},
+                "BUY", export_atr, symbol=symbol,
+            )
+            stamp = pd.Timestamp(export_time)
+            if stamp.tzinfo is None:
+                stamp = stamp.tz_localize("Asia/Kolkata")
+            export_verdict = "BALANCED BUY SIGNAL"
+            export_rows.append(MPRXEXP.build_signal_record(
+                symbol=symbol, timeframe="5m", signal_time=stamp.isoformat(),
+                decision_result={"verdict": export_verdict},
+                plan_result={"verdict": export_verdict, "status": export_plan["status"],
+                             "reason": export_plan["reason"], "execution": export_plan},
+                signal_bar={"High": float(export_bar.High), "Low": float(export_bar.Low),
+                            "Close": float(export_bar.Close)},
+                source="Market Analyser / Balanced Intraday",
+            ))
+    if export_rows:
+        st.download_button(
+            "Download current-session MPR-X signal feed (JSON)",
+            MPRXEXP.export_json(export_rows).encode("utf-8"),
+            file_name=f"{symbol.lower()}_mprx_signals.json",
+            mime="application/json",
+            key=f"mprx_signal_json_{symbol}_{last_day}",
+        )
+        st.download_button(
+            "Download current-session MPR-X signal feed (CSV)",
+            MPRXEXP.export_csv(export_rows).encode("utf-8"),
+            file_name=f"{symbol.lower()}_mprx_signals.csv",
+            mime="text/csv",
+            key=f"mprx_signal_csv_{symbol}_{last_day}",
+        )
+    else:
+        st.caption("No completed Balanced Intraday BUY signals with a valid ATR are available for export in the loaded session.")
     c = st.columns(5)
     c[0].metric("Latest price", fmt(last.Close, prefix="₹"))
     c[1].metric("VWAP", fmt(last.VWAP, prefix="₹"))
