@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import io
 from pathlib import Path
 
 import numpy as np
@@ -716,6 +717,23 @@ def page_institutional_footprint():
                 st.dataframe(delivery[delivery["symbol"].eq(symbol)].tail(30), use_container_width=True)
         except Exception as exc:
             st.error(f"Could not read delivery report: {exc}")
+    # Persistent history lives on the existing private data branch, never production.
+    delivery_history = pd.DataFrame()
+    deals_history = pd.DataFrame()
+    if STORE.configured():
+        try:
+            saved_delivery, _ = STORE.read_file("institutional/delivery_history.csv")
+            if saved_delivery:
+                delivery_history = pd.read_csv(io.StringIO(saved_delivery))
+            saved_deals, _ = STORE.read_file("institutional/deals_history.csv")
+            if saved_deals:
+                deals_history = pd.read_csv(io.StringIO(saved_deals))
+            st.caption(f"Persistent history available: {len(delivery_history):,} delivery rows and {len(deals_history):,} disclosed deal rows.")
+        except Exception as exc:
+            st.warning(f"Could not load saved institutional history: {exc}")
+    else:
+        st.info("Historical persistence is not connected. Add the existing [github] token in Streamlit Secrets (Contents read/write) to save reports on the separate data branch.")
+
     st.divider()
     st.markdown("#### 2. Upload disclosed bulk and block deals")
     c1, c2 = st.columns(2)
@@ -739,16 +757,60 @@ def page_institutional_footprint():
             deals = MPRXR.filter_disclosed_deals(deals, symbol)
         st.dataframe(deals, use_container_width=True)
         st.download_button("Download filtered disclosed deals", deals.to_csv(index=False).encode("utf-8"), file_name=f"{symbol or 'all'}_disclosed_deals.csv", mime="text/csv")
-    if delivery_raw is not None:
+    if delivery_raw is not None or deal_frames:
         st.divider()
-        st.markdown("#### 3. Scan NIFTY 50 for multi-source footprints")
+        st.markdown("#### Save uploaded reports to historical storage")
+        st.caption("Saving merges by report date and symbol, removes duplicates and writes only to the separate data branch.")
+        if st.button("Save uploaded reports to history", key="save_institutional_history",
+                     disabled=not STORE.configured()):
+            try:
+                incoming_delivery = MPRXR.normalize_delivery_report(delivery_raw) if delivery_raw is not None else pd.DataFrame()
+                merged_delivery = MPRXR.merge_delivery_history(delivery_history, incoming_delivery)
+                incoming_deals = pd.concat(deal_frames, ignore_index=True) if deal_frames else pd.DataFrame()
+                merged_deals = MPRXR.merge_deal_history(deals_history, incoming_deals)
+                if not merged_delivery.empty:
+                    STORE.write_file("institutional/delivery_history.csv",
+                                     merged_delivery.to_csv(index=False),
+                                     "Update NSE delivery history")
+                if not merged_deals.empty:
+                    STORE.write_file("institutional/deals_history.csv",
+                                     merged_deals.to_csv(index=False),
+                                     "Update NSE disclosed deal history")
+                st.success(f"Saved history: {len(merged_delivery):,} delivery rows and {len(merged_deals):,} deal rows.")
+                delivery_history, deals_history = merged_delivery, merged_deals
+            except Exception as exc:
+                st.error(f"Could not save institutional history: {exc}")
+    if not delivery_history.empty:
+        st.divider()
+        st.markdown("#### 3. Multi-day accumulation persistence")
+        try:
+            persistence = MPRXR.track_accumulation_persistence(
+                delivery_history, symbols=D.UNIVERSES.get("NIFTY 50", []), lookback=20, min_rows=8)
+            if persistence.empty:
+                st.info("Not enough historical sessions yet. Keep importing daily reports; at least eight sessions are needed.")
+            else:
+                st.dataframe(persistence, hide_index=True, use_container_width=True)
+                st.download_button("Download persistence tracker",
+                    persistence.to_csv(index=False).encode("utf-8"),
+                    file_name="nifty50_delivery_persistence.csv", mime="text/csv")
+        except Exception as exc:
+            st.warning(f"Persistence tracker could not run: {exc}")
+    if not delivery_history.empty or delivery_raw is not None:
+        st.divider()
+        st.markdown("#### 4. Scan NIFTY 50 for multi-source footprints")
         st.caption("Upload a multi-session delivery report (at least five sessions per symbol). Bulk/block deal evidence is optional. The score is a transparent evidence checklist, not a probability or a trading signal.")
         if st.button("Run NIFTY 50 footprint scan", key="run_inst_universe_scan"):
             with st.spinner("Scanning uploaded NSE reports…"):
                 universe = D.UNIVERSES.get("NIFTY 50", [])
+                combined_delivery = MPRXR.merge_delivery_history(
+                    delivery_history,
+                    MPRXR.normalize_delivery_report(delivery_raw) if delivery_raw is not None else pd.DataFrame())
+                combined_deals = MPRXR.merge_deal_history(
+                    deals_history,
+                    pd.concat(deal_frames, ignore_index=True) if deal_frames else pd.DataFrame())
                 scan = MPRXR.scan_institutional_universe(
-                    delivery_raw,
-                    pd.concat(deal_frames, ignore_index=True) if deal_frames else None,
+                    combined_delivery,
+                    combined_deals,
                     symbols=universe,
                 )
             if scan.empty:
