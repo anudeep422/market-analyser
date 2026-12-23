@@ -362,3 +362,40 @@ def track_accumulation_persistence(delivery_frame: pd.DataFrame,
             "delivery_pct_5d_change_vs_prior5d","latest_delivery_pct","latest_date","persistence_label"])
     return pd.DataFrame(rows).sort_values(["elevated_delivery_days","positive_price_elevated_days"],
                                            ascending=False).reset_index(drop=True)
+
+
+def scan_smart_accumulation(delivery_frame: pd.DataFrame,
+                            deals_frame: pd.DataFrame | None = None,
+                            symbols: list[str] | None = None,
+                            lookback: int = 20,
+                            min_rows: int = 8) -> pd.DataFrame:
+    """Rank repeat delivery and disclosed-deal evidence; never infer hidden ownership."""
+    base = scan_institutional_universe(delivery_frame, deals_frame, symbols=symbols,
+                                       lookback=lookback, min_rows=max(5, min_rows))
+    if base.empty:
+        return base
+    persistence = track_accumulation_persistence(delivery_frame, symbols=symbols,
+                                                  lookback=lookback, min_rows=min_rows)
+    if persistence.empty:
+        base["elevated_delivery_days"] = 0
+        base["elevated_delivery_frequency_pct"] = 0.0
+        base["persistence_label"] = "INSUFFICIENT HISTORY"
+    else:
+        keep = [c for c in ("symbol", "elevated_delivery_days", "elevated_delivery_frequency_pct",
+                             "positive_price_elevated_days", "persistence_label") if c in persistence]
+        base = base.merge(persistence[keep], on="symbol", how="left")
+        base["elevated_delivery_days"] = base["elevated_delivery_days"].fillna(0).astype(int)
+        base["elevated_delivery_frequency_pct"] = base["elevated_delivery_frequency_pct"].fillna(0.0)
+        base["persistence_label"] = base["persistence_label"].fillna("INSUFFICIENT HISTORY")
+    # Persistence is an additional capped evidence component, not a probability.
+    base["persistence_points"] = (base["elevated_delivery_frequency_pct"] / 100 * 20).clip(0, 20)
+    base["smart_evidence_score"] = (base["score"] + base["persistence_points"]).clip(0, 100).round(1)
+    base["research_tier"] = "LIMITED / MIXED EVIDENCE"
+    strong = (base["smart_evidence_score"] >= 65) & base["persistence_label"].isin(
+        ["REPEATED ELEVATED DELIVERY", "PERSISTENT HIGH DELIVERY"])
+    developing = (base["smart_evidence_score"] >= 40) | base["persistence_label"].eq("OCCASIONAL HIGH DELIVERY")
+    base.loc[developing, "research_tier"] = "DEVELOPING FOOTPRINT"
+    base.loc[strong, "research_tier"] = "REPEATED FOOTPRINT — REVIEW"
+    base["interpretation"] = "Proxy evidence only; verify price, liquidity, disclosures and source dates."
+    return base.sort_values(["smart_evidence_score", "net_disclosed_qty"],
+                            ascending=[False, False]).reset_index(drop=True)
