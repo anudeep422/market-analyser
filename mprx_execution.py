@@ -293,3 +293,95 @@ def monitor_entry_bar(
     if trigger_touched:
         return {"status": "TRIGGER TOUCHED", "reason": "Trigger was touched within the permitted range; verify live quote and fill manually."}
     return {"status": "WAITING", "reason": "Completed bar did not reach the entry trigger."}
+
+
+def create_position_state(
+    confirmed_fill: Mapping[str, object],
+    quantity: int,
+) -> dict:
+    """Create an in-memory paper position from a manually confirmed fill."""
+    if not confirmed_fill.get("accepted"):
+        raise ValueError("A position requires an accepted confirmed fill.")
+    if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity < 1:
+        raise ValueError("quantity must be a positive whole number.")
+    side = _side(str(confirmed_fill["side"]))
+    entry = float(confirmed_fill["entry"])
+    stop = float(confirmed_fill["stop_loss"])
+    target1 = float(confirmed_fill["target1"])
+    target2 = float(confirmed_fill["target2"])
+    if not all(math.isfinite(x) and x > 0 for x in (entry, stop, target1, target2)):
+        raise ValueError("Position levels must be finite and positive.")
+    if side > 0 and not stop < entry < target1 < target2:
+        raise ValueError("Invalid long position level ordering.")
+    if side < 0 and not target2 < target1 < entry < stop:
+        raise ValueError("Invalid short position level ordering.")
+    return {
+        "status": "OPEN", "side": str(confirmed_fill["side"]).upper(),
+        "entry": entry, "stop_loss": stop, "initial_stop_loss": stop,
+        "target1": target1, "target2": target2,
+        "quantity": quantity, "target1_hit": False,
+        "entry_risk_per_unit": abs(entry - stop),
+        "reason": "Paper position manually confirmed; no broker order was placed.",
+    }
+
+
+def monitor_position_bar(
+    position: Mapping[str, object],
+    bar: Mapping[str, float],
+    bar_time: time | datetime | None = None,
+    params: ExecutionParams = ExecutionParams(),
+) -> dict:
+    """Update paper position state from a completed OHLC bar.
+
+    If stop and target levels occur in the same bar, return REVIEW REQUIRED:
+    OHLC does not disclose which level was reached first. No partial exit or
+    fill is assumed; target milestones are observational only.
+    """
+    if position.get("status") != "OPEN":
+        return {**dict(position), "event": "NO CHANGE",
+                "reason": "Position is already closed or requires review."}
+    try:
+        high, low, close = (float(bar[k]) for k in ("High", "Low", "Close"))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError("bar needs numeric High, Low and Close.") from exc
+    if not all(math.isfinite(x) and x > 0 for x in (high, low, close)):
+        raise ValueError("Bar prices must be finite and positive.")
+    if high < low or not low <= close <= high:
+        raise ValueError("Invalid bar: require Low <= Close <= High.")
+
+    side = _side(str(position["side"]))
+    stop = float(position["stop_loss"])
+    target1 = float(position["target1"])
+    target2 = float(position["target2"])
+    stop_hit = low <= stop if side > 0 else high >= stop
+    t1_hit = high >= target1 if side > 0 else low <= target1
+    t2_hit = high >= target2 if side > 0 else low <= target2
+    if stop_hit and (t1_hit or t2_hit):
+        return {**dict(position), "status": "REVIEW REQUIRED",
+                "event": "AMBIGUOUS BAR",
+                "reason": "The same completed bar touched the stop and a target. Intrabar order is unknown; reconcile against broker/exchange data."}
+    if stop_hit:
+        return {**dict(position), "status": "CLOSED",
+                "event": "STOP TOUCHED",
+                "exit_reference": stop,
+                "reason": "Stop level touched on a completed bar; verify actual exit and slippage manually."}
+    if t2_hit:
+        return {**dict(position), "status": "CLOSED",
+                "target1_hit": True, "event": "TARGET 2 TOUCHED",
+                "exit_reference": target2,
+                "reason": "Target 2 touched. This is a level alert, not a simulated or broker-confirmed exit."}
+    if t1_hit and not bool(position.get("target1_hit", False)):
+        updated = {**dict(position), "target1_hit": True,
+                   "event": "TARGET 1 TOUCHED",
+                   "reason": "Target 1 touched. Position remains open; no partial exit is assumed."}
+    else:
+        updated = {**dict(position), "event": "NO LEVEL HIT",
+                   "reason": "Position remains open; no stop or target level was touched."}
+
+    now = bar_time.time() if isinstance(bar_time, datetime) else bar_time
+    exit_at = time.fromisoformat(str(position.get("exit_time", params.exit_time.strftime("%H:%M"))))
+    if now is not None and now >= exit_at:
+        return {**updated, "status": "CLOSED", "event": "TIME EXIT",
+                "exit_reference": close,
+                "reason": "Configured time exit reached; verify actual exit price manually."}
+    return {**updated, "status": "OPEN"}
