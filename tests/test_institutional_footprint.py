@@ -25,6 +25,8 @@ def test_large_high_close_volume_bars_raise_buy_pressure_proxy():
     d = make_bars()
     d.loc[d.index[-3:], "Volume"] = 5000
     d.loc[d.index[-3:], "Open"] = d.loc[d.index[-3:], "Close"] - 0.1
+    d.loc[d.index[-3:], "Low"] = d.loc[d.index[-3:], "Close"] - 0.5
+    d.loc[d.index[-3:], "High"] = d.loc[d.index[-3:], "Close"] + 0.1
     r = F.analyse_footprint(d)
     assert r["volume_surge_bars"] >= 1
     assert r["buy_pressure_bars"] >= 1
