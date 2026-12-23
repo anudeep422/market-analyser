@@ -33,3 +33,11 @@ def test_merge_is_idempotent_and_summary_uses_latest_20_sessions():
     assert fii.sessions == 20
     assert fii.net_5d_cr == 50
     assert fii.net_20d_cr == 200
+
+def test_nse_category_suffix_markers_are_normalized():
+    raw = pd.DataFrame({
+        "Category": ["FII/FPI *", "DII **"], "Date": ["22-Dec-2026", "22-Dec-2026"],
+        "buyValue": ["100", "120"], "sellValue": ["110", "100"], "netValue": ["-10", "20"],
+    })
+    out = F.normalize_flows(raw)
+    assert set(out["category"]) == {"FII/FPI", "DII"}
