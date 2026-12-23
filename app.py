@@ -42,11 +42,12 @@ import mprx_journal as MPRXJ
 import mprx_backtest as MPRXBT
 import mprx_yahoo as MPRXY
 import mprx_data_quality as MPRXQ
+import institutional_reports as MPRXR
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY, MPRXQ)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY, MPRXQ, MPRXR)
 _fresh = []
 for _m in _MODS:
     try:
@@ -57,7 +58,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY, MPRXQ = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY, MPRXQ, MPRXR = _fresh
 if PUB.PUBLIC and not getattr(A.technical_signal, "_public", False):
     _ts = A.technical_signal
 
@@ -265,7 +266,7 @@ if quick.strip() and quick != st.session_state.get("_last_quick"):
     st.session_state["_last_quick"] = quick
     st.session_state["symbol"] = quick.strip().upper()
     st.session_state["page"] = "Stock analysis"
-page = st.sidebar.radio("Go to", format_func=PUB.page_label, options=["☀️ Morning briefing", *([] if PUB.PUBLIC else ["🔎 Check now"]), "🌇 Day review", "📅 Weekly report", "Market overview", "🚦 One-stock check", "📚 Learn", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener"], key="page")
+page = st.sidebar.radio("Go to", format_func=PUB.page_label, options=["☀️ Morning briefing", *([] if PUB.PUBLIC else ["🔎 Check now"]), "🌇 Day review", "📅 Weekly report", "Market overview", "🚦 One-stock check", "📚 Learn", "Stock analysis", "📈 Momentum portfolio", "🛡️ Risk Manager", "⭐ Pro signals", "⏱️ Intraday levels", "🧭 SRT regime", "⚖️ Balanced intraday", "🧪 Strategy lab", "Buy / Sell signals", "Screener", "🏦 Institutional footprint"], key="page")
 if PUB.PUBLIC:
     st.sidebar.info(PUB.NOTICE)
 st.sidebar.toggle("Demo data (offline)", key="demo",
@@ -683,6 +684,61 @@ def style(df: pd.DataFrame):
             if c in df.columns]
     return df.style.format(precision=2, na_rep="—").map(color, subset=cols)
 
+
+
+def page_institutional_footprint():
+    st.title("🏦 Institutional footprint")
+    st.caption("Cash-market research using uploaded NSE delivery-position, bulk-deal and block-deal reports. These are disclosed/daily data, not a live institutional order feed.")
+    symbol = st.text_input("NSE symbol", value=st.session_state.get("symbol", "INFY"), key="institutional_symbol").strip().upper()
+    st.markdown("#### 1. Upload NSE delivery report")
+    delivery_file = st.file_uploader("Security-wise delivery positions or Full Bhavcopy CSV", type=["csv"], key="inst_delivery_csv")
+    if delivery_file is not None:
+        try:
+            delivery_raw = pd.read_csv(delivery_file)
+            delivery = MPRXR.normalize_delivery_report(delivery_raw)
+            st.success(f"Loaded {len(delivery):,} delivery rows.")
+            if symbol:
+                result = MPRXR.analyse_delivery_history(delivery_raw, symbol)
+                st.markdown(f"**{result['classification']}**")
+                if result.get("status") == "INSUFFICIENT DATA":
+                    st.info("Upload at least five daily records for this symbol.")
+                else:
+                    m1, m2, m3, m4 = st.columns(4)
+                    m1.metric("Latest delivery %", fmt(result.get("latest_delivery_pct"), 1, suffix="%"))
+                    m2.metric("Prior average delivery %", fmt(result.get("prior_avg_delivery_pct"), 1, suffix="%"))
+                    m3.metric("Delivery quantity vs average", fmt(result.get("delivery_qty_multiple"), 2, suffix="×"))
+                    m4.metric("Recent price change", fmt(result.get("price_change_pct"), 2, suffix="%"))
+                    for reason in result.get("reasons", []):
+                        st.write("• " + reason)
+                    for limitation in result.get("limitations", []):
+                        st.caption("Note: " + limitation)
+                st.dataframe(delivery[delivery["symbol"].eq(symbol)].tail(30), use_container_width=True)
+        except Exception as exc:
+            st.error(f"Could not read delivery report: {exc}")
+    st.divider()
+    st.markdown("#### 2. Upload disclosed bulk and block deals")
+    c1, c2 = st.columns(2)
+    with c1:
+        bulk_file = st.file_uploader("NSE bulk deals CSV", type=["csv"], key="inst_bulk_csv")
+    with c2:
+        block_file = st.file_uploader("NSE block deals CSV", type=["csv"], key="inst_block_csv")
+    deal_frames = []
+    for uploaded, kind in ((bulk_file, "bulk"), (block_file, "block")):
+        if uploaded is not None:
+            try:
+                raw = pd.read_csv(uploaded)
+                normalized = MPRXR.normalize_deals_report(raw, kind)
+                deal_frames.append(normalized)
+                st.caption(f"{kind.title()} report: {len(normalized):,} valid disclosed rows.")
+            except Exception as exc:
+                st.error(f"Could not read {kind} deals report: {exc}")
+    if deal_frames:
+        deals = pd.concat(deal_frames, ignore_index=True)
+        if symbol:
+            deals = MPRXR.filter_disclosed_deals(deals, symbol)
+        st.dataframe(deals, use_container_width=True)
+        st.download_button("Download filtered disclosed deals", deals.to_csv(index=False).encode("utf-8"), file_name=f"{symbol or 'all'}_disclosed_deals.csv", mime="text/csv")
+    st.info("Interpretation: a named BUY in a disclosed bulk/block deal is direct evidence of that reported transaction. Delivery activity shows shares delivered, not who accumulated them. Neither report proves that the participant is an institution or that buying will continue. Confirm client identity independently and compare with price, liquidity and later disclosures.")
 
 def page_screener():
     st.title("Screener")
@@ -3172,7 +3228,8 @@ if page == "Market overview":
  "⚖️ Balanced intraday": page_balanced_intraday,
  "🧪 Strategy lab": page_strategy_lab,
  "Buy / Sell signals": page_signals,
- "Screener": page_screener}[page]()
+ "Screener": page_screener,
+ "🏦 Institutional footprint": page_institutional_footprint}[page]()
 
 st.divider()
 st.caption("⚠️ For learning and research only. Not investment advice. "
