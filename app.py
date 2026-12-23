@@ -832,8 +832,21 @@ def page_institutional_footprint():
     # Market-wide FII/FPI and DII flow is context, never stock-level attribution.
     st.divider()
     st.markdown("#### 4. Market-wide FII/FPI and DII cash flows")
-    st.caption("Upload the NSE FII/FPI & DII Trading Activity CSV. These are aggregate cash-market figures, not stock-specific trades. NSE data is provisional and may be revised.")
-    flow_file = st.file_uploader("NSE FII/DII activity CSV", type=["csv"], key="inst_fii_dii_csv")
+    st.caption("Fetches the latest NSE FII/FPI & DII tables on demand, or accepts CSV uploads. These are aggregate cash-market figures, not stock-specific trades. NSE data is provisional and may be revised.")
+    if st.button("Fetch latest NSE FII/DII activity", key="fetch_latest_fii_dii"):
+        try:
+            with st.spinner("Fetching published FII/DII activity from NSE…"):
+                fetched_flows = NSER.fetch_latest_fii_dii()
+                nse_flow = FII.normalize_flows(fetched_flows["nse"], source="NSE-only") if not fetched_flows["nse"].empty else pd.DataFrame()
+                combined_flow = FII.normalize_flows(fetched_flows["combined"], source="Combined NSE+BSE+MSEI") if not fetched_flows["combined"].empty else pd.DataFrame()
+                st.session_state["_inst_fii_dii_fetched"] = pd.concat([nse_flow, combined_flow], ignore_index=True) if not nse_flow.empty or not combined_flow.empty else pd.DataFrame()
+                st.session_state["_inst_fii_dii_warnings"] = fetched_flows["warnings"]
+            st.success("NSE FII/DII fetch completed. Review the source labels and warnings below.")
+        except Exception as exc:
+            st.error(f"NSE FII/DII fetch failed: {exc}")
+    for warning in st.session_state.get("_inst_fii_dii_warnings", []):
+        st.warning(warning)
+    flow_file = st.file_uploader("Or upload NSE FII/DII activity CSV", type=["csv"], key="inst_fii_dii_csv")
     flow_history = pd.DataFrame()
     if STORE.configured():
         try:
@@ -842,11 +855,12 @@ def page_institutional_footprint():
                 flow_history = pd.read_csv(io.StringIO(saved_flows))
         except Exception as exc:
             st.warning(f"Could not load FII/DII history: {exc}")
-    incoming_flows = pd.DataFrame()
+    incoming_flows = st.session_state.get("_inst_fii_dii_fetched", pd.DataFrame())
     if flow_file is not None:
         try:
-            incoming_flows = FII.normalize_flows(pd.read_csv(flow_file), source="NSE uploaded CSV")
-            st.success(f"Loaded {len(incoming_flows):,} FII/FPI and DII flow rows.")
+            uploaded_flows = FII.normalize_flows(pd.read_csv(flow_file), source="NSE uploaded CSV")
+            incoming_flows = FII.merge_flow_history(incoming_flows, uploaded_flows)
+            st.success(f"Loaded {len(uploaded_flows):,} FII/FPI and DII flow rows from CSV.")
         except Exception as exc:
             st.error(f"Could not read FII/DII report: {exc}")
     combined_flows = FII.merge_flow_history(flow_history, incoming_flows)
@@ -861,7 +875,7 @@ def page_institutional_footprint():
             st.download_button("Download FII/DII flow history",
                 combined_flows.to_csv(index=False).encode("utf-8"),
                 file_name="fii_dii_cash_market_history.csv", mime="text/csv")
-        if flow_file is not None and st.button("Save FII/DII flow history", key="save_fii_dii_history",
+        if not incoming_flows.empty and st.button("Save FII/DII flow history", key="save_fii_dii_history",
                                                disabled=not STORE.configured()):
             try:
                 STORE.write_file("institutional/fii_dii_history.csv", combined_flows.to_csv(index=False),
@@ -870,7 +884,7 @@ def page_institutional_footprint():
             except Exception as exc:
                 st.error(f"Could not save FII/DII history: {exc}")
     else:
-        st.info("Upload an NSE FII/DII CSV to start the market-wide history. Add the existing GitHub token in Streamlit Secrets to persist it across sessions.")
+        st.info("Fetch the latest NSE activity or upload a CSV to start the market-wide history. Add the existing GitHub token in Streamlit Secrets to persist it across sessions.")
     st.caption("Interpretation: positive net means reported buys exceeded sells for that investor category across the selected market segment. It does not identify which individual stocks were bought. Treat provisional exchange data as context, not a standalone trade signal.")
 
     if not delivery_history.empty or delivery_raw is not None:
