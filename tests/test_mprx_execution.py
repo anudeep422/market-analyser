@@ -188,7 +188,7 @@ def test_position_monitor_tightens_atr_trailing_stop_after_target1():
         state,
         {"High": state["target1"], "Low": state["entry"],
          "Close": state["entry"] + 2.0},
-        time(11, 0), atr=0.5, params=P,
+        time(11, 0), atr=0.5, activation_r=0.5, params=P,
     )
     assert result["target1_hit"]
     assert result["trailing_stop_active"]
