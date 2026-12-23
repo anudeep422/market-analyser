@@ -36,3 +36,6 @@ These defaults are starting hypotheses. They must be validated per instrument/ti
 - The current decision checklist is long-only; SELL/SHORT is explicitly blocked by this bridge.
 - A passing checklist does not override execution risk validation: MPR-X can still reject the plan.
 - The adapter preserves the checklist output for display/audit. It does not place orders.
+
+## Balanced Intraday dashboard
+The Balanced Intraday page now displays an MPR-X BUY trigger plan when its latest completed session contains a confirmed BUY signal. It derives ATR from the completed 5-minute OHLC candles and shows the trigger, maximum entry, stop and two targets. This dashboard panel is BUY-only; a SELL signal is reported as unsupported there. It does not poll for trigger crossings, confirm fills, or send orders. Treat displayed levels as a paper-planning aid and verify the latest broker quote manually.
