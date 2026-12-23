@@ -39,11 +39,12 @@ import india_pulse as IP
 import decision as DC
 import mprx_execution as MPRX
 import mprx_journal as MPRXJ
+import mprx_backtest as MPRXBT
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT)
 _fresh = []
 for _m in _MODS:
     try:
@@ -54,7 +55,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT = _fresh
 if PUB.PUBLIC and not getattr(A.technical_signal, "_public", False):
     _ts = A.technical_signal
 
@@ -2397,9 +2398,14 @@ def page_strategy_lab():
             vwap_params = BI.Params(cost_pct=float(cost_pct))
             vwap_data = BI.prepare(stock_raw, nifty_raw)
             vwap_trades = BI.backtest(vwap_data, vwap_params, symbol or "STOCK")
+            mprx_result = MPRXBT.run_backtest(
+                vwap_data, strategy_params=vwap_params, symbol=symbol or "STOCK",
+                cost_pct=float(cost_pct),
+            )
 
             ltr_metrics = LTR.metrics(ltr_trades)
             vwap_metrics = BI.metrics(vwap_trades)
+            mprx_metrics = mprx_result["metrics"]
             st.success(f"Comparison completed on {len(common_days)} shared sessions.")
             if len(common_days) < 20:
                 st.warning(f"Only {len(common_days)} shared sessions. Treat all performance figures as preliminary; several months of complete broker-grade candles are preferable.")
@@ -2418,6 +2424,31 @@ def page_strategy_lab():
             }).style.format({"Win rate %": "{:.1f}", "Profit factor": "{:.2f}",
                              "Net expectancy %": "{:.3f}", "Max drawdown %": "{:.2f}"}),
                 hide_index=True, width="stretch")
+
+            st.subheader("MPR-X execution simulation")
+            st.caption("Same Balanced VWAP signals, but with MPR-X trigger/limit entry, structural stop, 1R/2R targets and post-Target-1 ATR trailing. Ambiguous candles are excluded, not guessed.")
+            mc = st.columns(5)
+            mc[0].metric("MPR-X trades", mprx_metrics["trades"])
+            mc[1].metric("Win rate", f'{mprx_metrics["win_rate_pct"]:.1f}%')
+            mc[2].metric("Net P&L / unit", fmt(mprx_metrics["net_pnl"], 2, prefix="₹"))
+            mc[3].metric("Profit factor", fmt(mprx_metrics["profit_factor"], 2))
+            mc[4].metric("Ambiguous", mprx_metrics["ambiguous"])
+            if not mprx_result["trades"].empty:
+                st.dataframe(mprx_result["trades"], hide_index=True, width="stretch")
+                st.download_button(
+                    "Download MPR-X trades CSV",
+                    mprx_result["trades"].to_csv(index=False).encode("utf-8"),
+                    file_name=f"{symbol or 'stock'}_mprx_backtest.csv", mime="text/csv",
+                )
+            if not mprx_result["diagnostics"].empty:
+                with st.expander("MPR-X signal diagnostics"):
+                    st.dataframe(mprx_result["diagnostics"], hide_index=True, width="stretch")
+                    st.download_button(
+                        "Download MPR-X diagnostics CSV",
+                        mprx_result["diagnostics"].to_csv(index=False).encode("utf-8"),
+                        file_name=f"{symbol or 'stock'}_mprx_diagnostics.csv", mime="text/csv",
+                    )
+            st.caption("MPR-X figures are per share/unit, not account-level returns. Cost is an estimate; ambiguous OHLC sequences are omitted.")
 
             st.subheader("Cost sensitivity")
             cost_table = pd.concat([
