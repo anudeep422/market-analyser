@@ -104,23 +104,14 @@ def build_plan(
     t2 = _price(trigger + direction * params.target2_r * risk, params.tick_size,
                 "up" if direction > 0 else "down")
     return {
-        "symbol": symbol,
-        "side": side_name,
-        "order_instruction": order_instruction,
-        "status": "WAITING" if valid else "REJECTED",
-        "signal_close": close,
-        "entry_trigger": trigger,
-        "entry_limit": max_entry,
-        "stop_loss": stop,
-        "target1": t1,
-        "target2": t2,
-        "risk_per_share": round(risk, 8),
-        "risk_pct": round(risk_pct, 6),
-        "target1_r": params.target1_r,
+        "symbol": symbol, "side": side_name, "order_instruction": order_instruction,
+        "status": "WAITING" if valid else "REJECTED", "signal_close": close,
+        "entry_trigger": trigger, "entry_limit": max_entry, "stop_loss": stop,
+        "target1": t1, "target2": t2, "risk_per_share": round(risk, 8),
+        "risk_pct": round(risk_pct, 6), "target1_r": params.target1_r,
         "target2_r": params.target2_r,
         "last_entry_time": params.last_entry_time.strftime("%H:%M"),
-        "exit_time": params.exit_time.strftime("%H:%M"),
-        "reason": reason,
+        "exit_time": params.exit_time.strftime("%H:%M"), "reason": reason,
     }
 
 
@@ -135,17 +126,13 @@ def check_entry(
         return {"status": "NO TRADE", "reason": str(plan.get("reason", "Plan rejected."))}
     if not math.isfinite(current_price) or current_price <= 0:
         raise ValueError("current_price must be finite and positive.")
-    if isinstance(current_time, datetime):
-        now = current_time.time()
-    else:
-        now = current_time
-    if now is not None and now > params.last_entry_time:
+    now = current_time.time() if isinstance(current_time, datetime) else current_time
+    cutoff = time.fromisoformat(str(plan.get("last_entry_time", params.last_entry_time.strftime("%H:%M"))))
+    if now is not None and now > cutoff:
         return {"status": "EXPIRED", "reason": "Entry cutoff has passed."}
 
     side = _side(str(plan["side"]))
-    trigger = float(plan["entry_trigger"])
-    limit = float(plan["entry_limit"])
-    stop = float(plan["stop_loss"])
+    trigger, limit, stop = (float(plan[k]) for k in ("entry_trigger", "entry_limit", "stop_loss"))
     if side > 0:
         if current_price <= stop:
             return {"status": "INVALIDATED", "reason": "Price reached the stop level before entry."}
@@ -176,8 +163,7 @@ def confirm_fill(
     if not math.isfinite(fill_price) or fill_price <= 0:
         raise ValueError("fill_price must be finite and positive.")
     side = _side(str(plan["side"]))
-    trigger, limit = float(plan["entry_trigger"]), float(plan["entry_limit"])
-    stop = float(plan["stop_loss"])
+    trigger, limit, stop = (float(plan[k]) for k in ("entry_trigger", "entry_limit", "stop_loss"))
     inside = trigger <= fill_price <= limit if side > 0 else limit <= fill_price <= trigger
     if not inside:
         return {"accepted": False, "status": "NO TRADE",
@@ -192,13 +178,11 @@ def confirm_fill(
     t2 = _price(fill_price + side * params.target2_r * risk, params.tick_size,
                 "up" if side > 0 else "down")
     return {
-        "accepted": True, "status": "TRADE PLAN CONFIRMED",
-        "side": str(plan["side"]), "entry": _price(fill_price, params.tick_size,
-            "up" if side > 0 else "down"),
+        "accepted": True, "status": "TRADE PLAN CONFIRMED", "side": str(plan["side"]),
+        "entry": _price(fill_price, params.tick_size, "up" if side > 0 else "down"),
         "stop_loss": stop, "target1": t1, "target2": t2,
         "risk_per_share": round(risk, 8), "risk_pct": round(risk_pct, 6),
-        "reward_risk_target1": params.target1_r,
-        "reward_risk_target2": params.target2_r,
+        "reward_risk_target1": params.target1_r, "reward_risk_target2": params.target2_r,
     }
 
 
@@ -222,13 +206,12 @@ def position_size(
         if not math.isfinite(max_notional) or max_notional <= 0:
             raise ValueError("max_notional must be finite and positive.")
         quantity = min(quantity, math.floor(max_notional / entry / lot_size) * lot_size)
+    quantity = max(0, quantity)
     return {
-        "quantity": max(0, quantity),
-        "lot_size": lot_size,
+        "quantity": quantity, "lot_size": lot_size,
         "risk_per_unit": round(per_unit_risk, 8),
-        "estimated_max_loss": round(max(0, quantity) * per_unit_risk, 2),
-        "notional": round(max(0, quantity) * entry, 2),
-        "risk_budget": risk_budget,
+        "estimated_max_loss": round(quantity * per_unit_risk, 2),
+        "notional": round(quantity * entry, 2), "risk_budget": risk_budget,
     }
 
 
@@ -247,7 +230,7 @@ def trail_stop(
     if activation_r < 0 or atr_multiple <= 0:
         raise ValueError("activation_r must be nonnegative and atr_multiple positive.")
     side = _side(str(plan["side"]))
-    entry = float(plan["entry_trigger"])
+    entry = float(plan.get("entry", plan.get("entry_trigger")))
     original_stop = float(plan["stop_loss"])
     stop_now = original_stop if current_stop is None else float(current_stop)
     risk = abs(entry - original_stop)
