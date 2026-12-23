@@ -43,3 +43,7 @@ The Balanced Intraday page now displays an MPR-X BUY trigger plan when its lates
 
 ## Completed-bar paper monitoring
 `monitor_entry_bar(plan, bar, bar_time)` evaluates a completed OHLC bar without pretending that the candle's intrabar price path is known. It reports WAITING, TRIGGER TOUCHED, INVALIDATED, EXPIRED, or AMBIGUOUS. If the same bar touches both the trigger and stop, it returns AMBIGUOUS and explicitly refuses to assume an entry fill. A trigger touch is not a confirmed fill; verify the live broker quote and execution manually. This helper does not persist plans, poll data, or place orders.
+
+
+## Paper position tracking
+After a user manually confirms a paper fill, `create_position_state` creates an in-memory position with a whole-share quantity, entry, stop and targets. `monitor_position_bar` checks each completed OHLC bar for stop, Target 1, Target 2 and the configured time exit. Target 1 is recorded as a milestone only: the helper does not assume a partial exit or change quantity. Target 2, stop and time exit close the paper state as level events, not confirmed executions. If the same candle touches a stop and a target, the state becomes REVIEW REQUIRED because OHLC cannot reveal the intrabar sequence. The helper is deterministic and does not persist state or place orders.
