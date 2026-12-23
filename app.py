@@ -37,11 +37,12 @@ import day_range as DR
 import learn as LEARN
 import india_pulse as IP
 import decision as DC
+import mprx_execution as MPRX
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX)
 _fresh = []
 for _m in _MODS:
     try:
@@ -52,7 +53,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX = _fresh
 if PUB.PUBLIC and not getattr(A.technical_signal, "_public", False):
     _ts = A.technical_signal
 
@@ -2097,6 +2098,48 @@ def page_balanced_intraday():
     c[2].metric("EMA trend", "Bullish" if last.EMA9 > last.EMA20 else "Bearish")
     c[3].metric("NIFTY filter", "Aligned" if last.NiftySide != 0 else "Not aligned")
     c[4].metric("Same-slot RVOL", fmt(last.RVOL, 2, suffix="×"))
+
+    # MPR-X trigger plan: only generated from a completed BUY signal candle.
+    st.markdown("#### MPR-X trigger plan (paper research)")
+    st.caption("A Balanced VWAP BUY signal is required. This creates levels only; it does not place or simulate a broker order.")
+    if len(hits) and int(hits.iloc[-1]) > 0:
+        signal_time = hits.index[-1]
+        signal_bar = d.loc[signal_time]
+        previous_close = d.Close.shift(1)
+        true_range = pd.concat([
+            d.High - d.Low,
+            (d.High - previous_close).abs(),
+            (d.Low - previous_close).abs(),
+        ], axis=1).max(axis=1)
+        atr_value = float(true_range.rolling(14, min_periods=14).mean().loc[signal_time])
+        if not np.isfinite(atr_value) or atr_value <= 0:
+            st.warning("MPR-X plan unavailable: not enough completed candles to calculate ATR.")
+        else:
+            try:
+                mprx_plan = MPRX.build_plan(
+                    {"High": float(signal_bar.High), "Low": float(signal_bar.Low),
+                     "Close": float(signal_bar.Close)},
+                    "BUY", atr_value, symbol=symbol,
+                )
+                if mprx_plan["status"] == "REJECTED":
+                    st.error("MPR-X rejected this setup: " + mprx_plan["reason"])
+                else:
+                    st.info(f"Signal candle: {signal_time:%d %b %Y %H:%M} IST · plan status: WAITING")
+                    pm = st.columns(5)
+                    pm[0].metric("Entry trigger", fmt(mprx_plan["entry_trigger"], 2, prefix="₹"))
+                    pm[1].metric("Max entry", fmt(mprx_plan["entry_limit"], 2, prefix="₹"))
+                    pm[2].metric("Stop-loss", fmt(mprx_plan["stop_loss"], 2, prefix="₹"))
+                    pm[3].metric("Target 1", fmt(mprx_plan["target1"], 2, prefix="₹"))
+                    pm[4].metric("Target 2", fmt(mprx_plan["target2"], 2, prefix="₹"))
+                    st.caption(f"Risk {mprx_plan['risk_pct']:.3f}% · 1R/2R targets · "
+                               f"entry cutoff {mprx_plan['last_entry_time']} IST · "
+                               "confirm price and fill manually; no orders are sent.")
+            except (KeyError, TypeError, ValueError) as exc:
+                st.warning(f"MPR-X could not build a plan: {exc}")
+    elif len(hits) and int(hits.iloc[-1]) < 0:
+        st.info("Latest Balanced VWAP signal is SELL. This MPR-X dashboard panel is currently BUY-only; no short plan is displayed.")
+    else:
+        st.caption("No completed BUY signal in the latest session, so no MPR-X plan is available.")
     if len(hits):
         side = PUB.say("BUY") if hits.iloc[0] > 0 else PUB.say("SELL")
         st.success(f"{side} detected at {hits.index[0]:%H:%M}. Confirm the next candle and broker price; this is a research signal, not an order.")
