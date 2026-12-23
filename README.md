@@ -250,3 +250,8 @@ The importer is on-demand, not yet a scheduled background job. GitHub scheduled 
 The Institutional Footprint page accepts the NSE **FII/FPI & DII Trading Activity** CSV. It normalizes daily category totals, keeps source labels, merges duplicate dates safely, and summarizes the latest session plus rolling 5- and 20-session net cash-market flows. With the existing GitHub storage token configured, the normalized history is saved to `institutional/fii_dii_history.csv` on the separate `data` branch.
 
 These are market-wide aggregate cash-market figures, not stock-level purchases or ownership. NSE describes the exchange figures as provisional and subject to custodial confirmation; use final FPI data from NSDL/CDSL where applicable. They are context only and are not added to the stock-level footprint score. Source: [NSE FII/FPI & DII trading activity](https://www.nseindia.com/reports/fii-dii).
+
+
+### On-demand FII/DII report fetch
+
+The Institutional Footprint page now includes **Fetch latest NSE FII/DII activity**. It retrieves the latest published NSE FII/FPI and DII cash-market tables, labels NSE-only and combined NSE+BSE+MSEI records separately, and can save the normalized rows to `institutional/fii_dii_history.csv` on the separate `data` branch. CSV upload remains available as a fallback. This uses an undocumented NSE page endpoint and may need maintenance if NSE changes its response schema; missing combined data is shown as a warning, never fabricated. Figures remain provisional and market-wide, not stock-specific.
