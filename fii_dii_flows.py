@@ -38,11 +38,18 @@ def normalize_flows(frame: pd.DataFrame, source: str = "NSE") -> pd.DataFrame:
         raise ValueError("FII/DII CSV must contain Date and Category columns.")
     out = pd.DataFrame()
     out["date"] = pd.to_datetime(frame[chosen["date"]], dayfirst=True, errors="coerce").dt.normalize()
-    out["category"] = frame[chosen["category"]].astype(str).str.strip().str.upper().replace({
-        "FII": "FII/FPI", "FPI": "FII/FPI", "FII/FPI": "FII/FPI",
-        "FOREIGN INSTITUTIONAL INVESTOR": "FII/FPI",
-        "DOMESTIC INSTITUTIONAL INVESTOR": "DII",
-    })
+    def _category(value: object) -> str:
+        raw = str(value).strip().upper().replace("*", "").strip()
+        if raw in ("FII", "FPI") or raw.startswith("FII/FPI"):
+            return "FII/FPI"
+        if raw == "DII" or raw.startswith("DII "):
+            return "DII"
+        if raw == "FOREIGN INSTITUTIONAL INVESTOR":
+            return "FII/FPI"
+        if raw == "DOMESTIC INSTITUTIONAL INVESTOR":
+            return "DII"
+        return raw
+    out["category"] = frame[chosen["category"]].map(_category)
     for name in ("buy_value_cr", "sell_value_cr", "net_value_cr"):
         out[name] = _number(frame[chosen[name]]) if chosen[name] else float("nan")
     if out["net_value_cr"].isna().all() and {"buy_value_cr", "sell_value_cr"}.issubset(out.columns):
