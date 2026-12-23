@@ -48,7 +48,8 @@ def test_timestamp_must_include_timezone():
     with pytest.raises(ValueError, match="timezone"):
         X.build_signal_record(
             symbol="TEST", timeframe="5m", signal_time="2026-12-23T10:15:00",
-            decision_result={}, plan_result={}, source="unit-test",
+            decision_result={}, plan_result={},
+            signal_bar={"High": 101.0, "Low": 99.0, "Close": 100.0}, source="unit-test",
         )
 
 
