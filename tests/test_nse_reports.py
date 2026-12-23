@@ -64,3 +64,31 @@ def test_missing_report_metadata_is_warning_not_fake_data():
 def test_retries_must_be_positive():
     with pytest.raises(ValueError):
         N.fetch_latest_reports(FakeSession([]), retries=0)
+
+
+def test_fetch_latest_fii_dii_returns_separate_market_tables():
+    payload = {
+        "data": [
+            {"category": "DII **", "date": "22-Dec-2026", "buyValue": "100", "sellValue": "80", "netValue": "20"},
+            {"category": "FII/FPI *", "date": "22-Dec-2026", "buyValue": "70", "sellValue": "90", "netValue": "-20"},
+        ],
+        "data1": [
+            {"category": "DII **", "date": "22-Dec-2026", "buyValue": "120", "sellValue": "90", "netValue": "30"},
+            {"category": "FII/FPI *", "date": "22-Dec-2026", "buyValue": "80", "sellValue": "100", "netValue": "-20"},
+        ],
+    }
+    client = FakeSession([Response(), Response(), Response(payload=payload)])
+    result = N.fetch_latest_fii_dii(client, pause=0)
+    assert len(result["nse"]) == 2
+    assert len(result["combined"]) == 2
+    assert "NSE-only" in result["sources"]["nse"]["source"]
+
+
+def test_fetch_latest_fii_dii_warns_when_combined_table_missing():
+    payload = {"data": [{"category": "DII", "date": "22-Dec-2026",
+                         "buyValue": "100", "sellValue": "80", "netValue": "20"}]}
+    client = FakeSession([Response(), Response(), Response(payload=payload)])
+    result = N.fetch_latest_fii_dii(client, pause=0)
+    assert len(result["nse"]) == 1
+    assert result["combined"].empty
+    assert any("Combined" in warning for warning in result["warnings"])
