@@ -1619,7 +1619,7 @@
     ]
   ],
   "now": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "market_ok": true,
     "hold": true,
     "stocks": [
@@ -1627,22 +1627,22 @@
       "FEDERALBNK",
       "AUROPHARMA",
       "MOTHERSON",
-      "BHEL",
       "ABB",
-      "MARICO",
+      "BHEL",
       "TVSMOTOR",
-      "ZYDUSLIFE",
-      "PNB",
-      "KOTAKBANK",
       "TORNTPHARM",
-      "BOSCHLTD",
+      "MARICO",
       "APOLLOHOSP",
+      "ZYDUSLIFE",
+      "BOSCHLTD",
       "INDHOTEL",
-      "SBIN",
-      "ADANIPORTS",
-      "ICICIBANK",
+      "KOTAKBANK",
+      "TECHM",
       "TITAN",
-      "PETRONET"
+      "PNB",
+      "ADANIPORTS",
+      "EICHERMOT",
+      "SBIN"
     ]
   }
 }

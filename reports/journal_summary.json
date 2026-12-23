@@ -1,9 +1,9 @@
 {
-  "signals": 7,
-  "closed": 3,
+  "signals": 9,
+  "closed": 5,
   "open": 4,
   "win_rate": 0.0,
-  "avg_net_pct": -4.907945936319683,
+  "avg_net_pct": -4.118837737230405,
   "profit_factor": 0.0,
-  "updated": "2026-12-22T17:44+00:00"
+  "updated": "2026-12-23T17:38+00:00"
 }
