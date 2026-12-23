@@ -38,11 +38,12 @@ import learn as LEARN
 import india_pulse as IP
 import decision as DC
 import mprx_execution as MPRX
+import mprx_journal as MPRXJ
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ)
 _fresh = []
 for _m in _MODS:
     try:
