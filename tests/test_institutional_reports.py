@@ -67,3 +67,37 @@ def test_universe_scanner_does_not_label_single_delivery_day():
                              "SERIES":["EQ"], "DELIV_QTY":[5000]})
     result = R.scan_institutional_universe(delivery)
     assert result.empty
+
+
+def test_merge_delivery_history_is_idempotent():
+    a = pd.DataFrame({"DATE":["01-12-2026"],"SYMBOL":["INFY"],"SERIES":["EQ"],
+                      "CLOSE_PRICE":[100],"TTL_TRD_QNTY":[1000],"DELIV_QTY":[400]})
+    normalized = R.normalize_delivery_report(a)
+    merged = R.merge_delivery_history(normalized, normalized)
+    assert len(merged) == 1
+    assert merged.iloc[0]["delivery_pct"] == 40
+
+def test_merge_deal_history_removes_duplicate_disclosures():
+    raw = pd.DataFrame({"DATE":["01-12-2026"],"SYMBOL":["INFY"],
+                        "CLIENT_NAME":["Fund A"],"BUY/SELL":["BUY"],
+                        "QUANTITY_TRADED":[1000],"TRADE_PRICE":[100]})
+    deals = R.normalize_deals_report(raw)
+    assert len(R.merge_deal_history(deals, deals)) == 1
+
+def test_persistence_tracker_detects_repeated_elevated_delivery():
+    dates = pd.date_range("2026-11-02", periods=12, freq="B")
+    qty = [1000]*8 + [1800,1900,2000,2100]
+    delivery = pd.DataFrame({
+        "DATE":dates.strftime("%d-%m-%Y"), "SYMBOL":["INFY"]*12, "SERIES":["EQ"]*12,
+        "CLOSE_PRICE":[100,100,100,100,100,100,100,100,101,102,103,104],
+        "TTL_TRD_QNTY":[5000]*12, "DELIV_QTY":qty})
+    result = R.track_accumulation_persistence(delivery, lookback=10, min_rows=8)
+    assert len(result) == 1
+    assert result.iloc[0]["elevated_delivery_days"] >= 2
+    assert result.iloc[0]["persistence_label"] in {
+        "REPEATED ELEVATED DELIVERY","PERSISTENT HIGH DELIVERY","OCCASIONAL HIGH DELIVERY"}
+
+def test_persistence_tracker_requires_minimum_history():
+    delivery = pd.DataFrame({"DATE":["01-12-2026"]*2,"SYMBOL":["INFY"]*2,
+                             "DELIV_QTY":[100,200]})
+    assert R.track_accumulation_persistence(delivery).empty
