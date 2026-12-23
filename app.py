@@ -41,11 +41,12 @@ import mprx_execution as MPRX
 import mprx_journal as MPRXJ
 import mprx_backtest as MPRXBT
 import mprx_yahoo as MPRXY
+import mprx_data_quality as MPRXQ
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY, MPRXQ)
 _fresh = []
 for _m in _MODS:
     try:
@@ -56,7 +57,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY, MPRXQ = _fresh
 if PUB.PUBLIC and not getattr(A.technical_signal, "_public", False):
     _ts = A.technical_signal
 
@@ -2414,6 +2415,34 @@ def page_strategy_lab():
             else:
                 stock_raw = read_uploaded_csv(stock_file, "Stock file")
                 nifty_raw = read_uploaded_csv(nifty_file, "NIFTY file")
+            data_quality = MPRXQ.assess_pair(stock_raw, nifty_raw, symbol or "Stock", "NIFTY")
+            quality_rows = []
+            for item in (data_quality["stock"], data_quality["benchmark"]):
+                quality_rows.append({
+                    "Instrument": item["label"], "Status": item["status"],
+                    "Candles": item["rows"], "Sessions": item["sessions"],
+                    "Duplicates": item["duplicates"], "Missing 5m bars": item["missing_intervals"],
+                    "Out of session": item["out_of_session"], "Off grid": item["off_grid"],
+                })
+            st.markdown("#### MPR-X data quality gate")
+            st.dataframe(pd.DataFrame(quality_rows), hide_index=True, width="stretch")
+            st.caption(
+                f"Exact stock/NIFTY timestamp overlap: {data_quality['alignment_pct']:.1f}% "
+                f"({data_quality['shared_timestamps']} shared of {data_quality['union_timestamps']} unique timestamps). "
+                "No missing candles or exchange holidays are fabricated."
+            )
+            if data_quality["status"] == "REJECT":
+                st.error("MPR-X data-quality gate rejected this sample. Correct the structural issues before backtesting.")
+                for issue in data_quality["issues"]:
+                    st.write(f"• {issue}")
+                return
+            if data_quality["status"] == "WARNING":
+                st.warning("Data-quality warnings found. Results may be affected by gaps or stock/NIFTY timestamp differences.")
+                for issue in data_quality["issues"]:
+                    st.write(f"• {issue}")
+            else:
+                st.success("MPR-X structural data checks passed. This does not prove that the source prices are accurate or the session is complete.")
+
             stock_quality = SC.quality_report(stock_raw)
             nifty_quality = SC.quality_report(nifty_raw)
             problems = stock_quality.get("issues", []) + nifty_quality.get("issues", [])
