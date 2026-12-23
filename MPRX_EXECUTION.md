@@ -62,3 +62,22 @@ A gap through an open position's stop is exited at the candle opening price (the
 ## Yahoo Finance historical data
 
 The Strategy Lab supports direct Yahoo Finance 5-minute downloads for a selected NSE stock and NIFTY 50. The adapter uses the Yahoo tickers (for example, RELIANCE.NS and ^NSEI), converts timestamps to IST, validates OHLCV, removes duplicate timestamps, and keeps only exact timestamp matches between the two instruments. The date window is capped conservatively at 59 calendar dates because Yahoo intraday retention is typically around 60 days. Yahoo may return incomplete or unavailable data for some symbols/date ranges; the adapter does not fill missing candles. Use CSV uploads or a broker/licensed data vendor for longer history and stronger data guarantees.
+
+
+## MPR-X 5-minute data quality gate
+
+`mprx_data_quality.py` checks each stock and NIFTY input before the Strategy
+Lab runs a comparison. It reports row/session counts, duplicate timestamps,
+missing or non-finite OHLCV values, invalid OHLC relationships, negative
+volume, out-of-session bars, weekend timestamps, off-grid timestamps, and
+gaps between observed 5-minute candles. It also reports exact timestamp
+overlap between the stock and NIFTY series.
+
+Structural faults (including duplicates, invalid candles, out-of-session
+timestamps and off-grid bars) reject the sample. Observed intraday gaps and
+stock/NIFTY timestamp mismatches produce warnings so the user can inspect
+them before interpreting results. The gate does not infer missing sessions
+from weekends or holidays, does not assume that a partial first/last session
+is incomplete, and never fills or fabricates candles. A passing result is a
+structural check only; it does not verify source-price accuracy, broker
+execution quality or full-session completeness.
