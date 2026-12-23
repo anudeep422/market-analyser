@@ -2099,9 +2099,9 @@ def page_balanced_intraday():
     c[3].metric("NIFTY filter", "Aligned" if last.NiftySide != 0 else "Not aligned")
     c[4].metric("Same-slot RVOL", fmt(last.RVOL, 2, suffix="×"))
 
-    # MPR-X trigger plan: only generated from a completed BUY signal candle.
+    # MPR-X trigger plan: completed BUY signal plus conservative completed-bar monitoring.
     st.markdown("#### MPR-X trigger plan (paper research)")
-    st.caption("A Balanced VWAP BUY signal is required. This creates levels only; it does not place or simulate a broker order.")
+    st.caption("A Balanced VWAP BUY signal is required. Completed OHLC bars are checked conservatively; no broker orders or fills are simulated.")
     if len(hits) and int(hits.iloc[-1]) > 0:
         signal_time = hits.index[-1]
         signal_bar = d.loc[signal_time]
@@ -2124,18 +2124,34 @@ def page_balanced_intraday():
                 if mprx_plan["status"] == "REJECTED":
                     st.error("MPR-X rejected this setup: " + mprx_plan["reason"])
                 else:
-                    st.info(f"Signal candle: {signal_time:%d %b %Y %H:%M} IST · plan status: WAITING")
+                    monitor = {"status": "WAITING", "reason": "No later completed bar has reached the trigger."}
+                    later_bars = d.loc[d.index > signal_time]
+                    checked_time = None
+                    for bar_time, bar in later_bars.iterrows():
+                        monitor = MPRX.monitor_entry_bar(
+                            mprx_plan,
+                            {"High": float(bar.High), "Low": float(bar.Low),
+                             "Close": float(bar.Close)},
+                            bar_time.to_pydatetime() if hasattr(bar_time, "to_pydatetime") else bar_time,
+                        )
+                        checked_time = bar_time
+                        if monitor["status"] != "WAITING":
+                            break
+                    st.info(f"Signal candle: {signal_time:%d %b %Y %H:%M} IST · paper status: {monitor['status']}")
                     pm = st.columns(5)
                     pm[0].metric("Entry trigger", fmt(mprx_plan["entry_trigger"], 2, prefix="₹"))
                     pm[1].metric("Max entry", fmt(mprx_plan["entry_limit"], 2, prefix="₹"))
                     pm[2].metric("Stop-loss", fmt(mprx_plan["stop_loss"], 2, prefix="₹"))
                     pm[3].metric("Target 1", fmt(mprx_plan["target1"], 2, prefix="₹"))
                     pm[4].metric("Target 2", fmt(mprx_plan["target2"], 2, prefix="₹"))
+                    if checked_time is not None:
+                        st.caption(f"Last evaluated completed candle: {checked_time:%d %b %Y %H:%M} IST.")
+                    st.caption(monitor["reason"])
                     st.caption(f"Risk {mprx_plan['risk_pct']:.3f}% · 1R/2R targets · "
-                               f"entry cutoff {mprx_plan['last_entry_time']} IST · "
-                               "confirm price and fill manually; no orders are sent.")
+                               f"entry cutoff {mprx_plan['last_entry_time']} IST. "
+                               "A trigger touch is not a confirmed fill; verify broker quote and execution manually.")
             except (KeyError, TypeError, ValueError) as exc:
-                st.warning(f"MPR-X could not build a plan: {exc}")
+                st.warning(f"MPR-X could not build or monitor a plan: {exc}")
     elif len(hits) and int(hits.iloc[-1]) < 0:
         st.info("Latest Balanced VWAP signal is SELL. This MPR-X dashboard panel is currently BUY-only; no short plan is displayed.")
     else:
