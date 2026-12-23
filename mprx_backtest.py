@@ -237,10 +237,13 @@ def run_backtest(
 
     trade_frame = pd.DataFrame(trades, columns=TRADE_COLUMNS)
     diagnostic_frame = pd.DataFrame(diagnostics, columns=DIAGNOSTIC_COLUMNS)
+    summary = metrics(trade_frame)
+    summary["ambiguous"] = int((diagnostic_frame["Status"] == "AMBIGUOUS").sum()) if not diagnostic_frame.empty else 0
+    summary["skipped_or_rejected"] = int(diagnostic_frame["Status"].isin(["SKIPPED", "REJECTED", "INVALIDATED", "EXPIRED"]).sum()) if not diagnostic_frame.empty else 0
     return {
         "trades": trade_frame,
         "diagnostics": diagnostic_frame,
-        "metrics": metrics(trade_frame),
+        "metrics": summary,
         "assumptions": {
             "signal": "Balanced Intraday signal on a completed 5-minute candle.",
             "entry": "Later candle only; gap-aware estimated fill at max(open, trigger) for BUY / min(open, trigger) for SELL, inside limit.",
@@ -262,6 +265,7 @@ def metrics(trades: pd.DataFrame) -> dict:
             "gross_pnl": 0.0, "costs": 0.0, "net_pnl": 0.0,
             "expectancy_r": None, "profit_factor": None, "max_drawdown": 0.0,
             "ambiguous": 0,
+            "skipped_or_rejected": 0,
         }
     pnl = pd.to_numeric(trades["Net PnL"], errors="coerce").dropna()
     wins, losses = pnl[pnl > 0], pnl[pnl < 0]
