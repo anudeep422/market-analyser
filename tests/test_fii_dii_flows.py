@@ -41,3 +41,15 @@ def test_nse_category_suffix_markers_are_normalized():
     })
     out = F.normalize_flows(raw)
     assert set(out["category"]) == {"FII/FPI", "DII"}
+
+def test_summary_keeps_exchange_scopes_separate():
+    raw = pd.DataFrame([
+        {"date":"2026-12-22","category":"DII","buy_value_cr":120,"sell_value_cr":90,
+         "net_value_cr":30,"source":"NSE-only","provisional":True},
+        {"date":"2026-12-22","category":"DII","buy_value_cr":150,"sell_value_cr":100,
+         "net_value_cr":50,"source":"Combined NSE+BSE+MSEI","provisional":True},
+    ])
+    summary = F.summarize_flows(raw)
+    assert len(summary) == 2
+    assert set(summary["source"]) == {"NSE-only", "Combined NSE+BSE+MSEI"}
+    assert set(summary["latest_net_cr"]) == {30, 50}
