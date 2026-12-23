@@ -44,11 +44,12 @@ import mprx_backtest as MPRXBT
 import mprx_yahoo as MPRXY
 import mprx_data_quality as MPRXQ
 import institutional_reports as MPRXR
+import nse_reports as NSER
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY, MPRXQ, MPRXR)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY, MPRXQ, MPRXR, NSER)
 _fresh = []
 for _m in _MODS:
     try:
@@ -59,7 +60,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY, MPRXQ, MPRXR = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY, MPRXQ, MPRXR, NSER = _fresh
 if PUB.PUBLIC and not getattr(A.technical_signal, "_public", False):
     _ts = A.technical_signal
 
