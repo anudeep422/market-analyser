@@ -243,3 +243,53 @@ def trail_stop(
         return _price(new_stop, params.tick_size, "down")
     new_stop = min(stop_now, entry, candidate)
     return _price(new_stop, params.tick_size, "up")
+
+
+def monitor_entry_bar(
+    plan: Mapping[str, object],
+    bar: Mapping[str, float],
+    bar_time: time | datetime | None = None,
+    params: ExecutionParams = ExecutionParams(),
+) -> dict:
+    """Conservatively evaluate one completed OHLC bar against an unfilled plan.
+
+    This does not infer an intrabar fill. If a bar touches both the trigger and
+    the stop, its price path is unknowable from OHLC and the result is AMBIGUOUS.
+    """
+    if plan.get("status") == "REJECTED":
+        return {"status": "NO TRADE", "reason": str(plan.get("reason", "Plan rejected."))}
+    try:
+        high, low, close = (float(bar[k]) for k in ("High", "Low", "Close"))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError("bar needs numeric High, Low and Close.") from exc
+    if not all(math.isfinite(x) and x > 0 for x in (high, low, close)):
+        raise ValueError("Bar prices must be finite and positive.")
+    if high < low or not low <= close <= high:
+        raise ValueError("Invalid bar: require Low <= Close <= High.")
+    now = bar_time.time() if isinstance(bar_time, datetime) else bar_time
+    cutoff = time.fromisoformat(str(plan.get("last_entry_time", params.last_entry_time.strftime("%H:%M"))))
+    if now is not None and now > cutoff:
+        return {"status": "EXPIRED", "reason": "Entry cutoff has passed."}
+
+    side = _side(str(plan["side"]))
+    trigger = float(plan["entry_trigger"])
+    limit = float(plan["entry_limit"])
+    stop = float(plan["stop_loss"])
+    if side > 0:
+        stop_touched = low <= stop
+        trigger_touched = high >= trigger
+        chase_exceeded = high > limit
+    else:
+        stop_touched = high >= stop
+        trigger_touched = low <= trigger
+        chase_exceeded = low < limit
+
+    if stop_touched and trigger_touched:
+        return {"status": "AMBIGUOUS", "reason": "The same OHLC bar touched both entry trigger and stop; intrabar order is unknown. Do not assume a fill."}
+    if stop_touched:
+        return {"status": "INVALIDATED", "reason": "Stop level was touched before a confirmed entry."}
+    if chase_exceeded:
+        return {"status": "INVALIDATED", "reason": "Bar traded beyond the maximum permitted entry price."}
+    if trigger_touched:
+        return {"status": "TRIGGER TOUCHED", "reason": "Trigger was touched within the permitted range; verify live quote and fill manually."}
+    return {"status": "WAITING", "reason": "Completed bar did not reach the entry trigger."}
