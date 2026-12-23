@@ -75,18 +75,20 @@ def merge_flow_history(existing: pd.DataFrame | None, incoming: pd.DataFrame | N
 
 def summarize_flows(history: pd.DataFrame) -> pd.DataFrame:
     """Return per-category latest, 5-session and 20-session net flows in ₹ crore."""
+    columns = ["source", "category", "latest_date", "latest_net_cr", "net_5d_cr", "net_20d_cr", "sessions"]
     if history is None or history.empty:
-        return pd.DataFrame(columns=["category", "latest_date", "latest_net_cr", "net_5d_cr", "net_20d_cr", "sessions"])
+        return pd.DataFrame(columns=columns)
     data = history.copy()
     data["date"] = pd.to_datetime(data["date"], errors="coerce")
+    if "source" not in data:
+        data["source"] = "Uploaded"
     data = data.dropna(subset=["date"]).sort_values("date")
     rows = []
-    for category, group in data.groupby("category"):
+    for (source, category), group in data.groupby(["source", "category"]):
         group = group.drop_duplicates("date", keep="last").tail(20)
         vals = pd.to_numeric(group["net_value_cr"], errors="coerce").dropna()
         if vals.empty: continue
-        rows.append({"category": category, "latest_date": group["date"].max().date().isoformat(),
+        rows.append({"source": source, "category": category, "latest_date": group["date"].max().date().isoformat(),
                      "latest_net_cr": float(vals.iloc[-1]), "net_5d_cr": float(vals.tail(5).sum()),
                      "net_20d_cr": float(vals.sum()), "sessions": int(len(vals))})
-    return pd.DataFrame(rows).sort_values("category").reset_index(drop=True) if rows else pd.DataFrame(
-        columns=["category", "latest_date", "latest_net_cr", "net_5d_cr", "net_20d_cr", "sessions"])
+    return pd.DataFrame(rows).sort_values(["source", "category"]).reset_index(drop=True) if rows else pd.DataFrame(columns=columns)
