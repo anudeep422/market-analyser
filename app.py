@@ -692,6 +692,31 @@ def page_institutional_footprint():
     st.title("🏦 Institutional footprint")
     st.caption("Cash-market research using uploaded NSE delivery-position, bulk-deal and block-deal reports. These are disclosed/daily data, not a live institutional order feed.")
     symbol = st.text_input("NSE symbol", value=st.session_state.get("symbol", "INFY"), key="institutional_symbol").strip().upper()
+    with st.expander("Automatic NSE report import", expanded=False):
+        st.caption("Fetches the latest NSE full bhavcopy with delivery data, bulk deals and block deals. NSE may publish no deal rows on some sessions.")
+        if st.button("Fetch latest NSE reports now", key="fetch_latest_nse_institutional"):
+            try:
+                with st.spinner("Connecting to NSE daily reports…"):
+                    fetched = NSER.fetch_latest_reports()
+                    st.session_state["_inst_fetched_delivery"] = MPRXR.normalize_delivery_report(fetched["delivery"]) if not fetched["delivery"].empty else pd.DataFrame()
+                    fetched_deals = []
+                    if not fetched["bulk"].empty:
+                        fetched_deals.append(MPRXR.normalize_deals_report(fetched["bulk"], "bulk"))
+                    if not fetched["block"].empty:
+                        fetched_deals.append(MPRXR.normalize_deals_report(fetched["block"], "block"))
+                    st.session_state["_inst_fetched_deals"] = pd.concat(fetched_deals, ignore_index=True) if fetched_deals else pd.DataFrame()
+                    st.session_state["_inst_fetch_sources"] = fetched["sources"]
+                    st.session_state["_inst_fetch_warnings"] = fetched["warnings"]
+                st.success("NSE reports downloaded. Review source dates and save the results below.")
+            except Exception as exc:
+                st.error(f"NSE report download failed: {exc}")
+    if st.session_state.get("_inst_fetch_sources"):
+        with st.expander("Latest NSE import status", expanded=True):
+            for name, meta in st.session_state["_inst_fetch_sources"].items():
+                st.write(f"**{name.title()}** · {meta.get('trading_date')} · {meta.get('file_name')} · {meta.get('rows')} rows")
+            for warning in st.session_state.get("_inst_fetch_warnings", []):
+                st.warning(warning)
+
     st.markdown("#### 1. Upload NSE delivery report")
     delivery_file = st.file_uploader("Security-wise delivery positions or Full Bhavcopy CSV", type=["csv"], key="inst_delivery_csv")
     delivery_raw = None
@@ -734,7 +759,12 @@ def page_institutional_footprint():
             st.warning(f"Could not load saved institutional history: {exc}")
     else:
         st.info("Historical persistence is not connected. Add the existing [github] token in Streamlit Secrets (Contents read/write) to save reports on the separate data branch.")
-
+    fetched_delivery = st.session_state.get("_inst_fetched_delivery", pd.DataFrame())
+    fetched_deals = st.session_state.get("_inst_fetched_deals", pd.DataFrame())
+    if not fetched_delivery.empty:
+        delivery_history = MPRXR.merge_delivery_history(delivery_history, fetched_delivery)
+    if not fetched_deals.empty:
+        deals_history = MPRXR.merge_deal_history(deals_history, fetched_deals)
     st.divider()
     st.markdown("#### 2. Upload disclosed bulk and block deals")
     c1, c2 = st.columns(2)
@@ -758,16 +788,18 @@ def page_institutional_footprint():
             deals = MPRXR.filter_disclosed_deals(deals, symbol)
         st.dataframe(deals, use_container_width=True)
         st.download_button("Download filtered disclosed deals", deals.to_csv(index=False).encode("utf-8"), file_name=f"{symbol or 'all'}_disclosed_deals.csv", mime="text/csv")
-    if delivery_raw is not None or deal_frames:
+    if delivery_raw is not None or deal_frames or not fetched_delivery.empty or not fetched_deals.empty:
         st.divider()
         st.markdown("#### Save uploaded reports to historical storage")
         st.caption("Saving merges by report date and symbol, removes duplicates and writes only to the separate data branch.")
         if st.button("Save uploaded reports to history", key="save_institutional_history",
                      disabled=not STORE.configured()):
             try:
-                incoming_delivery = MPRXR.normalize_delivery_report(delivery_raw) if delivery_raw is not None else pd.DataFrame()
+                upload_delivery = MPRXR.normalize_delivery_report(delivery_raw) if delivery_raw is not None else pd.DataFrame()
+                incoming_delivery = MPRXR.merge_delivery_history(upload_delivery, fetched_delivery)
                 merged_delivery = MPRXR.merge_delivery_history(delivery_history, incoming_delivery)
-                incoming_deals = pd.concat(deal_frames, ignore_index=True) if deal_frames else pd.DataFrame()
+                upload_deals = pd.concat(deal_frames, ignore_index=True) if deal_frames else pd.DataFrame()
+                incoming_deals = MPRXR.merge_deal_history(upload_deals, fetched_deals)
                 merged_deals = MPRXR.merge_deal_history(deals_history, incoming_deals)
                 if not merged_delivery.empty:
                     STORE.write_file("institutional/delivery_history.csv",
