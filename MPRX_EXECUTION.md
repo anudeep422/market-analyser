@@ -39,3 +39,7 @@ These defaults are starting hypotheses. They must be validated per instrument/ti
 
 ## Balanced Intraday dashboard
 The Balanced Intraday page now displays an MPR-X BUY trigger plan when its latest completed session contains a confirmed BUY signal. It derives ATR from the completed 5-minute OHLC candles and shows the trigger, maximum entry, stop and two targets. This dashboard panel is BUY-only; a SELL signal is reported as unsupported there. It does not poll for trigger crossings, confirm fills, or send orders. Treat displayed levels as a paper-planning aid and verify the latest broker quote manually.
+
+
+## Completed-bar paper monitoring
+`monitor_entry_bar(plan, bar, bar_time)` evaluates a completed OHLC bar without pretending that the candle's intrabar price path is known. It reports WAITING, TRIGGER TOUCHED, INVALIDATED, EXPIRED, or AMBIGUOUS. If the same bar touches both the trigger and stop, it returns AMBIGUOUS and explicitly refuses to assume an entry fill. A trigger touch is not a confirmed fill; verify the live broker quote and execution manually. This helper does not persist plans, poll data, or place orders.
