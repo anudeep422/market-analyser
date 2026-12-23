@@ -331,8 +331,8 @@ def monitor_position_bar(
     position: Mapping[str, object],
     bar: Mapping[str, float],
     bar_time: time | datetime | None = None,
-    atr: float | None = None,
     params: ExecutionParams = ExecutionParams(),
+    atr: float | None = None,
 ) -> dict:
     """Update paper position state from a completed OHLC bar.
 
