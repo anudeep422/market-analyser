@@ -193,3 +193,29 @@ def test_position_monitor_tightens_atr_trailing_stop_after_target1():
     assert result["target1_hit"]
     assert result["trailing_stop_active"]
     assert result["stop_loss"] >= state["entry"]
+
+
+
+def test_position_monitor_gap_through_stop_uses_open_price():
+    state = M.create_position_state(_confirmed_long(), 10)
+    result = M.monitor_position_bar(
+        state,
+        {"Open": state["stop_loss"] - 0.50, "High": state["entry"],
+         "Low": state["stop_loss"] - 0.75, "Close": state["stop_loss"] - 0.25},
+        time(11, 0), P,
+    )
+    assert result["status"] == "CLOSED"
+    assert result["event"] == "GAP THROUGH STOP"
+    assert result["exit_reference"] == pytest.approx(state["stop_loss"] - 0.50)
+
+
+def test_position_monitor_accepts_custom_trailing_parameters():
+    state = M.create_position_state(_confirmed_long(), 10)
+    result = M.monitor_position_bar(
+        state,
+        {"Open": state["entry"], "High": state["target1"] + 2.0,
+         "Low": state["entry"], "Close": state["entry"] + 2.0},
+        time(11, 0), P, atr=0.5, activation_r=0.5, atr_multiple=0.5,
+    )
+    assert result["target1_hit"]
+    assert result["trailing_stop_active"]
