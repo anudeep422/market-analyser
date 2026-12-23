@@ -82,3 +82,38 @@ def test_trailing_stop_only_moves_in_favourable_direction():
     moved = M.trail_stop(p, p["entry_trigger"] + 3.0, 1.0, params=P)
     assert moved > initial
     assert M.trail_stop(p, p["entry_trigger"] + 2.0, 1.0, moved, params=P) >= moved
+
+
+def test_monitor_entry_bar_waits_until_trigger_is_touched():
+    p = M.build_plan(BAR, "BUY", atr=1.0, params=P)
+    waiting = M.monitor_entry_bar(p, {"High": p["entry_trigger"] - 0.05,
+                                      "Low": 100.0, "Close": 100.5}, time(10, 0), P)
+    assert waiting["status"] == "WAITING"
+    touched = M.monitor_entry_bar(p, {"High": p["entry_trigger"],
+                                      "Low": 100.0, "Close": p["entry_trigger"]}, time(10, 5), P)
+    assert touched["status"] == "TRIGGER TOUCHED"
+
+
+def test_monitor_entry_bar_marks_same_bar_trigger_and_stop_ambiguous():
+    p = M.build_plan(BAR, "BUY", atr=1.0, params=P)
+    result = M.monitor_entry_bar(p, {"High": p["entry_trigger"] + 0.05,
+                                     "Low": p["stop_loss"], "Close": 100.0}, time(10, 0), P)
+    assert result["status"] == "AMBIGUOUS"
+    assert "Do not assume a fill" in result["reason"]
+
+
+def test_monitor_entry_bar_invalidates_chase_and_expires():
+    p = M.build_plan(BAR, "BUY", atr=1.0, params=P)
+    chase = M.monitor_entry_bar(p, {"High": p["entry_limit"] + 0.05,
+                                    "Low": 100.0, "Close": 100.5}, time(10, 0), P)
+    expired = M.monitor_entry_bar(p, {"High": 101.0, "Low": 100.0,
+                                      "Close": 100.5}, time(14, 31), P)
+    assert chase["status"] == "INVALIDATED"
+    assert expired["status"] == "EXPIRED"
+
+
+def test_monitor_entry_bar_supports_sell_side():
+    p = M.build_plan(BAR, "SELL", atr=1.0, params=P)
+    touched = M.monitor_entry_bar(p, {"High": 100.0, "Low": p["entry_trigger"],
+                                      "Close": p["entry_trigger"]}, time(10, 0), P)
+    assert touched["status"] == "TRIGGER TOUCHED"
