@@ -44,18 +44,22 @@ def _atr(frame: pd.DataFrame, period: int = 14) -> pd.Series:
 def _validate_bars(bars: pd.DataFrame) -> pd.DataFrame:
     if not isinstance(bars, pd.DataFrame) or bars.empty:
         raise ValueError("bars must be a non-empty OHLCV DataFrame.")
-    required = {"Open", "High", "Low", "Close"}
+    required = {"Open", "High", "Low", "Close", "Volume"}
     missing = required.difference(bars.columns)
     if missing:
         raise ValueError(f"bars missing required columns: {', '.join(sorted(missing))}")
     d = bars.copy()
     d.index = _ist_index(d)
     d = d[~d.index.duplicated(keep="last")].sort_index()
-    for col in required:
+    price_columns = ["Open", "High", "Low", "Close"]
+    for col in (*price_columns, "Volume"):
         d[col] = pd.to_numeric(d[col], errors="coerce")
-    values = d[list(required)].to_numpy(dtype=float)
+    values = d[price_columns].to_numpy(dtype=float)
+    volume = d["Volume"].to_numpy(dtype=float)
     if not np.isfinite(values).all() or (values <= 0).any():
         raise ValueError("OHLC prices must be finite and positive.")
+    if not np.isfinite(volume).all() or (volume < 0).any():
+        raise ValueError("Volume must be finite and nonnegative.")
     invalid = ((d["High"] < d["Low"]) | (d["High"] < d["Open"]) |
                (d["High"] < d["Close"]) | (d["Low"] > d["Open"]) |
                (d["Low"] > d["Close"]))
