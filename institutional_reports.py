@@ -78,7 +78,7 @@ def normalize_deals_report(frame: pd.DataFrame, deal_type: str = "bulk") -> pd.D
         "client_name": ("CLIENT_NAME", "CLIENT", "CLIENTNAME", "INVESTOR_NAME"),
         "side": ("BUY_SELL", "BUY/SELL", "TRANSACTION_TYPE", "SIDE"),
         "quantity": ("QUANTITY_TRADED", "QTY_TRD", "QUANTITY", "QTY"),
-        "price": ("TRADE_PRICE", "WGHT_AVG_PRICE", "WEIGHTED_AVERAGE_PRICE", "PRICE"),
+        "price": ("TRADE_PRICE", "WGHT_AVG_PRICE", "WEIGHTED_AVERAGE_PRICE", "TRADE PRICE/ WGHT. AVG. PRICE", "PRICE"),
     }
     chosen = {name: _find(cols, *names) for name, names in aliases.items()}
     required = ("symbol", "client_name", "side", "quantity")
