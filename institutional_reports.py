@@ -158,3 +158,91 @@ def filter_disclosed_deals(frame: pd.DataFrame, symbol: str | None = None) -> pd
     if symbol:
         d = d[d["symbol"].astype(str).str.upper().eq(str(symbol).strip().upper())]
     return d.sort_values(["date","quantity"], ascending=[False,False], na_position="last").reset_index(drop=True)
+
+
+def scan_institutional_universe(delivery_frame: pd.DataFrame,
+                                deals_frame: pd.DataFrame | None = None,
+                                symbols: list[str] | None = None,
+                                lookback: int = 20,
+                                min_rows: int = 5) -> pd.DataFrame:
+    """Rank symbols by disclosed delivery/deal evidence; score is not probability."""
+    d = normalize_delivery_report(delivery_frame)
+    if symbols:
+        wanted = {str(x).strip().upper() for x in symbols if str(x).strip()}
+        d = d[d["symbol"].isin(wanted)]
+    if "series" in d and d["series"].ne("").any():
+        d = d[d["series"].isin(["EQ", ""])].copy()
+    normalized_deals = deals_frame.copy() if deals_frame is not None else pd.DataFrame(
+        columns=["date", "symbol", "client_name", "side", "quantity", "price", "deal_type"])
+    if not normalized_deals.empty:
+        required = {"symbol", "client_name", "side", "quantity"}
+        if not required.issubset(normalized_deals.columns):
+            raise ValueError("deals_frame must be normalized with normalize_deals_report().")
+        normalized_deals["symbol"] = normalized_deals["symbol"].astype(str).str.upper().str.strip()
+        normalized_deals["side"] = normalized_deals["side"].astype(str).str.upper().str.strip()
+        normalized_deals["quantity"] = _number(normalized_deals["quantity"])
+        if symbols:
+            normalized_deals = normalized_deals[normalized_deals["symbol"].isin(wanted)]
+    rows = []
+    for symbol, group in d.groupby("symbol"):
+        group = group.dropna(subset=["delivery_qty"]).sort_values("date")
+        if len(group) < min_rows:
+            continue
+        recent = group.tail(lookback)
+        latest = recent.iloc[-1]
+        baseline = group.iloc[:-1].tail(lookback)
+        avg_pct = baseline["delivery_pct"].dropna().mean()
+        avg_qty = baseline["delivery_qty"].dropna().mean()
+        pct = float(latest["delivery_pct"]) if pd.notna(latest["delivery_pct"]) else None
+        qty = float(latest["delivery_qty"])
+        pct_ratio = (pct / float(avg_pct)) if pct is not None and pd.notna(avg_pct) and avg_pct > 0 else None
+        qty_ratio = qty / float(avg_qty) if pd.notna(avg_qty) and avg_qty > 0 else None
+        price_change = None
+        closes = recent["close"].dropna()
+        if len(closes) >= 2 and closes.iloc[0] != 0:
+            price_change = float((closes.iloc[-1] / closes.iloc[0] - 1) * 100)
+        deal = normalized_deals[normalized_deals["symbol"].eq(symbol)] if not normalized_deals.empty else normalized_deals
+        buy_qty = float(deal.loc[deal["side"].eq("BUY"), "quantity"].sum()) if not deal.empty else 0.0
+        sell_qty = float(deal.loc[deal["side"].eq("SELL"), "quantity"].sum()) if not deal.empty else 0.0
+        net_deal_qty = buy_qty - sell_qty
+        buy_clients = int(deal.loc[deal["side"].eq("BUY"), "client_name"].nunique()) if not deal.empty else 0
+        score, reasons = 0, []
+        if pct_ratio is not None and pct_ratio >= 1.2:
+            score += 25
+            reasons.append(f"Delivery share is {pct_ratio:.2f}x its prior-period average.")
+        if qty_ratio is not None and qty_ratio >= 1.5:
+            score += 25
+            reasons.append(f"Delivery quantity is {qty_ratio:.2f}x its prior-period average.")
+        if price_change is not None and price_change > 0:
+            score += 10
+            reasons.append(f"Price rose {price_change:.2f}% across the comparison window.")
+        if net_deal_qty > 0:
+            score += 25
+            reasons.append(f"Disclosed bulk/block BUY quantity exceeded SELL quantity by {net_deal_qty:,.0f}.")
+        elif net_deal_qty < 0:
+            score -= 15
+            reasons.append(f"Disclosed bulk/block SELL quantity exceeded BUY quantity by {abs(net_deal_qty):,.0f}.")
+        if buy_clients >= 2:
+            score += 10
+            reasons.append(f"{buy_clients} distinct disclosed clients had BUY entries.")
+        score = max(0, min(100, score))
+        if score >= 60 and net_deal_qty > 0 and (pct_ratio or 0) >= 1.2:
+            label = "MULTI-SOURCE BUYING FOOTPRINT"
+        elif score >= 50 and (pct_ratio or 0) >= 1.2 and (qty_ratio or 0) >= 1.5:
+            label = "ELEVATED DELIVERY FOOTPRINT"
+        elif net_deal_qty < 0:
+            label = "DISCLOSED SELLING ACTIVITY"
+        else:
+            label = "MIXED / LIMITED EVIDENCE"
+        rows.append({"symbol":symbol, "score":score, "classification":label,
+                     "latest_date":str(latest["date"].date()) if pd.notna(latest["date"]) else None,
+                     "delivery_pct":pct, "delivery_pct_vs_avg":pct_ratio,
+                     "delivery_qty_vs_avg":qty_ratio, "price_change_pct":price_change,
+                     "disclosed_buy_qty":buy_qty, "disclosed_sell_qty":sell_qty,
+                     "net_disclosed_qty":net_deal_qty, "buy_client_count":buy_clients,
+                     "evidence":"; ".join(reasons) if reasons else "No strong disclosed activity signal."})
+    if not rows:
+        return pd.DataFrame(columns=["symbol","score","classification","latest_date","delivery_pct",
+            "delivery_pct_vs_avg","delivery_qty_vs_avg","price_change_pct","disclosed_buy_qty",
+            "disclosed_sell_qty","net_disclosed_qty","buy_client_count","evidence"])
+    return pd.DataFrame(rows).sort_values(["score","net_disclosed_qty"], ascending=False).reset_index(drop=True)
