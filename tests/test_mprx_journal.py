@@ -26,12 +26,12 @@ def test_add_buy_trade_net_pnl_cost_and_r():
 def test_sell_trade_pnl_is_direction_aware():
     j = J.add_closed_trade(None, "TCS", "SELL", 2, 200, 190, 210, cost_pct=0)
     assert j.iloc[0]["Net PnL"] == 20
-    assert j.iloc[0]["R Multiple"] == pytest.approx(0.5)
+    assert j.iloc[0]["R Multiple"] == pytest.approx(1.0)
 
 
 @pytest.mark.parametrize("kwargs", [
     {"side": "HOLD"}, {"side": "BUY", "stop": 101},
-    {"side": "SELL", "stop": 199}, {"quantity": 0},
+    {"side": "SELL", "stop": 99}, {"quantity": 0},
     {"entry": -1}, {"exit_price": float("nan")}, {"cost_pct": -0.1},
 ])
 def test_invalid_trade_inputs_rejected(kwargs):
