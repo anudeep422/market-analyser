@@ -333,6 +333,8 @@ def monitor_position_bar(
     bar_time: time | datetime | None = None,
     params: ExecutionParams = ExecutionParams(),
     atr: float | None = None,
+    activation_r: float = 1.0,
+    atr_multiple: float = 1.0,
 ) -> dict:
     """Update paper position state from a completed OHLC bar.
 
@@ -356,6 +358,18 @@ def monitor_position_bar(
     stop = float(position["stop_loss"])
     target1 = float(position["target1"])
     target2 = float(position["target2"])
+    if activation_r < 0 or atr_multiple <= 0:
+        raise ValueError("activation_r must be nonnegative and atr_multiple positive.")
+    opened = bar.get("Open")
+    if opened is not None:
+        opened = float(opened)
+        if not math.isfinite(opened) or opened <= 0:
+            raise ValueError("Open price must be finite and positive.")
+        # A gap through the stop exits at the opening price, not the stale stop.
+        if (side > 0 and opened <= stop) or (side < 0 and opened >= stop):
+            return {**dict(position), "status": "CLOSED",
+                    "event": "GAP THROUGH STOP", "exit_reference": opened,
+                    "reason": "The candle opened beyond the protective stop; simulated exit uses the worse opening price."}
     stop_hit = low <= stop if side > 0 else high >= stop
     t1_hit = high >= target1 if side > 0 else low <= target1
     t2_hit = high >= target2 if side > 0 else low <= target2
@@ -396,7 +410,8 @@ def monitor_position_bar(
         }
         new_stop = trail_stop(
             trailing_plan, close, atr,
-            current_stop=float(updated["stop_loss"]), params=params,
+            current_stop=float(updated["stop_loss"]),
+            activation_r=activation_r, atr_multiple=atr_multiple, params=params,
         )
         if new_stop != float(updated["stop_loss"]):
             updated = {**updated, "stop_loss": new_stop,
