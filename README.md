@@ -228,3 +228,10 @@ The **🏦 Institutional footprint** page accepts user-uploaded NSE CSV reports:
 - Bulk-deal and block-deal reports: disclosed client name, BUY/SELL side, quantity, date and reported price.
 
 This is a research aid, not a live institutional order detector. Delivery quantity does not identify the beneficial owner. Bulk/block deal disclosures identify the reported client and transaction but do not prove future buying or classify every client as an institution. Upload reports downloaded from NSE's [All Reports](https://www.nseindia.com/all-reports) and [Bulk/Block Deals](https://www.nse.in/report-detail/display-bulk-and-block-deals) pages. Verify file columns and dates before interpreting results.
+
+
+### NIFTY 50 multi-source footprint scan
+
+The development dashboard can rank NIFTY 50 symbols using uploaded multi-session NSE delivery data plus optional disclosed bulk/block deals. Its evidence checklist considers changes in delivery share, delivery quantity, recent price direction and disclosed net BUY/SELL quantity. It reports the underlying metrics and evidence for each symbol.
+
+A single-day delivery file cannot establish a historical baseline; the scanner requires at least five valid daily observations per symbol. The score is a heuristic evidence score, not a probability, institutional ownership estimate, or buy/sell recommendation. Disclosed deals are event-level reports and may not represent all market activity. No automatic data collection or order placement is performed.
