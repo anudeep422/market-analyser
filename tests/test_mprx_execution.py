@@ -70,6 +70,15 @@ def test_confirm_fill_rejects_outside_entry_band():
 
 def test_position_size_respects_risk_budget_and_lot_size():
     size = M.position_size(1000, 100, 98, lot_size=5, max_notional=20_000)
-    assert size["quantity"] == 5 * 10
-    assert size["estimated_max_loss"] == 1000
-    assert size["notional"] == 50_000  # risk budget permits 500 units; notional cap limits to 200
+    assert size["quantity"] == 200
+    assert size["estimated_max_loss"] == 400
+    assert size["notional"] == 20_000
+
+
+def test_trailing_stop_only_moves_in_favourable_direction():
+    p = M.build_plan(BAR, "BUY", atr=1.0, params=P)
+    initial = p["stop_loss"]
+    assert M.trail_stop(p, p["entry_trigger"] + 0.5, 1.0, params=P) == initial
+    moved = M.trail_stop(p, p["entry_trigger"] + 3.0, 1.0, params=P)
+    assert moved > initial
+    assert M.trail_stop(p, p["entry_trigger"] + 2.0, 1.0, moved, params=P) >= moved
