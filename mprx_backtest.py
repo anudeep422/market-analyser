@@ -88,8 +88,9 @@ def run_backtest(
         raise ValueError("cost_pct must be finite and nonnegative.")
     if atr_period < 2:
         raise ValueError("atr_period must be at least 2.")
-    if activation_r < 0 or trailing_atr_multiple <= 0:
-        raise ValueError("Trailing parameters must be nonnegative/positive.")
+    if (not math.isfinite(activation_r) or not math.isfinite(trailing_atr_multiple)
+            or activation_r < 0 or trailing_atr_multiple <= 0):
+        raise ValueError("Trailing parameters must be finite; activation_r nonnegative and ATR multiple positive.")
 
     d = _validate_bars(bars)
     if "Day" not in d:
