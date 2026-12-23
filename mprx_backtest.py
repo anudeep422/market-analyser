@@ -155,6 +155,9 @@ def run_backtest(
             if stop_touched and trigger_touched:
                 record("AMBIGUOUS", "Entry trigger and pre-entry stop were both touched in one OHLC candle.")
                 break
+            if stop_touched:
+                record("INVALIDATED", "Protective stop was touched before the entry trigger.")
+                break
             if not trigger_touched:
                 continue
 
@@ -182,6 +185,7 @@ def run_backtest(
         exit_price = None
         outcome = None
         exit_time = None
+        ambiguous_exit = False
         for j in range(entry_pos + 1, len(session)):
             ts = session.index[j]
             bar = session.iloc[j]
@@ -192,7 +196,7 @@ def run_backtest(
             )
             if result["status"] == "REVIEW REQUIRED":
                 record("AMBIGUOUS", result["reason"])
-                exit_row = None
+                ambiguous_exit = True
                 break
             position = result
             if result["status"] == "CLOSED":
@@ -201,6 +205,8 @@ def run_backtest(
                 exit_price = float(result["exit_reference"])
                 break
 
+        if ambiguous_exit:
+            continue
         if exit_row is None and outcome is None:
             # No level or time exit: close at the final available candle close.
             exit_row = session.iloc[-1]
