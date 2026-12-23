@@ -89,3 +89,28 @@ def test_timezone_aware_timestamps_are_converted_to_ist():
     result = Q.assess_frame(frame)
     assert result["first_timestamp"].startswith("2026-12-22 09:15:00")
     assert result["status"] == "PASS"
+
+
+def test_overnight_boundary_is_not_reported_as_missing_intraday_bars():
+    frame = bars([
+        "2026-12-22 15:25",
+        "2026-12-23 09:15",
+        "2026-12-23 09:20",
+    ])
+    result = Q.assess_frame(frame)
+    assert result["status"] == "PASS"
+    assert result["sessions"] == 2
+    assert result["gap_count"] == 0
+    assert result["missing_intervals"] == 0
+
+
+def test_missing_candle_is_still_detected_within_second_session():
+    frame = bars([
+        "2026-12-22 15:25",
+        "2026-12-23 09:15",
+        "2026-12-23 09:25",
+    ])
+    result = Q.assess_frame(frame)
+    assert result["status"] == "WARNING"
+    assert result["gap_count"] == 1
+    assert result["missing_intervals"] == 1
