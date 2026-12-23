@@ -73,6 +73,20 @@ def add_closed_trade(
     for target in (target1, target2):
         if target is not None and (not math.isfinite(float(target)) or target <= 0):
             raise ValueError("Targets must be finite and positive.")
+    if side == "BUY":
+        if target1 is not None and target1 <= entry:
+            raise ValueError("BUY Target 1 must be above entry.")
+        if target2 is not None and target2 <= entry:
+            raise ValueError("BUY Target 2 must be above entry.")
+        if target1 is not None and target2 is not None and target2 <= target1:
+            raise ValueError("BUY Target 2 must be above Target 1.")
+    else:
+        if target1 is not None and target1 >= entry:
+            raise ValueError("SELL Target 1 must be below entry.")
+        if target2 is not None and target2 >= entry:
+            raise ValueError("SELL Target 2 must be below entry.")
+        if target1 is not None and target2 is not None and target2 >= target1:
+            raise ValueError("SELL Target 2 must be below Target 1.")
     if mode not in {"Paper", "Real"}:
         raise ValueError("mode must be Paper or Real.")
 
