@@ -91,7 +91,7 @@ def assess_frame(
         bad = (
             (prices["Low"] > prices[["Open", "Close"]].min(axis=1))
             | (prices["High"] < prices[["Open", "Close"]].max(axis=1))
-            | (prices["Low"] <= 0).any(axis=1)
+            | (prices[["Open", "High", "Low", "Close"]] <= 0).any(axis=1)
             | (valid["Volume"] < 0)
         )
         invalid_ohlc = int(bad.sum())
