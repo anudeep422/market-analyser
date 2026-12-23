@@ -45,11 +45,12 @@ import mprx_yahoo as MPRXY
 import mprx_data_quality as MPRXQ
 import institutional_reports as MPRXR
 import nse_reports as NSER
+import fii_dii_flows as FII
 
 # Streamlit Cloud keeps imported modules in memory between code updates.
 # Reload each of our own modules the first time this process sees it and
 # whenever its file changes, so a new app.py never runs against old code.
-_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY, MPRXQ, MPRXR, NSER)
+_MODS = (A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY, MPRXQ, MPRXR, NSER, FII)
 _fresh = []
 for _m in _MODS:
     try:
@@ -60,7 +61,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY, MPRXQ, MPRXR, NSER = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ, MPRXBT, MPRXY, MPRXQ, MPRXR, NSER, FII = _fresh
 if PUB.PUBLIC and not getattr(A.technical_signal, "_public", False):
     _ts = A.technical_signal
 
@@ -828,9 +829,53 @@ def page_institutional_footprint():
                     file_name="nifty50_delivery_persistence.csv", mime="text/csv")
         except Exception as exc:
             st.warning(f"Persistence tracker could not run: {exc}")
+    # Market-wide FII/FPI and DII flow is context, never stock-level attribution.
+    st.divider()
+    st.markdown("#### 4. Market-wide FII/FPI and DII cash flows")
+    st.caption("Upload the NSE FII/FPI & DII Trading Activity CSV. These are aggregate cash-market figures, not stock-specific trades. NSE data is provisional and may be revised.")
+    flow_file = st.file_uploader("NSE FII/DII activity CSV", type=["csv"], key="inst_fii_dii_csv")
+    flow_history = pd.DataFrame()
+    if STORE.configured():
+        try:
+            saved_flows, _ = STORE.read_file("institutional/fii_dii_history.csv")
+            if saved_flows:
+                flow_history = pd.read_csv(io.StringIO(saved_flows))
+        except Exception as exc:
+            st.warning(f"Could not load FII/DII history: {exc}")
+    incoming_flows = pd.DataFrame()
+    if flow_file is not None:
+        try:
+            incoming_flows = FII.normalize_flows(pd.read_csv(flow_file), source="NSE uploaded CSV")
+            st.success(f"Loaded {len(incoming_flows):,} FII/FPI and DII flow rows.")
+        except Exception as exc:
+            st.error(f"Could not read FII/DII report: {exc}")
+    combined_flows = FII.merge_flow_history(flow_history, incoming_flows)
+    if not combined_flows.empty:
+        flow_summary = FII.summarize_flows(combined_flows)
+        if not flow_summary.empty:
+            st.dataframe(flow_summary.rename(columns={
+                "latest_date":"Latest date", "latest_net_cr":"Latest net (₹ Cr)",
+                "net_5d_cr":"Last 5 sessions net (₹ Cr)", "net_20d_cr":"Last 20 sessions net (₹ Cr)",
+                "sessions":"Sessions"
+            }), hide_index=True, use_container_width=True)
+            st.download_button("Download FII/DII flow history",
+                combined_flows.to_csv(index=False).encode("utf-8"),
+                file_name="fii_dii_cash_market_history.csv", mime="text/csv")
+        if flow_file is not None and st.button("Save FII/DII flow history", key="save_fii_dii_history",
+                                               disabled=not STORE.configured()):
+            try:
+                STORE.write_file("institutional/fii_dii_history.csv", combined_flows.to_csv(index=False),
+                                 "Update market-wide FII DII cash flow history")
+                st.success(f"Saved {len(combined_flows):,} market-wide flow rows to the separate data branch.")
+            except Exception as exc:
+                st.error(f"Could not save FII/DII history: {exc}")
+    else:
+        st.info("Upload an NSE FII/DII CSV to start the market-wide history. Add the existing GitHub token in Streamlit Secrets to persist it across sessions.")
+    st.caption("Interpretation: positive net means reported buys exceeded sells for that investor category across the selected market segment. It does not identify which individual stocks were bought. Treat provisional exchange data as context, not a standalone trade signal.")
+
     if not delivery_history.empty or delivery_raw is not None:
         st.divider()
-        st.markdown("#### 4. Scan NIFTY 50 for multi-source footprints")
+        st.markdown("#### 5. Scan NIFTY 50 for multi-source footprints")
         st.caption("Upload a multi-session delivery report (at least five sessions per symbol). Bulk/block deal evidence is optional. The score is a transparent evidence checklist, not a probability or a trading signal.")
         if st.button("Run NIFTY 50 footprint scan", key="run_inst_universe_scan"):
             with st.spinner("Scanning uploaded NSE reports…"):
