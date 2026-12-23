@@ -6,7 +6,7 @@ import mprx_decision as D  # noqa: E402
 import mprx_execution as M  # noqa: E402
 
 
-PARAMS = M.ExecutionParams(min_risk_pct=0.05, max_risk_pct=2.0)
+PARAMS = M.ExecutionParams(min_risk_pct=0.05, max_risk_pct=3.0)
 BAR = {"High": 101.0, "Low": 99.0, "Close": 100.5}
 
 
