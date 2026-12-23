@@ -198,3 +198,8 @@ The experimental MPR-X module includes a separate completed-trade journal on the
 
 ## MPR-X historical execution backtest
 The Strategy Lab also replays Balanced Intraday signals through the MPR-X trigger/limit entry, structural stop, 1R/2R targets and ATR trailing-stop rules. It reports per-unit P&L after an editable estimated cost, plus signal diagnostics and ambiguous-bar counts. Ambiguous OHLC sequences are excluded rather than assigned an assumed intrabar path. The simulation is research-only and does not submit broker orders.
+
+
+### Yahoo Finance 5-minute research data
+
+The Strategy Lab can download a stock and NIFTY 50 5-minute OHLCV pair directly from Yahoo Finance. It normalizes timestamps to IST, validates OHLCV values, and aligns both instruments on exact shared timestamps before running comparisons. Yahoo intraday retention is limited (typically around 60 calendar days); availability varies by ticker and missing candles are not synthesized. Use matching CSV uploads or a broker/licensed historical-data source when a longer or more complete sample is required. Yahoo data is for research only and is not a broker execution feed.
