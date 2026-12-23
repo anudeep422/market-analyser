@@ -190,3 +190,7 @@ GitHub-saved journal/rules are switched off even if secrets exist, buy/sell inst
 readings with their tested results, and an education-only notice appears on every page. Deploy it as a second
 Streamlit Community Cloud app from this repo with main file `public_app.py` and **no secrets**. Test changes in
 the private app first; the public app runs the same code.
+
+
+## MPR-X paper journal
+The experimental MPR-X module includes a separate completed-trade journal on the Balanced Intraday page. It calculates net P&L after user-entered estimated costs, R-multiple expectancy, win rate, profit factor, drawdown, weekly results and per-symbol results. When GitHub journal storage is configured, MPR-X records are saved separately at `journal/mprx_trades.csv` on the `data` branch. These manually entered paper results are descriptive only and do not establish a trading edge.
