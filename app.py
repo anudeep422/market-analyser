@@ -743,7 +743,7 @@ def page_institutional_footprint():
                 st.dataframe(delivery[delivery["symbol"].eq(symbol)].tail(30), use_container_width=True)
         except Exception as exc:
             st.error(f"Could not read delivery report: {exc}")
-    # Persistent history lives on the existing private data branch, never production.
+    # Persistent history lives on the separate data branch, never production.
     delivery_history = pd.DataFrame()
     deals_history = pd.DataFrame()
     if STORE.configured():
