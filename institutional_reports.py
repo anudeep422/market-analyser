@@ -246,3 +246,119 @@ def scan_institutional_universe(delivery_frame: pd.DataFrame,
             "delivery_pct_vs_avg","delivery_qty_vs_avg","price_change_pct","disclosed_buy_qty",
             "disclosed_sell_qty","net_disclosed_qty","buy_client_count","evidence"])
     return pd.DataFrame(rows).sort_values(["score","net_disclosed_qty"], ascending=False).reset_index(drop=True)
+
+
+def merge_delivery_history(existing: pd.DataFrame | None,
+                           incoming: pd.DataFrame) -> pd.DataFrame:
+    """Idempotently merge normalized delivery rows by date/symbol/series."""
+    cols = ["date","symbol","series","close","traded_qty","delivery_qty","delivery_pct"]
+    frames = []
+    for frame in (existing, incoming):
+        if frame is None or frame.empty:
+            continue
+        d = frame.copy()
+        if not set(cols).issubset(d.columns):
+            d = normalize_delivery_report(d)
+        d = d[cols].copy()
+        d["symbol"] = d["symbol"].astype(str).str.upper().str.strip()
+        d["series"] = d["series"].fillna("").astype(str).str.upper().str.strip()
+        d["date"] = pd.to_datetime(d["date"], errors="coerce", dayfirst=True)
+        for col in ("close","traded_qty","delivery_qty","delivery_pct"):
+            d[col] = _number(d[col])
+        frames.append(d)
+    if not frames:
+        return pd.DataFrame(columns=cols)
+    merged = pd.concat(frames, ignore_index=True)
+    merged = merged.dropna(subset=["date","symbol","delivery_qty"])
+    merged = merged[merged["symbol"].ne("")]
+    merged = merged.drop_duplicates(["date","symbol","series"], keep="last")
+    return merged.sort_values(["date","symbol"]).reset_index(drop=True)
+
+def merge_deal_history(existing: pd.DataFrame | None,
+                       incoming: pd.DataFrame) -> pd.DataFrame:
+    """Idempotently merge normalized disclosed deals."""
+    cols = ["date","symbol","client_name","side","quantity","price","deal_type"]
+    frames = []
+    for frame in (existing, incoming):
+        if frame is None or frame.empty:
+            continue
+        d = frame.copy()
+        if not set(cols).issubset(d.columns):
+            raise ValueError("Deal history must use normalized deal columns.")
+        d = d[cols].copy()
+        d["date"] = pd.to_datetime(d["date"], errors="coerce", dayfirst=True)
+        d["symbol"] = d["symbol"].astype(str).str.upper().str.strip()
+        d["client_name"] = d["client_name"].astype(str).str.strip()
+        d["side"] = d["side"].astype(str).str.upper().str.strip()
+        d["deal_type"] = d["deal_type"].astype(str).str.upper().str.strip()
+        d["quantity"] = _number(d["quantity"])
+        d["price"] = _number(d["price"])
+        frames.append(d)
+    if not frames:
+        return pd.DataFrame(columns=cols)
+    merged = pd.concat(frames, ignore_index=True)
+    merged = merged.dropna(subset=["date","symbol","quantity"])
+    merged = merged[merged["side"].isin(["BUY","SELL"]) & merged["quantity"].gt(0)]
+    merged = merged.drop_duplicates(["date","symbol","client_name","side","quantity","price","deal_type"], keep="last")
+    return merged.sort_values(["date","symbol","client_name"]).reset_index(drop=True)
+
+def track_accumulation_persistence(delivery_frame: pd.DataFrame,
+                                   symbols: list[str] | None = None,
+                                   lookback: int = 20,
+                                   min_rows: int = 8) -> pd.DataFrame:
+    """Measure repeated elevated-delivery sessions; not a claim of institutional ownership."""
+    if lookback < 5 or min_rows < 5:
+        raise ValueError("lookback and min_rows must be >= 5.")
+    d = normalize_delivery_report(delivery_frame)
+    if symbols:
+        wanted = {str(x).strip().upper() for x in symbols if str(x).strip()}
+        d = d[d["symbol"].isin(wanted)]
+    if d["series"].ne("").any():
+        d = d[d["series"].isin(["EQ",""])].copy()
+    rows = []
+    for symbol, group in d.groupby("symbol"):
+        group = group.dropna(subset=["date","delivery_qty"]).sort_values("date")
+        group = group.drop_duplicates(["date"], keep="last")
+        if len(group) < min_rows:
+            continue
+        recent = group.tail(lookback).copy()
+        prior = group.iloc[:-len(recent)]
+        # Compare each session to the preceding rolling median, excluding itself.
+        baseline_pct = group["delivery_pct"].shift(1).rolling(lookback, min_periods=5).median()
+        baseline_qty = group["delivery_qty"].shift(1).rolling(lookback, min_periods=5).median()
+        recent_idx = recent.index
+        pct_ref = baseline_pct.loc[recent_idx]
+        qty_ref = baseline_qty.loc[recent_idx]
+        pct_ratio = recent["delivery_pct"].div(pct_ref.where(pct_ref > 0))
+        qty_ratio = recent["delivery_qty"].div(qty_ref.where(qty_ref > 0))
+        elevated = (pct_ratio >= 1.2) & (qty_ratio >= 1.25)
+        up_days = elevated & (recent["close"].diff() > 0)
+        elevated_n = int(elevated.fillna(False).sum())
+        positive_n = int(up_days.fillna(False).sum())
+        valid_n = int((pct_ratio.notna() & qty_ratio.notna()).sum())
+        pct_recent = recent["delivery_pct"].tail(5).mean()
+        pct_prior = group.iloc[:-5]["delivery_pct"].tail(5).mean() if len(group) >= 10 else float("nan")
+        trend = float(pct_recent - pct_prior) if pd.notna(pct_recent) and pd.notna(pct_prior) else None
+        persistence = round(100 * elevated_n / valid_n) if valid_n else 0
+        if elevated_n >= 4 and positive_n >= 2 and trend is not None and trend > 0:
+            label = "REPEATED ELEVATED DELIVERY"
+        elif elevated_n >= 4:
+            label = "PERSISTENT HIGH DELIVERY"
+        elif elevated_n >= 2:
+            label = "OCCASIONAL HIGH DELIVERY"
+        else:
+            label = "NO PERSISTENT DELIVERY PATTERN"
+        rows.append({"symbol":symbol, "observations":int(len(recent)),
+                     "valid_baseline_days":valid_n, "elevated_delivery_days":elevated_n,
+                     "positive_price_elevated_days":positive_n,
+                     "elevated_delivery_frequency_pct":persistence,
+                     "delivery_pct_5d_change_vs_prior5d":trend,
+                     "latest_delivery_pct":float(recent["delivery_pct"].iloc[-1]) if pd.notna(recent["delivery_pct"].iloc[-1]) else None,
+                     "latest_date":str(recent["date"].iloc[-1].date()),
+                     "persistence_label":label})
+    if not rows:
+        return pd.DataFrame(columns=["symbol","observations","valid_baseline_days","elevated_delivery_days",
+            "positive_price_elevated_days","elevated_delivery_frequency_pct",
+            "delivery_pct_5d_change_vs_prior5d","latest_delivery_pct","latest_date","persistence_label"])
+    return pd.DataFrame(rows).sort_values(["elevated_delivery_days","positive_price_elevated_days"],
+                                           ascending=False).reset_index(drop=True)
