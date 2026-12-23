@@ -890,9 +890,9 @@ def page_institutional_footprint():
 
     if not delivery_history.empty or delivery_raw is not None:
         st.divider()
-        st.markdown("#### 5. Scan NIFTY 50 for multi-source footprints")
-        st.caption("Upload a multi-session delivery report (at least five sessions per symbol). Bulk/block deal evidence is optional. The score is a transparent evidence checklist, not a probability or a trading signal.")
-        if st.button("Run NIFTY 50 footprint scan", key="run_inst_universe_scan"):
+        st.markdown("#### 5. Smart institutional accumulation scanner")
+        st.caption("Ranks repeated elevated-delivery sessions, price behaviour and disclosed bulk/block deal evidence. Market-wide FII/DII flows are intentionally excluded from stock-level scores. Scores are evidence checklists, not probabilities or trade signals.")
+        if st.button("Run Smart NIFTY 50 accumulation scan", key="run_inst_universe_scan"):
             with st.spinner("Scanning uploaded NSE reports…"):
                 universe = D.UNIVERSES.get("NIFTY 50", [])
                 combined_delivery = MPRXR.merge_delivery_history(
@@ -901,7 +901,7 @@ def page_institutional_footprint():
                 combined_deals = MPRXR.merge_deal_history(
                     deals_history,
                     pd.concat(deal_frames, ignore_index=True) if deal_frames else pd.DataFrame())
-                scan = MPRXR.scan_institutional_universe(
+                scan = MPRXR.scan_smart_accumulation(
                     combined_delivery,
                     combined_deals,
                     symbols=universe,
@@ -912,7 +912,7 @@ def page_institutional_footprint():
                 st.dataframe(scan, hide_index=True, use_container_width=True)
                 st.download_button("Download NIFTY 50 footprint scan",
                     scan.to_csv(index=False).encode("utf-8"),
-                    file_name="nifty50_institutional_footprint_scan.csv", mime="text/csv")
+                    file_name="nifty50_smart_accumulation_scan.csv", mime="text/csv")
         st.info("Interpretation: a named BUY in a disclosed bulk/block deal is direct evidence of that reported transaction. Delivery activity shows shares delivered, not who accumulated them. Neither report proves that the participant is an institution or that buying will continue. Confirm client identity independently and compare with price, liquidity and later disclosures.")
 
 def page_screener():
