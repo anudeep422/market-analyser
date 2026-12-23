@@ -71,7 +71,7 @@ def test_backtest_excludes_ambiguous_stop_target_bar(monkeypatch):
     assert "AMBIGUOUS" in result["diagnostics"]["Status"].tolist()
 
 
-def test_backtest_rejects_entry_bar_with_target_touch(monkeypatch):
+def test_backtest_invalidates_entry_bar_that_exceeds_chase_band(monkeypatch):
     d = _bars()
     _signals(monkeypatch, d)
     plan = EX.build_plan(d.iloc[14], "BUY", 2.0, params=_params())
@@ -80,7 +80,7 @@ def test_backtest_rejects_entry_bar_with_target_touch(monkeypatch):
 
     result = BT.run_backtest(d, execution_params=_params(), symbol="TEST")
     assert result["trades"].empty
-    assert result["diagnostics"].iloc[0]["Status"] == "AMBIGUOUS"
+    assert result["diagnostics"].iloc[0]["Status"] == "INVALIDATED"
 
 
 def test_backtest_invalidates_pre_entry_stop_touch(monkeypatch):
