@@ -692,6 +692,7 @@ def page_institutional_footprint():
     symbol = st.text_input("NSE symbol", value=st.session_state.get("symbol", "INFY"), key="institutional_symbol").strip().upper()
     st.markdown("#### 1. Upload NSE delivery report")
     delivery_file = st.file_uploader("Security-wise delivery positions or Full Bhavcopy CSV", type=["csv"], key="inst_delivery_csv")
+    delivery_raw = None
     if delivery_file is not None:
         try:
             delivery_raw = pd.read_csv(delivery_file)
@@ -738,7 +739,26 @@ def page_institutional_footprint():
             deals = MPRXR.filter_disclosed_deals(deals, symbol)
         st.dataframe(deals, use_container_width=True)
         st.download_button("Download filtered disclosed deals", deals.to_csv(index=False).encode("utf-8"), file_name=f"{symbol or 'all'}_disclosed_deals.csv", mime="text/csv")
-    st.info("Interpretation: a named BUY in a disclosed bulk/block deal is direct evidence of that reported transaction. Delivery activity shows shares delivered, not who accumulated them. Neither report proves that the participant is an institution or that buying will continue. Confirm client identity independently and compare with price, liquidity and later disclosures.")
+    if delivery_raw is not None:
+        st.divider()
+        st.markdown("#### 3. Scan NIFTY 50 for multi-source footprints")
+        st.caption("Upload a multi-session delivery report (at least five sessions per symbol). Bulk/block deal evidence is optional. The score is a transparent evidence checklist, not a probability or a trading signal.")
+        if st.button("Run NIFTY 50 footprint scan", key="run_inst_universe_scan"):
+            with st.spinner("Scanning uploaded NSE reports…"):
+                universe = D.UNIVERSES.get("NIFTY 50", [])
+                scan = MPRXR.scan_institutional_universe(
+                    delivery_raw,
+                    pd.concat(deal_frames, ignore_index=True) if deal_frames else None,
+                    symbols=universe,
+                )
+            if scan.empty:
+                st.warning("No NIFTY 50 symbols had enough valid delivery history. Upload a report covering at least five sessions.")
+            else:
+                st.dataframe(scan, hide_index=True, use_container_width=True)
+                st.download_button("Download NIFTY 50 footprint scan",
+                    scan.to_csv(index=False).encode("utf-8"),
+                    file_name="nifty50_institutional_footprint_scan.csv", mime="text/csv")
+        st.info("Interpretation: a named BUY in a disclosed bulk/block deal is direct evidence of that reported transaction. Delivery activity shows shares delivered, not who accumulated them. Neither report proves that the participant is an institution or that buying will continue. Confirm client identity independently and compare with price, liquidity and later disclosures.")
 
 def page_screener():
     st.title("Screener")
