@@ -131,3 +131,14 @@ def test_backtest_supports_short_side_and_target2(monkeypatch):
     assert trade["Side"] == "SELL"
     assert trade["Outcome"] == "TARGET 2 TOUCHED"
     assert trade["Exit"] < trade["Entry"]
+
+
+
+def test_backtest_rejects_missing_or_negative_volume():
+    d = _bars().drop(columns=["Volume"])
+    with pytest.raises(ValueError, match="Volume"):
+        BT.run_backtest(d, execution_params=_params())
+    d = _bars()
+    d.iloc[0, d.columns.get_loc("Volume")] = -1
+    with pytest.raises(ValueError, match="Volume"):
+        BT.run_backtest(d, execution_params=_params())
