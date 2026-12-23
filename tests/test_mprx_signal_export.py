@@ -21,7 +21,7 @@ def test_build_record_preserves_real_decision_and_plan_values():
     row = X.build_signal_record(
         symbol="reliance", timeframe="5m",
         signal_time="2026-12-23T10:15:00+05:30",
-        decision_result=decision, plan_result=plan, source="unit-test",
+        decision_result=decision, plan_result=plan, signal_bar=plan["signal_bar"], source="unit-test",
         published_at="2026-12-23T05:00:00+00:00",
     )
     assert row["symbol"] == "RELIANCE"
@@ -37,7 +37,7 @@ def test_no_trade_record_does_not_invent_execution_levels():
         decision_result={"verdict": "WAIT"},
         plan_result={"verdict": "WAIT", "status": "NO TRADE",
                      "reason": "Checklist not approved.", "execution": None},
-        source="unit-test", published_at="2026-12-23T05:00:00+00:00",
+        signal_bar={"High": 101.0, "Low": 99.0, "Close": 100.0}, source="unit-test", published_at="2026-12-23T05:00:00+00:00",
     )
     assert row["plan_status"] == "NO TRADE"
     assert row["entry_trigger"] == ""
@@ -59,7 +59,7 @@ def test_json_and_csv_export_use_versioned_stable_fields():
         decision_result={"verdict": "WAIT"},
         plan_result={"verdict": "WAIT", "status": "NO TRADE",
                      "reason": "Not approved."},
-        source="unit-test", published_at="2026-12-23T05:00:00+00:00",
+        signal_bar={"High": 101.0, "Low": 99.0, "Close": 100.0}, source="unit-test", published_at="2026-12-23T05:00:00+00:00",
     )
     payload = json.loads(X.export_json([row]))
     assert payload["schema_version"] == "1.0"
