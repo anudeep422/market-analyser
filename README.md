@@ -203,3 +203,19 @@ The Strategy Lab also replays Balanced Intraday signals through the MPR-X trigge
 ### Yahoo Finance 5-minute research data
 
 The Strategy Lab can download a stock and NIFTY 50 5-minute OHLCV pair directly from Yahoo Finance. The MPR-X data-quality gate runs before backtesting and checks OHLCV structure, session boundaries, timestamp grid, observed 5-minute gaps and exact stock/NIFTY overlap. Structural faults reject the sample; gaps and alignment differences are surfaced as warnings. It does not infer exchange holidays or fabricate missing candles. It normalizes timestamps to IST, validates OHLCV values, and aligns both instruments on exact shared timestamps before running comparisons. Yahoo intraday retention is limited (typically around 60 calendar days); availability varies by ticker and missing candles are not synthesized. Use matching CSV uploads or a broker/licensed historical-data source when a longer or more complete sample is required. Yahoo data is for research only and is not a broker execution feed.
+
+
+## Institutional footprint research (development)
+
+The development branch includes `institutional_footprint.py`, a read-only cash-stock
+research proxy that combines unusual rolling volume, candle close location,
+session VWAP position and session price change. It labels results only as
+**possible accumulation**, **possible distribution** or **no clear evidence**.
+
+This is not institutional identification. Ordinary OHLCV does not reveal the
+beneficial owner or reliably separate aggressive buyer and seller volume.
+The current rolling-volume comparison is not same-time-of-day relative volume.
+Yahoo candles may be delayed or incomplete. Validate any footprint against
+exchange/broker data and disclosed bulk/block deals; do not use the score alone
+as a trade signal. The module does not place orders and is not yet integrated
+into the live dashboard.
