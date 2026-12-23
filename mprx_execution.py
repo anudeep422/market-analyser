@@ -298,6 +298,7 @@ def monitor_entry_bar(
 def create_position_state(
     confirmed_fill: Mapping[str, object],
     quantity: int,
+    params: ExecutionParams = ExecutionParams(),
 ) -> dict:
     """Create an in-memory paper position from a manually confirmed fill."""
     if not confirmed_fill.get("accepted"):
@@ -321,6 +322,7 @@ def create_position_state(
         "target1": target1, "target2": target2,
         "quantity": quantity, "target1_hit": False,
         "entry_risk_per_unit": abs(entry - stop),
+        "exit_time": params.exit_time.strftime("%H:%M"),
         "reason": "Paper position manually confirmed; no broker order was placed.",
     }
 
