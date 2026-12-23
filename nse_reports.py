@@ -141,3 +141,81 @@ def fetch_latest_reports(session=None, timeout: int = 25,
     if result["delivery"].empty:
         result["warnings"].append("No delivery/bhavdata rows were downloaded; do not update historical delivery data.")
     return result
+
+
+FII_DII_API_URL = "https://www.nseindia.com/api/fiidiiTradeReact"
+
+
+def fetch_latest_fii_dii(session=None, timeout: int = 25, retries: int = 3,
+                         pause: float = 1.0) -> dict:
+    """Fetch NSE's published FII/FPI & DII cash-market activity.
+
+    The page exposes two separate tables: NSE-only and combined NSE+BSE+MSEI.
+    The endpoint is an undocumented NSE web endpoint, so callers should expect
+    schema changes and inspect warnings/source labels before saving.
+    """
+    if retries < 1:
+        raise ValueError("retries must be at least 1.")
+    client = session or requests.Session()
+    client.headers.update({**HEADERS, "Referer": "https://www.nseindia.com/reports/fii-dii"})
+    for landing in ("https://www.nseindia.com/", "https://www.nseindia.com/reports/fii-dii"):
+        try:
+            client.get(landing, timeout=timeout)
+        except requests.RequestException:
+            pass
+        time.sleep(max(0.0, pause))
+    last_error = None
+    payload = None
+    for attempt in range(retries):
+        try:
+            response = client.get(FII_DII_API_URL, timeout=timeout)
+            response.raise_for_status()
+            payload = response.json()
+            break
+        except (requests.RequestException, ValueError) as exc:
+            last_error = exc
+            if attempt + 1 < retries:
+                time.sleep(max(0.0, pause) * (attempt + 1))
+    if payload is None:
+        raise RuntimeError(f"Could not retrieve NSE FII/DII activity: {last_error}")
+
+    def rows_for(*keys):
+        if isinstance(payload, list):
+            return payload
+        if not isinstance(payload, dict):
+            return []
+        for key in keys:
+            value = payload.get(key)
+            if isinstance(value, list):
+                return value
+            if isinstance(value, dict):
+                for child in ("data", "records", "rows"):
+                    if isinstance(value.get(child), list):
+                        return value[child]
+        value = payload.get("data")
+        return value if isinstance(value, list) else []
+
+    # Current NSE response generally provides two arrays. If the endpoint
+    # only exposes one array, preserve it as NSE-only and warn about combined.
+    nse_rows = rows_for("data", "nse", "NSE")
+    combined_rows = rows_for("combined", "combinedData", "nseBseMsei", "NSE_BSE_MSEI")
+    if not combined_rows and isinstance(payload, dict):
+        for key in ("data1", "data2", "combinedData"):
+            value = payload.get(key)
+            if isinstance(value, list):
+                combined_rows = value
+                break
+    result = {
+        "nse": pd.DataFrame(nse_rows),
+        "combined": pd.DataFrame(combined_rows),
+        "sources": {
+            "nse": {"url": FII_DII_API_URL, "source": "NSE-only capital-market segment"},
+            "combined": {"url": FII_DII_API_URL, "source": "Combined NSE+BSE+MSEI capital-market segment"},
+        },
+        "warnings": [],
+    }
+    if result["nse"].empty:
+        result["warnings"].append("NSE-only FII/DII rows were not found in the response; inspect the current NSE page schema.")
+    if result["combined"].empty:
+        result["warnings"].append("Combined NSE+BSE+MSEI rows were not found; no combined data has been fabricated.")
+    return result
