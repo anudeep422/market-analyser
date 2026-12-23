@@ -1,6 +1,6 @@
 {
-  "made_at": "2026-12-22 16:13",
-  "date": "2026-12-22",
+  "made_at": "2026-12-23 15:16",
+  "date": "2026-12-23",
   "cues": [
     {
       "name": "S&P 500 (US)",
@@ -29,49 +29,49 @@
     {
       "name": "Nikkei (Japan)",
       "symbol": "^N225",
-      "last": 61013.6,
-      "change_pct": -0.69,
-      "as_of": "2026-12-22",
+      "last": 60196.63,
+      "change_pct": -2.02,
+      "as_of": "2026-12-23",
       "effect": "negative"
     },
     {
       "name": "Hang Seng (Hong Kong)",
       "symbol": "^HSI",
-      "last": 22230.68,
-      "change_pct": 0.07,
-      "as_of": "2026-12-22",
-      "effect": "neutral"
+      "last": 22593.49,
+      "change_pct": 1.7,
+      "as_of": "2026-12-23",
+      "effect": "positive"
     },
     {
       "name": "Kospi (Korea)",
       "symbol": "^KS11",
-      "last": 5173.41,
-      "change_pct": -2.21,
-      "as_of": "2026-12-22",
+      "last": 5223.44,
+      "change_pct": -1.26,
+      "as_of": "2026-12-23",
       "effect": "negative"
     },
     {
       "name": "Brent crude oil",
       "symbol": "BZ=F",
-      "last": 89.71,
-      "change_pct": -0.99,
-      "as_of": "2026-12-22",
+      "last": 88.5,
+      "change_pct": -5.75,
+      "as_of": "2026-12-23",
       "effect": "positive"
     },
     {
       "name": "US dollar index",
       "symbol": "DX-Y.NYB",
-      "last": 106.1,
-      "change_pct": -0.06,
-      "as_of": "2026-12-22",
+      "last": 106.25,
+      "change_pct": 0.08,
+      "as_of": "2026-12-23",
       "effect": "neutral"
     },
     {
       "name": "USD/INR (rupee)",
       "symbol": "INR=X",
       "last": 92.79,
-      "change_pct": 0.53,
-      "as_of": "2026-12-22",
+      "change_pct": 0.45,
+      "as_of": "2026-12-23",
       "effect": "negative"
     },
     {
@@ -85,173 +85,173 @@
     {
       "name": "Gold",
       "symbol": "GC=F",
-      "last": 3605.4,
-      "change_pct": -0.84,
-      "as_of": "2026-12-22",
+      "last": 3621.5,
+      "change_pct": 0.39,
+      "as_of": "2026-12-23",
       "effect": "neutral"
     },
     {
       "name": "India VIX (fear)",
       "symbol": "^INDIAVIX",
-      "last": 13.38,
-      "change_pct": -1.78,
-      "as_of": "2026-12-22",
+      "last": 13.15,
+      "change_pct": -3.47,
+      "as_of": "2026-12-23",
       "effect": "positive"
     }
   ],
   "news": {
     "India": [
       {
-        "title": "Sensex Falls 446 Points, Nifty Below 25,500 As Crude Oil Nears $90",
-        "source": "Ommcom News",
-        "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOZTZqeWtKcU9TS2JhYm5Zb3h5a0xOdTd1M2RfcDgzVjBzc2VNRUZxZkJRcUJuenM5dlJxMC1FejlqOWpSem5VNVVwbHdrLS1kbWhQZHQwS0lpQVdoTEdjOEV0Q0J0eWVzbGZGLUEtMkhVb1FYdG5Db0hqUU0xUGFiMzNGNzF1aWd1RGswSjJOb2JwbFFNdVVuNnJERnZPVVc2U1hZ?oc=5",
-        "time": "22 Dec 16:12",
-        "mood": "negative",
-        "score": -2
-      },
-      {
-        "title": "Closing Bell: Nifty and Sensex End Lower; Media Stocks Fall 2.40%, 373 Stocks Hit 52-Week Lows",
-        "source": "Dalal Street Investment Journal",
-        "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPdzY1QU9tdnhHUW51cjFYMDhTVjUyTjgzX0dncEh1b0RWTTJSNWJUM0VyTWoyeU9oLVZ3RS1USjBvTzVvSVliTWRzNzJjenVhdk9mNFp4VzNtWHFud0NhdVlSR2V1N2F3cG55ZDVCX2pxaHEtaURBVFJ0VUxBY1d0LXhKMGlHSTgzOFpKMDhYdnlBRDhNSkZTYUxJZ3Q5d0ZHOVlCQmM5aWhjNGRqN1BWTGI0TnZQQVgxSVRPQ2Y2OUI2WEpMT2tuZ01YZ2o?oc=5",
-        "time": "22 Dec 16:07",
-        "mood": "negative",
-        "score": -2
-      },
-      {
-        "title": "India stocks lower at close of trade; Nifty 50 down 0.45%",
-        "source": "Investing.com",
-        "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPZnEyUUxvU1NlV2dENV9sMklEbmI4WU1LaVVpS2JzNS1qQWJWSE5uaTRlNk1Mdy1rSVNMR1A2NTVkanVtdW9kR21PTVJvUU5OT0oxaHFFYmdqU3VqcVBPUlA2UjIxV2Mwb2t1OTVtVXBDRmNKb1M0WEc2ckJLRUExdTBNWXBoM2cxM1VYOUlmZVlMQWpvNjVfTkJvUEszcGNEMENvY3daTENGM09tVXlFcA?oc=5",
-        "time": "22 Dec 16:04",
-        "mood": "negative",
-        "score": -1
-      },
-      {
-        "title": "India shares lower at close of trade; Nifty 50 down 0.45%",
-        "source": "Investing.com India",
-        "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxORXVvbDRIX1hVS0tPMERMVjhkX1lBSjB5cnNkQm5JYVVwNXVnSzU3WEJOTjd2QUVHOVZYaERNUGFDYXYtSHdaejRrTHpORFBLeVQtUEJVclNTLWE4ZlJhVWVtZFJtQ01OR0dBS1NvZ01ac1Q3Ul9fZWRwVEY3Y0U5dXJLT001ZXYwMjFtazZEeUVPY3QzYmg3QlFBellYUE1OdUxBU2x2NndKa2lUX0t3?oc=5",
-        "time": "22 Dec 16:03",
-        "mood": "negative",
-        "score": -1
-      },
-      {
-        "title": "Sensex tumbles 446 points, Nifty slips below 25,500 amid rising US bond yields, crude oil prices",
-        "source": "The Tribune",
-        "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOcFJoWjJYb0hGZXd1NThEenYzdDNTbXVvT29YQUMyWXdQZmhhRVBHbVdicWVZcVdLajdCc1FOdkVYQXBZTHdhdk1JZXRydFoyNmVJRDdsVkhlcjhaZ21lYkhPVEdRLVVDUkpVWS1zNjZ5RHdWNGNhSElHSFNOYnBPWE1FYTBKZS1mdkNCUXN1ZVUzS0dhTERSYVJLaVFxRVlmWWVmZy1MTGtFc09sSjBZSUdGY1lReWtFM29rRkR2T25zNW5ZenZGb1ZRRnN0STZqY0ZB0gHXAUFVX3lxTE9oSy1mVEhXWndfRDUya09QYUgyYW02cUtlcXcwWjIzcC1KLWY5UEtWYlBlRkdfME5VakhScWhGcUZRVlQ4cnp1MnZHTnBsZ1lMSlV1aW00YzBsUXJmbVljRDVhVTNqeFNEcmhISHFMMzZKM2JsTThyY0ZhbGxxaUdYU2hocWxLbXUzOXRCT0tEa3N0bGdDTXRrXzZhcnl0LUIxdjlRQjdaUzFqTmdsZHhuZkllMzJFNlFacF9YUUJSc0w1bnltVkNaODBxQWg3SU9vUDduN25B?oc=5",
-        "time": "22 Dec 16:02",
-        "mood": "negative",
-        "score": -2
-      },
-      {
-        "title": "Taking Stock: Nifty below 25,500, Sensex down 446 pts; media drags, pharma gains",
-        "source": "Moneycontrol.com",
-        "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxQX1MzRGhYaE9WTXJMVFk4MTM2WVVfQlBFNm5zdEU5WF90WTI1VERWdGpvWEo4NFNPRG1JeTY5WFgyc0Y1a0FnTnRzQjNJRVRYdGoyTXpzMVhORlczeThlZXVQSXFTNlMzM0xWWEltOHBpS21lbUQzY25ST05TZ25jMGNGX0c0RTEwRkdheXE4SjRGeGtqUkFoQjAwdnR2djh2Q0dabzlhaW13U2Y3aVpza1NKYllpcGhvSXcxMS1yMTlUSklUWms4bUxPbVItelYwcVA2ajhIWdIB3AFBVV95cUxNM3VYMnBEQ0lTckRpMEQ3cXpJTFRSVkxwc05uX0dWYWlqY0xqQXgydVdTTnRyVTdwdmpvY3hyMXJXWGZaQlVVNEwzcTFnM0g4V2hUekZFU041dG1hUWVvY2EtekJaazdhaDNNd3A0NkJFQXNFSXd2Z243SG1tb1M4UXduMkQwdzhPemhFU1pkS2JLTzlTc2VoS3Jjdmg4SURFdjdmUmI2aUM2MlhQQmxRQmNzZ1Jyd0RuQ21xdkM2WTlKUkhVV08tdzBUVjdMTGI0WmotbWxZMmhtcHdP?oc=5",
-        "time": "22 Dec 15:53",
+        "title": "Sanathan Textiles shares jump 4% to fresh high, up 47% YTD; here's why",
+        "source": "Business Standard",
+        "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQTXlaRmRfNExCMkRpX1pVV3NXOEZYbHlBS09NdkFEMVRsaHE2bHNpZUMwTzNOQjBUT3dqdWotQkZ3S1ZPVF9mdnVCOTZLOVRKbzAwdUhoNGp2aEk5eEc3TkZWTXB1bkhKUE1yekpjUmxwRlVkbEYza3BfbnVhZmdIV3c5SGJqVV81aHZxQXRtZFVrN2FTOXdZSllick1tVk9ZWmJNelhxd3F5XzJNdlVpV3VVSDFLdTdaT2tZYnFmTkZUaV9lZFJjNFJuNUNmZ9IB0wFBVV95cUxOSzBtYkg0ZE5VQ0dtcmtYa0hMcVk5UVNTbk1WcnVPMjNId1RNcFV6SDA5ZllKVFNpcEhXcVBQbTdUX21tUUxLVXJzZkVtb29mMUIxMUZ6Rmd2V2NkUXZkQS12RzJueFo0ZXFrRUVrcDUtbFhiWDZkMzBvejhtSXZ5bW4teloyZmpUcV9QM3RtdTdWQ3VkQjRLWTdBeEw2REowa0tGVExGVEhxT0daVGZLSVFrd3VEYmY1dkFTUUhYU2ROUGZGeHpQTmxOYV85WHZxeWhR?oc=5",
+        "time": "23 Dec 15:03",
         "mood": "positive",
-        "score": 2
+        "score": 1
       },
       {
-        "title": "Stock Market Today Highlights: Sensex, Nifty Extend Losing Streak; Media, Auto Stocks Drag",
-        "source": "NDTV Profit",
-        "link": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxNQ2RGNWR6U0pVT0xJR3hPY2thbV9EbURHQnRpbXN5aEt4NHlRMWhoTlR3bUIxeDZFZ2J2Ml84UFlsdHhMV1ZJMEpLcmF0ekdFakxNekQ0OEdGNTVuVnRGcF81MF8xQk9XX21RMkZ3TV94T2E3V1NXNUlLR1h3ZmZIZHNzSUJra0pSWWUyNGlfWjBlNHp6WVNYYXc0ZVFuZ1g5c1RsazJYSFNXZVgzQkRWcGJkLVM1SnpxV01PUHlPWkxYMnNkSVp6ZG9JTThQRUJ6dzAySExYTFBPaXFxRGRCY0Vlb213bW00SXdaNnBRdjF6aWxoclZz0gH_AUFVX3lxTE5LMzAyUGFLNG9XWXRCMXE4TmZKZ21sQlF4T0JhUGpmRW1yR25DUTlZaVBSVjlMSUp4QS1SNmZNRm1jaFZESEhCYUtnd2NWOFNpNm16UmJzX0pWWXZYcnpxWFJsaWdsYld4ME12RWNWalVsSDBtbElRTlRXVmc0ZGNhQzIybmJkYlZsaThEZUY1dEZVM0NHSTF4OVRoTUhOdm13NjdvaDNRVFo4ZWVHaTdId0htXzRwVDY3WnlTeDR1Qzg5ZkliMVJmYTA2ZXNlWFVmLUJLa3hVSkMtZTRFbGlJcUVTY0RQcUxjcm9RYkNKOEg4NTZTQ3c3RFBxS0tpTQ?oc=5",
-        "time": "22 Dec 15:52",
+        "title": "Live: Nifty snaps 2-day losing streak, back above 25,500; banking stocks shine | Closing Bell",
+        "source": "Moneycontrol.com",
+        "link": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxPektFcUw1bDhhWG5CSWtoRXA4dXQzUWQzbU0wVHVLUVhJZUJzMWxlWUsyTmNiWFYwcE5aek1mWlBILWRKY25GODA3NmlrZFRSS1l3Y2hzMVBhTEtFSDZXZG5QaUszZEw0OU0weUlzX2p0SWpCZW5YNnI0YktMRmZUVzkybGp1Y0QxellfNmtCbm1ySVJYZkxfMjBQWGVvY25QUGZDckFHLUlaSDlXQmJnNTFuUXhwYmQzSnc1RTJpNjVrUXd2dGhpTzFMN3VrTUd3Wl9Ja1I0bmVzSkdGZTNDbDFRUDYyeUdmM20ycGdWbEk1Z9IB9wFBVV95cUxQb1pfeG84aHFDb0xYLVQxQm03ZEFPMnlzUEpaODl0OFNSOUhvQUJldWJ5UGd5QnZVc1U1SlJ6WmFXSXBTS0FNRkFDalN3QW5IT3NNYlFPU1hyLUM1bTNNcUtoWFZJZVJFU1ltZmczQ2pvWExPQWRfYUxHX0dZRGlwOXAzUUVzWEpnMVVCVHVwZzF2OXpyZFlQdms4MmNzNG9xT3VEX3psbEREREdnWVAyTDgwbjAxbFhiT0dlZnhORm8xSU90SjkxODlmLWxDUFdrb2RrMjFUTjE5eWQwVXRvR2ZwTmcxNW44VGRFWTZGd3Q5SmFIOEEw?oc=5",
+        "time": "23 Dec 15:03",
         "mood": "neutral",
         "score": 0
       },
       {
-        "title": "Nifty Slips Below 25,500 as Utilities Drag; Realty Holds Steady",
-        "source": "scanx.trade",
-        "link": "https://news.google.com/rss/articles/CBMigAJBVV95cUxPWXhVZ3dpRlU1MFpMa3hCQVBVSnBSVjJ2UC13XzBiRUtVTWswdDh0UjZUajFtRUg5RGRtbDFLWjNKeDB5eU1xcV8tbDZ6OER0UkE4YnBWMWpxeUgtcGtDX1VTaGE1dGpxZ3RiT3ZsQzlrU3o0UXh3UjJ6aElvUTVzMmVlSS0wOTd6R3BKT2xhcDZISktmelExcDdlTmEtOVZ2aGloY1p0ekdlRFhkNWlLcFRjZjJXVzBBWjNrMDhfcW01bGpoOGVmM2ROTDllZmFGa3pvWV9xUm42V0k0OVlFTVhTbGluMXVSc29wRlJDSFdTcFBQWVBMVVNVcVRiUUZ6?oc=5",
-        "time": "22 Dec 15:49",
-        "mood": "negative",
-        "score": -1
+        "title": "IT stocks weigh on Sensex, Nifty; Rupee nears 93",
+        "source": "TradingView",
+        "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPa0cyZU5JU1JERlNsUkNZQUxsX0RLalhLNU5nTF9XZjBVQ2RaNTVMcENhNDZPdHZYNWw0ZEFlOUhzR2lUNHlVSU1oREdPdV9ER2dpbS02RlZyZHRPSkdLNGxlOGxmV0RjVjMwU1AyVl9Oc1JoRzNROGNmLXFhVVdUWG9scjJRVTFPT1lPMFVINThmTWRFY0kzdDdldzktWXZzNzVyYVBR?oc=5",
+        "time": "23 Dec 14:34",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
+        "title": "Sensex Recovers 250 Points From Noon Levels, Nifty 50 Nears 25,500; Small-Cap Index Gains Over 1 Per Cent",
+        "source": "Dalal Street Investment Journal",
+        "link": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxQWDg4OW5Sa3pTdXN2MGE3R0ZYU0gxTWN3N0ZNNjczZno1QTZjRGNQSEYyb09qRlR5bm9seHdzT3JOOG40MWJocXNzd3dnS05QNDF6cy1jY0wzVDNCY0s5OWxlYjRzcTIzRWdvRlhoQ2h2cEZ4X1JhbjF3T1M3UTNVRGg4eUpVSDZ5SFpYVWQwYTdzZEdFTEdyTWF2NUZEZnd2UUlUY3g1R2lSenBFS1A3ZDg5QWZlVlZORG4zSFFHbWdfcVYzUzAtbWF2dC14NXBYWmtFTXF5STJnVnZJQ19Ba05aZnJQUQ?oc=5",
+        "time": "23 Dec 14:30",
+        "mood": "positive",
+        "score": 3
+      },
+      {
+        "title": "IREDA, Waaree to Premier Energies: What led to 3-10% rise in solar stocks?",
+        "source": "Business Standard",
+        "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNWHRvajg0bHcyMVJqcWVUYkRTZVdxZE1oZEE2VlF6Uk96dWVkckw1VHE1SDlQR0NqeFUtSmJUcllUdjFodVlfUEVVczNKVkVEbHZJQ3BjVHY3WEV1bnZtckxNQ3NybGFTVUVRY1R3TjhwdmFCV0NBN2IzTHJrVWJmaU9yQjM4Q1phTFhNOFA1YWsxcy1yY19ONVZldjdwWGY1cnBOcU1pQ2czeXlPVWwxUjQ0QWZBQnQwRHM3WVNnaHhxM09Ldy1icGlESVNrRmN4ZTNF0gHYAUFVX3lxTE9XX2lfR21MNjBkOEZtY09hZDR0dE1YMkQzN1kyQmZyVXJfV1Z5VWxiWjdVNTM0YVh3Zmdaa0xQc0dJNW9pOUFiSHdOWWNKRzU3U2Q2MWRVQmtFUTItN1MzYkhDbEVzUmdJSGFKdEhielAyeEVhbm5jWUdpcHZYaEZGdXlaeU5yU0ZBNWRENzBDNlIwTnBveVVmVHkwWVdnUG9pbU5SV3MtazZhcV9QcWhKcWgtUnhUaFY2UVNKVE9xSmdLSU1wdDhSNWhLdktMdEFQZEZKMnVvVA?oc=5",
+        "time": "23 Dec 14:24",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
+        "title": "Defence Mutual Funds returns comparison: HDFC Defence Fund vs Motilal Oswal Nifty India Defence and more - Check winner",
+        "source": "Livemint",
+        "link": "https://news.google.com/rss/articles/CBMikgJBVV95cUxON0ZsVlhlb0F5MWpXWEMtQXhMTVA0c3Bqek5relFqY0JCcTBiM0R2MnhqYVNUMWNUVG1SWklHc1pnUmgzVXAxX0FsN2JqemFmT1RoZVBDUkFQazl4SEo4VjRyZlpoQXg1WGpuUjdjOXhITE4yUlZ2Y05CN3JJTER4ay1hSV9WeElxcnNGRENZR0hGVWlqbDFObE9NRGNQOUx2R0dqSXdKNEE0R0lieUFVQ2pNNGlFWmJDbnlWeTNRN1dOMzhvdzhxUUZ0RXBzRHpxVGFQTk9Wd0hMeWFXazQwR29PQ0lXQkJidUwxZFBkMTN1Q29RVmRyX1RfbmowSUlxVkZFZUxBLS05bkJJcTBjTnNB0gGXAkFVX3lxTE9oZVBjYVVpR0VQNXF3ajZYVmNUMUtHX1dmQ2FITDRveE9tWVNMWkNuaUZPZzlOMVEyR0hYdFkwVWpvWUVVUkNLT1VXV3V5eTB4MW5EeVl5X2t1bmhscVFHVUdtVktwVHRsY2pjVzN1a0paZGpMeDdibnBTWHRTNVNyVzhOUXg4T19tajI4UVlIa3hlaV9YVXI3Nmw0UTk4RFcxdTZZVF9tNG5QZzV0Z3RpeWJ6d3V3ZlNOcW8yXy1PZmhXdUpacmFCcnNVNlBVaVJBNXdTZkdONGFoOU9QUlUxeW42M1d0LWRLMWhwU2VHU0RCNUVUN3duNlhxd0dyaUZBakt0cnpzbXd3M19FbjZxdDZGRWdnSQ?oc=5",
+        "time": "23 Dec 14:17",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
+        "title": "Nifty takes support at 25,300 to trade near 25,450: What lies ahead for benchmark index? Here's what...",
+        "source": "Moneycontrol.com",
+        "link": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxOT181b2E3bWVCVHItLVV5Y0JSdXctS2dxVXN4VU5iWkZ3LThpdmRjdzVsLXVHQVVJdTI2WHRlYkMzYncyb1lvZFFkdnd3dW5QQjNZYnQybnJvcE85b2psc0I5UHQ0T2dEOVhFdG1HZnFxRTZfaFpGSVl2Q1FGSkpFQUl3ZHJoeUVpcURQYnMzSjNHOG95NjFtM0daRjNOeXp4NVBlek9rZEJiUXZLUzdJai11RVBveFo2OHRqNk5HZk81V3lOWG13dE1ISWc3aWJid2djbFRNWWJOcEJCNVZTQWZIN3FCSkVreng4RllOSVpBWFc1bVBaVTlpZEhFc2dEQjBaZnR6M1HSAY4CQVVfeXFMT2lMY0syRExoX1ZOR3dTaDJYNkRCOEpFaUpYRk9udUF0OVdSQi1id1VMMFBUT0RCdHN5VVRuVE5HMVpfVHVTZi1yZDRyRW15R3pZRUNaY2tXSnM0dmdlSXlfcGdyOHJSTndoSmx6alMtdnZWTXJMbFBfaTJsZncwY0pnUndMX2g0VW41UkJjSlM1ZVdsUGU3VnlhN2owenpDX2UzLS1zS3M5cnJFaldtR25ldXBQUEdmcXM2X2hOVExyRUZNeHBmRVl5RWtCUzQ4NVBITHlmZXNYeFN6bEpzOVNfdmRYVW14UktaU2t3dDdsVjA0Y2M1OGtXekRKalJib0JhWGpMM3cyVGlQbEtB?oc=5",
+        "time": "23 Dec 14:02",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
+        "title": "JBM Auto, Olectra shares rally up to 19% in a weak market on high volumes",
+        "source": "Business Standard",
+        "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQcEVyR1k4eS1XREttTGJXLWlOLVZhaWV3SjJyR2RodWZBRTg0LWp6aUFZTnZXdnIweU4zbnEwdWFtMWo0azZpSjFseC1QM2otSVRucVBPcUlTWmxab2wtT2thd0pmOUpTTll4R2p6OEpwUms3RXVWZElpa0ltMFlmcnJBYkFLMS1OdExFSlBiX1JyVFBrZ29HNzZOOHZQSEU3VGhpOTdjZFd1UXhHMnhiNm5KX1NjRG04SFc0WE5tN3JqQXlwS2ZHUlZIOTZpdVlNNTNKOdIB2gFBVV95cUxQQ1hTMnhVaDRtV1RoS0kwNUJtQmdrajYzTWZmOEhQdklmZnBwamZCOEZMeHpUTDQ3TWo0aXQyWEpkLXp1WWNBVW9YaWtBbnZlTzljSkZhMUt0SWxUTVdJWFdSeUJTOXFzZlRtbWI2NllVX3RRSGowUGtTQUJobjVZTkdONDl5dkk1dEJ3aC00dlBCbDhmcVVLTzBreXhMVFlIUWhJWEZxdnBWcHFJbDk1NUV1d01kODJXM0dYSi1wN0hrOGZJS3kybWRocFFuS0dtNnAzT2NtOG45Zw?oc=5",
+        "time": "23 Dec 13:56",
+        "mood": "neutral",
+        "score": 0
       }
     ],
     "Global": [
       {
-        "title": "Sensex Falls 446 Points, Nifty Below 25,500 As Crude Oil Nears $90",
-        "source": "Ommcom News",
-        "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOZTZqeWtKcU9TS2JhYm5Zb3h5a0xOdTd1M2RfcDgzVjBzc2VNRUZxZkJRcUJuenM5dlJxMC1FejlqOWpSem5VNVVwbHdrLS1kbWhQZHQwS0lpQVdoTEdjOEV0Q0J0eWVzbGZGLUEtMkhVb1FYdG5Db0hqUU0xUGFiMzNGNzF1aWd1RGswSjJOb2JwbFFNdVVuNnJERnZPVVc2U1hZ?oc=5",
-        "time": "22 Dec 16:12",
-        "mood": "negative",
-        "score": -2
+        "title": "Will wTI crude oil find support amid ongoing downside momentum?",
+        "source": "Traders Union",
+        "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNdFNvVlpxRHFMVWZJWWVwR19DcVNQYlZEOFRIbkRvak5HNi1ZUEo4S043N25EbTVJTFlSUzVXMjM5YjIteVlHVVJfUjM3LVgxV3A1Z1VjRnRhdTJ5YW16NmhjbTdnMVMxMzYzRWJCbkFwa1pLelBkV1lJbG1TUlRyTnlZNXBhWC1HY3EzYndpS3lyZw?oc=5",
+        "time": "23 Dec 15:00",
+        "mood": "neutral",
+        "score": 0
       },
       {
-        "title": "Kevin Feige’s ‘Doomsday’ Plan to Cure Marvel Fatigue: Blow It Up and Start Over",
+        "title": "New Zealand Dollar slides as US Dollar gains on inflation fears, Fed rate hike bets",
+        "source": "FXStreet",
+        "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxObTVweXZZb0YzNTJTX1VQZU5pVWhqamtXVV80ck5fS0JrcGhJSVhlZFJWTVBBMUcyX05JNnpwZ0t0dE5zNWZiaGJXU081WWVzaTVnU2F6RG9qQ3pBUGRJal9XTk9mOEo1SFlDdEE4bTZkd1hLMnJjR19YQlBnbGNHVEc0YjdIUGJ6NVJfajdKbmpMMGpUbEVvcHVCV0RwU2tXWEJ0T3E2ZzUtVEM2ZXlsWUpGQUM4S1lTOHd0SVJmSUhiSWc?oc=5",
+        "time": "23 Dec 14:44",
+        "mood": "negative",
+        "score": -1
+      },
+      {
+        "title": "Precious Metals Face Mild Selling Pressure on MCX; Crude Oil Eases from Highs, Base Metals Trade Mixed",
+        "source": "Hindusthan Samachar English",
+        "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPem1lZzFrN2I1d1RoZXdsTU5fdm91T2t0SGU2VGZWMl8ycDVYbXVGemMwdzY2bDRQYmtNQmFoNU5VUGpkbUhMYkNnUUhtakNHVi1BX0I2dU5qX21BeURFdUFLTks5SWpNSzI2Vi1vd0l6eFZVa244anZiM0t6QjFvWjZUT0FiLUVKUHF1MQ?oc=5",
+        "time": "23 Dec 14:43",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
+        "title": "US dollar’s rally may continue into 2027 as Fed stays hawkish",
+        "source": "The Economic Times",
+        "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQT0VJS1pkRG8tSTZLRUJkZVRzcEJ4emZKLW9YTThCaVBGUTYwOUhJNlU5eDliT1V5NnNMbVg5cVZBeEkxbEJoVEhsc2JEVUxGd2dIU2Ixd0ZLVnZHNWRJOGpITWk3bmxPVmZBZVEzTWZrOFFiT2JMMWVULVBoam9aV2EzWTNRbHU0U3RUcjYxOEJSUnVzVTVOaUd5ZUI4MHZFSDluX3NzWkxObUFCT2NXeHdfTmdUWFRUOXB5QkVTaVdNWjY2N2FSa0gxaDBLYl9yNGlxbkNSdjJ2VEU1MGNyV0RyRHPSAeoBQVVfeXFMUDN1Yzh4ZmNfMXVpTVo1NjdSZVlxci1qVW1rSHRMT1QtMGFTdDNwbnZZUFRNYTNsSjdWRWFoeHd3OWxWQVdOejRjekJ0N2FwMjgyZTh6OEg2Mk0yRW9lR3lDdC1KWGRSQ19nVG5xdnFxMHU0UnZuVWN3TGdjd29wRWpRbFM1dEFINEFMMmdCU053a1pMQTFhc2NzcDFSbG8zYWhydXp1Z1A0VkxxU2xxWFZiUmREOWFQbHBaNldmX01xanJ0a2NNbG95YUVFMjczaDI2bjNldENGYXNWMjluRVpnRVpwanA1dW1B?oc=5",
+        "time": "23 Dec 14:36",
+        "mood": "negative",
+        "score": -1
+      },
+      {
+        "title": "Exclusive | Trump Says Bill Restricting Chip Exports to China Will Likely Cause Trade War",
         "source": "WSJ",
-        "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNeVgtLVQ5dE1pck1ubDRLNXEyYVl6ZnpLekg3am02aGpVYzdfaUZsNWJNTGtFUW11ZmNJdEVwckRxN09SNXRySGlPY2t2dkdteDRnR1N4RzhtbTdKY0poQ1ZmRTdLN3lvc1FYck40NE4yQlgtUlJDWWhWdXNRWUJxVm1oc0FoeHpqekduazF6bmo5RFo0bjI2eGZINzI5cWo4U04xZHJQeFdzME9mOV9wTWVpS1FfQnFhb0ZJ?oc=5",
-        "time": "22 Dec 16:07",
-        "mood": "neutral",
-        "score": 0
-      },
-      {
-        "title": "Indian Shares Fall To One-Month Low As Crude Oil Climbs Above $91",
-        "source": "BW Businessworld",
-        "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPdXZ2b2Q3RGZXbXhXVXJidi1ucFRkR2ZhaTdWLVFEQmpzLVpUVjk3YWNzZ3NJRFR6WmtDaDNnZG1laFc1WlFXMXRrMG1wcHlaekN3YUZXNVVmNko3Tk5wZDhhVklzVUI2cEczZWFjbWFBdzduYXZ5YmZUYmVtY1ZuSWRvaXh5S3F2Y3dYeEdrTWFUdGxuTW5SYTdmOHdkUzRZYmFZUXJiWXE4Wi12?oc=5",
-        "time": "22 Dec 16:00",
-        "mood": "negative",
-        "score": -1
-      },
-      {
-        "title": "Sensex tumbles 446 points, Nifty slips below 25,500 amid rising US bond yields, crude oil prices",
-        "source": "ANI News",
-        "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxPbWM3SDE0V25jbDRiN0RmQ2hLZlJ5NFc2bzBEZU0xZWJWaGw3THg2ZUw0VFh4VEx4Uk9UNjhBb29DbmdrYWRxN3JFUVZYRDBGXzVXdVRhbjdkVWdZNkthS2hTNEpmUHFRWHMwRE1MSGRzaWowYVhJN0U2N1dQd0xSUXJXdnM2aDdPZElqa2g4VFdfUnZuUGZKUVRpRkxCSkNOQl9WVjI4LVp5SGdTSFJvTEdCVm1QeDJ1a08wY3ZqR0k4U2dYOTl1cXc2S3d6Zm90dklSdVE0dmVQcFBwMVE?oc=5",
-        "time": "22 Dec 15:57",
+        "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOUVhGQ0trY05yMXh0d3lLUUJZSGZIa25HWlloUXBQWlNBZmJIcWh2WFBMZlFwZzV2cjlpTzhaMEVFRndFdkxFTEZDSFZJbk9Zekg2SEIyR3NuVktOVnBrWVFSZzB3bVBYaW9Wa3ZfbnQxZ21qZHN0WXVUOFltNDlGdDVHVURoQzhfTlZlaDVjY0ZmM1pBak5vSDBMMldUSnZ3Qk9weU9mM3ZWVjNxV3c?oc=5",
+        "time": "23 Dec 14:17",
         "mood": "negative",
         "score": -2
       },
       {
-        "title": "Brent crude oil price on Dec 23, 2026 at 5:00 PM EST",
-        "source": "Robinhood",
-        "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPYXJHXzhVOEprTkRFNGNnV3R1c3F4QklTSFhKX1QycDJNMmhhcHlXaVhmX1dfQm96SkNSTWo1LUlZN2YtVVVMMkh6LUw5WElOY09XZXgzWGJKdUdVVmpsYTcxRW9XaFhEY2FkdTZxd3BCSTloY3Q1UmV1SUVvRXpnMlh6dmpiUUlfYXU2REZKMXpYMC1oQmstUUxpMHNXOWxPZWVBdG1aU2tSUXVCNVRjbWxCemhGLTlSRmpnbktLTXlMZmlPbjhJLUFB?oc=5",
-        "time": "22 Dec 15:49",
-        "mood": "neutral",
-        "score": 0
-      },
-      {
-        "title": "European shares rise and Wall Street looks weaker on US chip curbs",
-        "source": "Reuters",
-        "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPcVM3V3BVbUxUZ3VzVW1Pdm9lN2d1QTNScGdsVTFZajg0OHQ1R0lJWkJWTTNPZHptbGhkYXZnZzJXQjVmcVJsODNzRTVyUVpYNEZvUmotVk95VGI1dGxJUE52WWNwZ1NzbG1sM1hpQnNnMjl3amNMMnJ3VTQ2TXZrbXVjVQ?oc=5",
-        "time": "22 Dec 15:48",
-        "mood": "negative",
-        "score": -1
-      },
-      {
-        "title": "Middle East Crude-Benchmarks flip back to discounts",
-        "source": "TradingView",
-        "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOS0Z5LW5ITkdzby03RmNoYk55VG1rcmJSdGxGMWZIdTk0QVNkbVhuRG9XdVlKZWx0TzB0RThrZDhjWk5tejRjVVlESEpFR3Vmc1BqSjU5ZG5UVU10RDJkV1hVckVBOHdLYnJ0MlcxNHhoUkhyTC1ldkF4OGFlcW1pVkJldDdHcWFvUTNhVElQQlh5NzVQSlNtTEZTRlN2blFsSVBObllyMU1ITVlSMTlFSUVCYWxCbXVHRGl3NG5R?oc=5",
-        "time": "22 Dec 15:48",
-        "mood": "neutral",
-        "score": 0
-      },
-      {
-        "title": "Norway crude output falls 7% in November",
-        "source": "Quantum Commodity Intelligence",
-        "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQX2YyZUYwZ0lKQlJJaWpuZFRITXEwVU5FM0hnSTNzZndCMm40b010WDI5QkF6Y1RmczBLV1duR3hYbEFuX3ljdDE0TUtsQnpCcGVQd1VOeENYckxRbFVRSlAtTjk1MUNmY1hvYmM1bjRLeGNiZm5wNUdZMWU4NXRNNHB1RW9KYWdjS0E?oc=5",
-        "time": "22 Dec 15:28",
+        "title": "Gold, silver prices today: Bullion cautious ahead of US PCE data, Fed rate hike fears",
+        "source": "The Financial Express",
+        "link": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxOQS16cjFQRUF6NTF5TktBdDBlZUp2NTlyMkVJb3dIWDByV29NQXBhdUVYUXIybVQ2TThxOFRNeTdxUUpjdzBWYnUtWEFWdFg2SnM1ZmtfaEktTGNRdkwzU21tNXR5a3NJME5QZG5fOU4wSEVmVUlTQkd4SGhvWFJDZXpscFJZdy12WVo1TDRJblo0UUJjclQ5YVlfU242dTRZVlVlU1FyWi1xMm1OSTUtMVFrc2pFenZIdEN0eTlRcHNXSE5sdnUwUHNGUFBtTDFxdTh1amJSTnJPQdIB4AFBVV95cUxNQjJtS0Y1eDU0cWc5SjdfX2VHcVJPRl8xMFdQU2lydzZoNnFjOE9KUGFyLUhiZUN2WmQzdGl2MFNNdHk4eHRXT2F2V1MzNTV1cTVzOVM1YjU2RWF6blBPX1RpSW1IcHRTcmdERVFuNVF6YjRJa3lmMXJnR2t2TmpPRE5kR09HeWJCMXFuaGx4cEpEWmJqWDZoY2hBQzNURFRFRVlNSkEzRUxzZGNoZDBuc09wX2hLVUVnSmR2Sm1JZ1RUNmlBOXRDQXlVcl9XVFZIdldOa3pOODdlZHN5X0hpQQ?oc=5",
+        "time": "23 Dec 14:07",
         "mood": "negative",
         "score": -2
+      },
+      {
+        "title": "China's recovery and Fed pivot could drive commodities higher in 2027, says Jonathan Barratt",
+        "source": "CNBC TV18",
+        "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNZnpUbkEyenhmNFpwTnNKWDk2WnJrenZRaVJ5eVdvMDhwS29iUGcxSklwZTljYTZvVVh1Z0l1SldXSHZQSFQ0Q0V1ekFRdEMtbFRweGpiLS1iN1lBUDFOcG9XVk90SmM3Y29fTUk5TUhhQ21xaU5ib3hnYWhjSGJQS0ZHLUg2MDJLWjRDV2dCSHpWZEp2ZUw3LU9hRXQwUVFFZWlOczlDNUcwcHdWcjFjc1lwTjFGOE4td0xZbXliZDFZU28xaDAxOXUyTmxJTFV50gHWAUFVX3lxTE5ISEo1QjZwTTViQjB1Ynp4MFk5SEN2N0cxekwyYlBfR0hTWXExTi02alhUM1ZadzdwMkdEWEVFSTMxZ2NpOUlWTm0wWVBLTzBCamFwRmhTUGplSDlZT1JWVkszWEc2TnZqTUlMRlBwbXd6MC0xeUV0dHRXZncxaU5xV2hyaWJtTFRiczNHUUtReDBjYTlqak5XREhoaUZGN3FfZjd4WG5iSzB3YzNWbktmZEM1ZlB6Z29VYUtjM2s4Sm9raFlwRkx3elJham04TXFJMkd5eXc?oc=5",
+        "time": "23 Dec 14:06",
+        "mood": "positive",
+        "score": 1
+      },
+      {
+        "title": "Most Asian markets advance as Trump weighs chip bill veto",
+        "source": "Yahoo Finance",
+        "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQSHlOM1J4UVBKRFMyUlpRbjJRVl9kSnc3bnc0SnZFYWtsQ2NBVGpVWnI1TGdVSFZsZzlhYklpWGFGV1N4NDI3OS1HNld2bmRiQzdfcmM0djVuaWhPeWxfdlVWcDhwUzlsRFlKRHBMakgyMkZ6OVFlLTgwTEdIazJfdkFBTnY0YXY3U2ZKN0l1Tm5sVTZXUS1Od2xkZDBKLXhvZ2JwY3FYNA?oc=5",
+        "time": "23 Dec 13:58",
+        "mood": "neutral",
+        "score": 0
       }
     ]
   },
   "nifty": {
     "based_on": "2026-12-22",
-    "prev_high": 25609.55,
-    "prev_low": 25247.85,
-    "prev_close": 25465.2,
-    "pivot": 25440.87,
-    "cpr_low": 25428.7,
-    "cpr_high": 25453.03,
-    "r1": 25633.88,
-    "s1": 25272.18,
-    "r2": 25802.57,
-    "s2": 25079.17,
-    "cpr_pct": 27.1,
+    "prev_high": 25609.05,
+    "prev_low": 25247.95,
+    "prev_close": 25446.15,
+    "pivot": 25434.38,
+    "cpr_low": 25428.5,
+    "cpr_high": 25440.27,
+    "r1": 25620.82,
+    "s1": 25259.72,
+    "r2": 25795.49,
+    "s2": 25073.28,
+    "cpr_pct": 11.9,
     "trend_friendly": true
   },
   "mood": {
-    "label": "negative",
-    "positive": 6,
-    "negative": 15,
-    "text": "Mostly weak cues. A lower or cautious start is more likely. Wait for the first 30 minutes."
+    "label": "mixed",
+    "positive": 9,
+    "negative": 8,
+    "text": "Mixed cues. No clear direction from the news; let the first 30 minutes show the way."
   }
 }
