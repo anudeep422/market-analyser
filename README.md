@@ -219,3 +219,12 @@ Yahoo candles may be delayed or incomplete. Validate any footprint against
 exchange/broker data and disclosed bulk/block deals; do not use the score alone
 as a trade signal. The module does not place orders and is not yet integrated
 into the live dashboard.
+
+
+### Institutional footprint (development branch)
+
+The **🏦 Institutional footprint** page accepts user-uploaded NSE CSV reports:
+- Security-wise delivery / Full Bhavcopy data: delivery quantity, delivery percentage, price context and a historical comparison.
+- Bulk-deal and block-deal reports: disclosed client name, BUY/SELL side, quantity, date and reported price.
+
+This is a research aid, not a live institutional order detector. Delivery quantity does not identify the beneficial owner. Bulk/block deal disclosures identify the reported client and transaction but do not prove future buying or classify every client as an institution. Upload reports downloaded from NSE's [All Reports](https://www.nseindia.com/all-reports) and [Bulk/Block Deals](https://www.nse.in/report-detail/display-bulk-and-block-deals) pages. Verify file columns and dates before interpreting results.
