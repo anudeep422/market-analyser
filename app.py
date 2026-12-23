@@ -53,7 +53,7 @@ for _m in _MODS:
     except Exception:
         pass
     _fresh.append(importlib.import_module(_m.__name__))
-A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX = _fresh
+A, D, PM, S, PRO, I, RM, STORE, MOM, SC, BI, IR, LTR, SRT, LEARN, IP, DC, MPRX, MPRXJ = _fresh
 if PUB.PUBLIC and not getattr(A.technical_signal, "_public", False):
     _ts = A.technical_signal
 
@@ -2206,6 +2206,82 @@ def page_balanced_intraday():
         st.info("Latest Balanced VWAP signal is SELL. This MPR-X dashboard panel is currently BUY-only; no short plan is displayed.")
     else:
         st.caption("No completed BUY signal in the latest session, so no MPR-X plan is available.")
+    # Separate MPR-X completed-trade journal; never mixes with the general Risk Manager journal.
+    st.markdown("#### MPR-X trade journal & performance")
+    if "_mprx_journal" not in st.session_state:
+        loaded = None
+        if STORE.configured():
+            try:
+                saved_text, _saved_sha = STORE.read_file("journal/mprx_trades.csv")
+                if saved_text:
+                    from io import StringIO
+                    loaded = pd.read_csv(StringIO(saved_text))
+            except Exception as exc:
+                st.warning(f"Could not load saved MPR-X journal: {exc}")
+        st.session_state["_mprx_journal"] = MPRXJ.normalize(loaded)
+    journal = MPRXJ.normalize(st.session_state["_mprx_journal"])
+    with st.expander("Add a completed paper trade", expanded=journal.empty):
+        with st.form("mprx_add_closed_trade"):
+            j1, j2, j3 = st.columns(3)
+            j_symbol = j1.text_input("Symbol", value=str(symbol).upper())
+            j_side = j2.selectbox("Side", ["BUY", "SELL"])
+            j_qty = j3.number_input("Quantity", min_value=1, value=1, step=1)
+            j4, j5, j6 = st.columns(3)
+            j_entry = j4.number_input("Entry price (₹)", min_value=0.05, value=max(0.05, float(last.Close)), step=0.05)
+            j_exit = j5.number_input("Exit price (₹)", min_value=0.05, value=max(0.05, float(last.Close)), step=0.05)
+            default_stop = max(0.05, float(last.Close) * (0.995 if j_side == "BUY" else 1.005))
+            j_stop = j6.number_input("Initial stop (₹)", min_value=0.05, value=default_stop, step=0.05)
+            j7, j8, j9 = st.columns(3)
+            j_t1 = j7.number_input("Target 1 (₹, optional)", min_value=0.0, value=0.0, step=0.05)
+            j_t2 = j8.number_input("Target 2 (₹, optional)", min_value=0.0, value=0.0, step=0.05)
+            j_cost = j9.number_input("Round-trip costs (% of entry value)", min_value=0.0, max_value=5.0, value=0.10, step=0.05)
+            j_notes = st.text_input("Setup / execution notes")
+            submitted = st.form_submit_button("Save completed paper trade")
+        if submitted:
+            try:
+                new_journal = MPRXJ.add_closed_trade(
+                    journal, j_symbol, j_side, int(j_qty), float(j_entry), float(j_exit),
+                    float(j_stop), target1=float(j_t1) if j_t1 > 0 else None,
+                    target2=float(j_t2) if j_t2 > 0 else None,
+                    cost_pct=float(j_cost), mode="Paper", notes=j_notes,
+                )
+                st.session_state["_mprx_journal"] = new_journal
+                if STORE.configured():
+                    try:
+                        STORE.write_file("journal/mprx_trades.csv", new_journal.to_csv(index=False),
+                                         f"Add MPR-X paper trade {j_symbol.upper()}")
+                        st.success("Paper trade saved to the GitHub data branch.")
+                    except Exception as exc:
+                        st.warning(f"Trade added to this session, but GitHub save failed: {exc}")
+                else:
+                    st.success("Paper trade added to this session. Configure GitHub journal storage for persistence.")
+                st.rerun()
+            except (TypeError, ValueError) as exc:
+                st.error(f"Trade not added: {exc}")
+
+    journal = MPRXJ.normalize(st.session_state["_mprx_journal"])
+    mode_filter = st.radio("Journal view", ["All", "Paper"], horizontal=True, key="mprx_journal_mode")
+    metrics = MPRXJ.analytics(journal, mode_filter)
+    if metrics["trades"] == 0:
+        st.info("No completed MPR-X trades recorded yet. Add completed paper trades to build reliable statistics.")
+    else:
+        jm = st.columns(6)
+        jm[0].metric("Closed trades", metrics["trades"])
+        jm[1].metric("Win rate", f"{metrics['win_rate_pct']:.1f}%")
+        jm[2].metric("Net P&L", fmt(metrics["net_pnl"], 2, prefix="₹"))
+        jm[3].metric("Profit factor", fmt(metrics["profit_factor"], 2))
+        jm[4].metric("Expectancy", fmt(metrics["expectancy_r"], 2, suffix="R"))
+        jm[5].metric("Max drawdown", fmt(metrics["max_drawdown"], 2, prefix="₹"))
+        st.caption(f"Gross P&L {fmt(metrics['gross_pnl'], 2, prefix='₹')} · estimated costs {fmt(metrics['costs'], 2, prefix='₹')} · average trade {fmt(metrics['avg_trade'], 2, prefix='₹')}. Profit factor is unavailable when there are no losing trades.")
+        st.markdown("**Performance by week**")
+        st.dataframe(MPRXJ.period_summary(journal, "W"), hide_index=True, width="stretch")
+        st.markdown("**Performance by symbol**")
+        st.dataframe(MPRXJ.symbol_summary(journal), hide_index=True, width="stretch")
+        st.dataframe(journal.sort_values("Closed", ascending=False), hide_index=True, width="stretch")
+        st.download_button("Download MPR-X journal CSV", journal.to_csv(index=False).encode("utf-8"),
+                           "mprx_paper_journal.csv", "text/csv")
+    st.caption("Journal metrics use manually recorded completed trades and estimated round-trip costs. Small samples are descriptive, not evidence of a profitable edge.")
+
     if len(hits):
         side = PUB.say("BUY") if hits.iloc[0] > 0 else PUB.say("SELL")
         st.success(f"{side} detected at {hits.index[0]:%H:%M}. Confirm the next candle and broker price; this is a research signal, not an order.")
