@@ -868,6 +868,7 @@ def page_institutional_footprint():
         flow_summary = FII.summarize_flows(combined_flows)
         if not flow_summary.empty:
             st.dataframe(flow_summary.rename(columns={
+                "source":"Market scope", "category":"Investor category",
                 "latest_date":"Latest date", "latest_net_cr":"Latest net (₹ Cr)",
                 "net_5d_cr":"Last 5 sessions net (₹ Cr)", "net_20d_cr":"Last 20 sessions net (₹ Cr)",
                 "sessions":"Sessions"
