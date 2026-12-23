@@ -192,8 +192,7 @@ def fetch_latest_fii_dii(session=None, timeout: int = 25, retries: int = 3,
                 for child in ("data", "records", "rows"):
                     if isinstance(value.get(child), list):
                         return value[child]
-        value = payload.get("data")
-        return value if isinstance(value, list) else []
+        return []
 
     # Current NSE response generally provides two arrays. If the endpoint
     # only exposes one array, preserve it as NSE-only and warn about combined.
