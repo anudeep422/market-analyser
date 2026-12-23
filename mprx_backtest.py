@@ -193,6 +193,7 @@ def run_backtest(
             result = EX.monitor_position_bar(
                 position, bar, ts, execution_params,
                 atr=atr_now if math.isfinite(atr_now) and atr_now > 0 else None,
+                activation_r=activation_r, atr_multiple=trailing_atr_multiple,
             )
             if result["status"] == "REVIEW REQUIRED":
                 record("AMBIGUOUS", result["reason"])
