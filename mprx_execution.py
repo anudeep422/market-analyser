@@ -331,6 +331,7 @@ def monitor_position_bar(
     position: Mapping[str, object],
     bar: Mapping[str, float],
     bar_time: time | datetime | None = None,
+    atr: float | None = None,
     params: ExecutionParams = ExecutionParams(),
 ) -> dict:
     """Update paper position state from a completed OHLC bar.
@@ -386,4 +387,19 @@ def monitor_position_bar(
         return {**updated, "status": "CLOSED", "event": "TIME EXIT",
                 "exit_reference": close,
                 "reason": "Configured time exit reached; verify actual exit price manually."}
+    if atr is not None and updated.get("target1_hit"):
+        if not math.isfinite(atr) or atr <= 0:
+            raise ValueError("atr must be finite and positive when supplied.")
+        trailing_plan = {
+            "side": updated["side"], "entry": updated["entry"],
+            "stop_loss": updated["initial_stop_loss"],
+        }
+        new_stop = trail_stop(
+            trailing_plan, close, atr,
+            current_stop=float(updated["stop_loss"]), params=params,
+        )
+        if new_stop != float(updated["stop_loss"]):
+            updated = {**updated, "stop_loss": new_stop,
+                       "trailing_stop_active": True,
+                       "reason": "Target 1 milestone recorded; ATR trailing stop tightened. Verify broker execution manually."}
     return {**updated, "status": "OPEN"}
