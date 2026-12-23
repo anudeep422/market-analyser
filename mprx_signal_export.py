@@ -15,7 +15,7 @@ from typing import Mapping, Sequence
 SCHEMA_VERSION = "1.0"
 FIELDS = (
     "schema_version", "signal_id", "symbol", "timeframe", "signal_time",
-    "published_at", "decision_verdict", "plan_status", "side",
+    "published_at", "upstream_verdict", "plan_status", "side",
     "signal_high", "signal_low", "signal_close", "entry_trigger",
     "entry_limit", "stop_loss", "target1", "target2", "risk_pct",
     "reason", "source", "research_only",
@@ -66,7 +66,7 @@ def build_signal_record(
         "timeframe": timeframe,
         "signal_time": signal_dt.isoformat(),
         "published_at": published_dt.isoformat(),
-        "decision_verdict": verdict,
+        "upstream_verdict": verdict,
         "plan_status": status,
         "side": execution.get("side", ""),
         "signal_high": bar.get("High", ""),
