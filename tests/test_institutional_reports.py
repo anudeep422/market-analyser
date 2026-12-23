@@ -101,3 +101,18 @@ def test_persistence_tracker_requires_minimum_history():
     delivery = pd.DataFrame({"DATE":["01-12-2026"]*2,"SYMBOL":["INFY"]*2,
                              "DELIV_QTY":[100,200]})
     assert R.track_accumulation_persistence(delivery).empty
+
+
+def test_smart_scanner_adds_persistence_without_claiming_institutional_identity():
+    dates = pd.date_range("2026-11-02", periods=12, freq="B")
+    delivery = pd.DataFrame({
+        "DATE": dates.strftime("%d-%m-%Y"), "SYMBOL": ["INFY"] * 12,
+        "SERIES": ["EQ"] * 12, "CLOSE_PRICE": [100,100,100,100,100,100,100,100,101,102,103,104],
+        "TTL_TRD_QNTY": [5000] * 12, "DELIV_QTY": [1000] * 8 + [1800,1900,2000,2100]})
+    result = R.scan_smart_accumulation(delivery, symbols=["INFY"], lookback=10, min_rows=8)
+    assert len(result) == 1
+    assert "smart_evidence_score" in result.columns
+    assert result.iloc[0]["elevated_delivery_days"] >= 2
+    assert "REVIEW" in result.iloc[0]["research_tier"] or result.iloc[0]["research_tier"] in {
+        "DEVELOPING FOOTPRINT", "LIMITED / MIXED EVIDENCE"}
+    assert "Proxy evidence only" in result.iloc[0]["interpretation"]
