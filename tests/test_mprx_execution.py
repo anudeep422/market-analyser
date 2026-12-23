@@ -180,3 +180,16 @@ def test_position_monitor_sell_side_target1():
                 "Close": state["target1"]}, time(11, 0), P)
     assert result["status"] == "OPEN"
     assert result["target1_hit"]
+
+
+def test_position_monitor_tightens_atr_trailing_stop_after_target1():
+    state = M.create_position_state(_confirmed_long(), 10)
+    result = M.monitor_position_bar(
+        state,
+        {"High": state["target1"], "Low": state["entry"],
+         "Close": state["entry"] + 2.0},
+        time(11, 0), atr=0.5, params=P,
+    )
+    assert result["target1_hit"]
+    assert result["trailing_stop_active"]
+    assert result["stop_loss"] >= state["entry"]
