@@ -70,6 +70,26 @@ Keep the Streamlit app private — anyone who can open it would use your Paytm l
    ```
 Trades and rules are saved on a separate `data` branch, so saving never restarts the app.
 
+## Publishing MPR-X research signals to TradeTested
+
+This is an explicit, user-triggered research publication flow. It does not place orders or publish automatically.
+
+1. In the Streamlit app connected to the `mpr-x-entry-exit-engine` branch, open **Balanced Intraday** and select a symbol/session with completed candles.
+2. Review the generated MPR-X JSON/CSV download. Only completed Balanced Intraday BUY hits with a valid ATR are eligible; the feed is marked `research_only`.
+3. In Streamlit Community Cloud → app → **Settings → Secrets**, add or reuse the existing GitHub storage secret:
+   ```toml
+   [github]
+   token = "github_pat_..."
+   repo = "anudeep422/market-analyser"
+   branch = "data"
+   ```
+   The fine-grained token needs **Contents: Read and write** on `market-analyser`. Never commit the token to this repository or share it in chat.
+4. Return to Balanced Intraday and press **Publish these signals to TradeTested feed**. The app creates the `data` branch from `main` if it does not exist, then writes `mprx/signals.json`. Because this repository is public, the published feed and its history are public. Do not publish private account or personal information.
+5. The TradeTested feature branch reads that file during its site build. Until the integration is merged into production, trigger the workflow manually from TradeTested → **Actions → Build TradeTested site → Run workflow**, selecting `mprx-signal-integration`. The page will display records only when a real feed exists.
+6. Verify the page's timestamp and symbol. A missing feed means nothing has been published; stale records are labelled. No sample signals should be added to test the display.
+
+**Important:** the current export source is labelled `BALANCED BUY SIGNAL`, not the separate decision bridge's `BUY OK` verdict. Treat these as research observations only. Validate the strategy out of sample and in paper trading; this feed is not a recommendation or execution service.
+
 ## Symbols
 
 Use NSE codes: `INFY`, `RELIANCE`, `HDFCBANK`, `M&M`, `BAJAJ-AUTO`.
