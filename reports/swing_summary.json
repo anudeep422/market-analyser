@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-23T17:39+00:00",
+  "updated": "2026-12-24T17:30+00:00",
   "start": "2026-12-14",
   "closed_trades": 1,
-  "open_trades": 1,
+  "open_trades": 2,
   "win_rate": 0.0,
   "avg_net_pct": -6.136,
   "profit_factor": 0.0,
   "portfolio_closed_rupees": -970.13,
-  "portfolio_open_rupees": 1007.91,
+  "portfolio_open_rupees": 621.43,
   "expected": {
     "source": "10-year test 2016-2026",
     "profit_factor": 1.95,

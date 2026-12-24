@@ -12,3 +12,4 @@ date,symbol,side,entry_time,entry,exit_time,exit,shares,net_pct,net_rupees,note
 2026-12-21,ONGC,SHORT,10:10,216.31,11:10,217.08,369,-0.456,-363.97,paper trade
 2026-12-22,BHARTIARTL,SHORT,09:55,1995.0,14:30,1977.5,40,0.7772,620.21,paper trade
 2026-12-23,DRREDDY,LONG,09:50,1349.6,12:35,1334.0,59,-1.2559,-1000.03,paper trade
+2026-12-24,BHARTIARTL,SHORT,09:50,1951.1,15:15,1935.0,41,0.7252,580.12,paper trade
