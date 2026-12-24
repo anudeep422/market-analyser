@@ -2379,6 +2379,26 @@ def page_balanced_intraday():
             mime="text/csv",
             key=f"mprx_signal_csv_{symbol}_{last_day}",
         )
+        st.caption("Publishing writes this research feed to the repository's separate data branch. That branch is public because this repository is public.")
+        if st.button("Publish these signals to TradeTested feed", key=f"publish_mprx_{symbol}_{last_day}",
+                     disabled=not STORE.configured()):
+            try:
+                feed_path = "mprx/signals.json"
+                existing_text, _ = STORE.read_file(feed_path)
+                existing = json.loads(existing_text) if existing_text else {}
+                existing_rows = existing.get("signals", []) if isinstance(existing, dict) else []
+                by_id = {str(row.get("signal_id")): row for row in existing_rows
+                         if isinstance(row, dict) and row.get("signal_id")}
+                for row in export_rows:
+                    by_id[str(row["signal_id"])] = row
+                merged_rows = sorted(by_id.values(), key=lambda row: str(row.get("signal_time", "")))[-500:]
+                STORE.write_file(feed_path, MPRXEXP.export_json(merged_rows),
+                                 f"Publish MPR-X research signals for {symbol}")
+                st.success(f"Published {len(export_rows)} current-session signal record(s). TradeTested will display them after its next site build.")
+            except Exception as exc:
+                st.error(f"Could not publish the MPR-X feed: {exc}")
+        if not STORE.configured():
+            st.info("Publishing is disabled until GitHub storage is configured in Streamlit Secrets. No signal data has been published.")
     else:
         st.caption("No completed Balanced Intraday BUY signals with a valid ATR are available for export in the loaded session.")
     c = st.columns(5)
