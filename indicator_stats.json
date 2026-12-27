@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-20T09:39:17+00:00",
+ "generated": "2026-12-27T10:37:40+00:00",
  "data_from": "2017-04-03",
- "data_to": "2026-12-18",
+ "data_to": "2026-12-24",
  "split": "2023-01-01",
  "cost_pct": 0.03,
  "timeframe": "5-minute, intraday",
@@ -12,33 +12,33 @@
    "rule": "Buy when RSI(14) rises back above 30, sell when it falls back below 70; exit when RSI reaches 50.",
    "plain": {
     "full": {
-     "trades": 2921,
+     "trades": 2925,
      "trades_per_day": 1.22,
-     "win_rate": 51.8,
-     "avg_net_pct": -0.0604,
-     "total_net_pct": -176.42,
-     "profit_factor": 0.593,
+     "win_rate": 51.7,
+     "avg_net_pct": -0.0605,
+     "total_net_pct": -177.1,
+     "profit_factor": 0.592,
      "max_dd_pct": -177.56,
      "losing_days_pct": 45.1
     },
     "test": {
-     "trades": 1159,
+     "trades": 1163,
      "trades_per_day": 1.18,
-     "win_rate": 51.2,
-     "avg_net_pct": -0.0544,
-     "total_net_pct": -63.0,
-     "profit_factor": 0.586,
+     "win_rate": 51.1,
+     "avg_net_pct": -0.0548,
+     "total_net_pct": -63.68,
+     "profit_factor": 0.584,
      "max_dd_pct": -64.29,
      "losing_days_pct": 45.4
     },
     "verdict": "Lost money",
     "test_net_by_cost": {
-     "0.00%": -28.23,
-     "0.03%": -63.0,
-     "0.05%": -86.18,
-     "0.08%": -120.95
+     "0.00%": -28.79,
+     "0.03%": -63.68,
+     "0.05%": -86.94,
+     "0.08%": -121.83
     },
-    "test_gross_profit_factor": 0.793,
+    "test_gross_profit_factor": 0.789,
     "by_year": {
      "2017": -11.34,
      "2018": -14.53,
@@ -49,38 +49,38 @@
      "2023": -20.89,
      "2024": -20.31,
      "2025": -8.85,
-     "2026": -12.95
+     "2026": -13.63
     }
    },
    "day_filter": {
     "full": {
-     "trades": 1384,
+     "trades": 1385,
      "trades_per_day": 0.58,
      "win_rate": 49.5,
      "avg_net_pct": -0.0738,
-     "total_net_pct": -102.18,
+     "total_net_pct": -102.17,
      "profit_factor": 0.503,
      "max_dd_pct": -102.75,
-     "losing_days_pct": 22.8
+     "losing_days_pct": 22.7
     },
     "test": {
-     "trades": 576,
+     "trades": 577,
      "trades_per_day": 0.59,
-     "win_rate": 49.1,
-     "avg_net_pct": -0.0581,
-     "total_net_pct": -33.44,
+     "win_rate": 49.2,
+     "avg_net_pct": -0.0579,
+     "total_net_pct": -33.43,
      "profit_factor": 0.536,
      "max_dd_pct": -34.04,
-     "losing_days_pct": 23.3
+     "losing_days_pct": 23.2
     },
     "verdict": "Lost money",
     "test_net_by_cost": {
-     "0.00%": -16.16,
-     "0.03%": -33.44,
-     "0.05%": -44.96,
-     "0.08%": -62.24
+     "0.00%": -16.12,
+     "0.03%": -33.43,
+     "0.05%": -44.97,
+     "0.08%": -62.28
     },
-    "test_gross_profit_factor": 0.746,
+    "test_gross_profit_factor": 0.747,
     "by_year": {
      "2017": -5.5,
      "2018": -8.87,
@@ -91,7 +91,7 @@
      "2023": -10.21,
      "2024": -10.22,
      "2025": -5.69,
-     "2026": -7.32
+     "2026": -7.31
     }
    }
   },
@@ -101,33 +101,33 @@
    "rule": "Long while MACD(12,26) is above its 9-period signal line, short while below.",
    "plain": {
     "full": {
-     "trades": 14071,
+     "trades": 14096,
      "trades_per_day": 5.86,
      "win_rate": 33.4,
      "avg_net_pct": -0.0265,
-     "total_net_pct": -372.83,
+     "total_net_pct": -373.66,
      "profit_factor": 0.761,
-     "max_dd_pct": -371.88,
+     "max_dd_pct": -372.71,
      "losing_days_pct": 62.7
     },
     "test": {
-     "trades": 5778,
+     "trades": 5803,
      "trades_per_day": 5.89,
      "win_rate": 32.6,
      "avg_net_pct": -0.0301,
-     "total_net_pct": -173.99,
+     "total_net_pct": -174.82,
      "profit_factor": 0.699,
-     "max_dd_pct": -175.4,
-     "losing_days_pct": 63.4
+     "max_dd_pct": -176.23,
+     "losing_days_pct": 63.5
     },
     "verdict": "Lost money",
     "test_net_by_cost": {
-     "0.00%": -0.65,
-     "0.03%": -173.99,
-     "0.05%": -289.55,
-     "0.08%": -462.89
+     "0.00%": -0.73,
+     "0.03%": -174.82,
+     "0.05%": -290.88,
+     "0.08%": -464.97
     },
-    "test_gross_profit_factor": 0.999,
+    "test_gross_profit_factor": 0.998,
     "by_year": {
      "2017": -24.67,
      "2018": -35.17,
@@ -138,38 +138,38 @@
      "2023": -37.97,
      "2024": -57.49,
      "2025": -48.69,
-     "2026": -29.84
+     "2026": -30.67
     }
    },
    "day_filter": {
     "full": {
-     "trades": 6894,
+     "trades": 6908,
      "trades_per_day": 2.87,
      "win_rate": 33.3,
-     "avg_net_pct": -0.0232,
-     "total_net_pct": -159.63,
-     "profit_factor": 0.772,
-     "max_dd_pct": -159.57,
+     "avg_net_pct": -0.0233,
+     "total_net_pct": -160.84,
+     "profit_factor": 0.771,
+     "max_dd_pct": -160.78,
      "losing_days_pct": 29.7
     },
     "test": {
-     "trades": 2893,
+     "trades": 2907,
      "trades_per_day": 2.95,
      "win_rate": 32.7,
-     "avg_net_pct": -0.0267,
-     "total_net_pct": -77.24,
-     "profit_factor": 0.715,
-     "max_dd_pct": -78.57,
-     "losing_days_pct": 31.8
+     "avg_net_pct": -0.027,
+     "total_net_pct": -78.45,
+     "profit_factor": 0.713,
+     "max_dd_pct": -79.77,
+     "losing_days_pct": 31.9
     },
     "verdict": "Lost money",
     "test_net_by_cost": {
-     "0.00%": 9.55,
-     "0.03%": -77.24,
-     "0.05%": -135.1,
-     "0.08%": -221.89
+     "0.00%": 8.76,
+     "0.03%": -78.45,
+     "0.05%": -136.59,
+     "0.08%": -223.8
     },
-    "test_gross_profit_factor": 1.044,
+    "test_gross_profit_factor": 1.041,
     "by_year": {
      "2017": -7.29,
      "2018": -22.79,
@@ -180,7 +180,7 @@
      "2023": -14.99,
      "2024": -26.97,
      "2025": -20.57,
-     "2026": -14.71
+     "2026": -15.91
     }
    }
   },
@@ -190,33 +190,33 @@
    "rule": "Long while EMA 9 is above EMA 21, short while below.",
    "plain": {
     "full": {
-     "trades": 8758,
+     "trades": 8767,
      "trades_per_day": 3.65,
      "win_rate": 33.1,
-     "avg_net_pct": -0.0101,
-     "total_net_pct": -88.45,
-     "profit_factor": 0.922,
+     "avg_net_pct": -0.01,
+     "total_net_pct": -87.44,
+     "profit_factor": 0.923,
      "max_dd_pct": -90.5,
-     "losing_days_pct": 54.6
+     "losing_days_pct": 54.5
     },
     "test": {
-     "trades": 3586,
-     "trades_per_day": 3.66,
-     "win_rate": 32.7,
-     "avg_net_pct": -0.0131,
-     "total_net_pct": -47.15,
-     "profit_factor": 0.885,
+     "trades": 3595,
+     "trades_per_day": 3.65,
+     "win_rate": 32.8,
+     "avg_net_pct": -0.0128,
+     "total_net_pct": -46.14,
+     "profit_factor": 0.887,
      "max_dd_pct": -48.78,
-     "losing_days_pct": 55.9
+     "losing_days_pct": 55.7
     },
     "verdict": "Lost money",
     "test_net_by_cost": {
-     "0.00%": 60.43,
-     "0.03%": -47.15,
-     "0.05%": -118.87,
-     "0.08%": -226.45
+     "0.00%": 61.71,
+     "0.03%": -46.14,
+     "0.05%": -118.04,
+     "0.08%": -225.89
     },
-    "test_gross_profit_factor": 1.179,
+    "test_gross_profit_factor": 1.182,
     "by_year": {
      "2017": -15.5,
      "2018": -6.86,
@@ -227,38 +227,38 @@
      "2023": -11.53,
      "2024": -18.82,
      "2025": -11.59,
-     "2026": -5.21
+     "2026": -4.2
     }
    },
    "day_filter": {
     "full": {
-     "trades": 4214,
-     "trades_per_day": 1.76,
+     "trades": 4220,
+     "trades_per_day": 1.75,
      "win_rate": 33.5,
      "avg_net_pct": -0.0046,
-     "total_net_pct": -19.36,
+     "total_net_pct": -19.27,
      "profit_factor": 0.961,
      "max_dd_pct": -32.78,
      "losing_days_pct": 25.8
     },
     "test": {
-     "trades": 1795,
+     "trades": 1801,
      "trades_per_day": 1.83,
      "win_rate": 33.0,
      "avg_net_pct": -0.0068,
-     "total_net_pct": -12.26,
-     "profit_factor": 0.934,
+     "total_net_pct": -12.18,
+     "profit_factor": 0.935,
      "max_dd_pct": -19.17,
      "losing_days_pct": 27.5
     },
     "verdict": "Lost money",
     "test_net_by_cost": {
-     "0.00%": 41.59,
-     "0.03%": -12.26,
-     "0.05%": -48.16,
-     "0.08%": -102.01
+     "0.00%": 41.85,
+     "0.03%": -12.18,
+     "0.05%": -48.2,
+     "0.08%": -102.23
     },
-    "test_gross_profit_factor": 1.275,
+    "test_gross_profit_factor": 1.276,
     "by_year": {
      "2017": -4.34,
      "2018": -4.07,
@@ -269,7 +269,7 @@
      "2023": -5.17,
      "2024": -5.24,
      "2025": -1.97,
-     "2026": 0.12
+     "2026": 0.2
     }
    }
   },
@@ -279,33 +279,33 @@
    "rule": "Long while Supertrend is up, short while it is down.",
    "plain": {
     "full": {
-     "trades": 6125,
+     "trades": 6132,
      "trades_per_day": 2.55,
      "win_rate": 39.6,
-     "avg_net_pct": -0.0016,
-     "total_net_pct": -10.03,
-     "profit_factor": 0.99,
+     "avg_net_pct": -0.0015,
+     "total_net_pct": -9.0,
+     "profit_factor": 0.991,
      "max_dd_pct": -45.47,
      "losing_days_pct": 51.9
     },
     "test": {
-     "trades": 2478,
-     "trades_per_day": 2.53,
+     "trades": 2485,
+     "trades_per_day": 2.52,
      "win_rate": 39.0,
-     "avg_net_pct": -0.0065,
-     "total_net_pct": -16.0,
-     "profit_factor": 0.954,
+     "avg_net_pct": -0.006,
+     "total_net_pct": -14.97,
+     "profit_factor": 0.957,
      "max_dd_pct": -26.52,
-     "losing_days_pct": 52.5
+     "losing_days_pct": 52.4
     },
     "verdict": "Break-even",
     "test_net_by_cost": {
-     "0.00%": 58.34,
-     "0.03%": -16.0,
-     "0.05%": -65.56,
-     "0.08%": -139.9
+     "0.00%": 59.58,
+     "0.03%": -14.97,
+     "0.05%": -64.67,
+     "0.08%": -139.22
     },
-    "test_gross_profit_factor": 1.193,
+    "test_gross_profit_factor": 1.196,
     "by_year": {
      "2017": -7.5,
      "2018": 0.85,
@@ -316,38 +316,38 @@
      "2023": -8.03,
      "2024": 0.39,
      "2025": -14.6,
-     "2026": 6.23
+     "2026": 7.26
     }
    },
    "day_filter": {
     "full": {
-     "trades": 2925,
+     "trades": 2929,
      "trades_per_day": 1.22,
-     "win_rate": 40.9,
-     "avg_net_pct": 0.0078,
-     "total_net_pct": 22.77,
-     "profit_factor": 1.055,
+     "win_rate": 40.8,
+     "avg_net_pct": 0.0077,
+     "total_net_pct": 22.61,
+     "profit_factor": 1.054,
      "max_dd_pct": -11.54,
      "losing_days_pct": 24.4
     },
     "test": {
-     "trades": 1228,
+     "trades": 1232,
      "trades_per_day": 1.25,
-     "win_rate": 40.0,
-     "avg_net_pct": 0.0006,
-     "total_net_pct": 0.76,
-     "profit_factor": 1.005,
+     "win_rate": 39.9,
+     "avg_net_pct": 0.0005,
+     "total_net_pct": 0.6,
+     "profit_factor": 1.004,
      "max_dd_pct": -9.73,
      "losing_days_pct": 25.8
     },
     "verdict": "Break-even",
     "test_net_by_cost": {
-     "0.00%": 37.6,
-     "0.03%": 0.76,
-     "0.05%": -23.8,
-     "0.08%": -60.64
+     "0.00%": 37.56,
+     "0.03%": 0.6,
+     "0.05%": -24.04,
+     "0.08%": -61.0
     },
-    "test_gross_profit_factor": 1.279,
+    "test_gross_profit_factor": 1.278,
     "by_year": {
      "2017": -2.01,
      "2018": 3.88,
@@ -358,7 +358,7 @@
      "2023": 1.57,
      "2024": 1.59,
      "2025": -4.35,
-     "2026": 1.94
+     "2026": 1.78
     }
    }
   },
@@ -368,33 +368,33 @@
    "rule": "Buy a close below the lower band, sell a close above the upper band; exit at the middle band.",
    "plain": {
     "full": {
-     "trades": 6847,
+     "trades": 6859,
      "trades_per_day": 2.85,
      "win_rate": 54.1,
-     "avg_net_pct": -0.0466,
-     "total_net_pct": -319.22,
-     "profit_factor": 0.633,
+     "avg_net_pct": -0.0467,
+     "total_net_pct": -319.98,
+     "profit_factor": 0.632,
      "max_dd_pct": -320.23,
      "losing_days_pct": 58.1
     },
     "test": {
-     "trades": 2789,
+     "trades": 2801,
      "trades_per_day": 2.84,
-     "win_rate": 54.1,
-     "avg_net_pct": -0.0413,
-     "total_net_pct": -115.21,
-     "profit_factor": 0.625,
+     "win_rate": 54.0,
+     "avg_net_pct": -0.0414,
+     "total_net_pct": -115.97,
+     "profit_factor": 0.624,
      "max_dd_pct": -116.69,
-     "losing_days_pct": 59.0
+     "losing_days_pct": 59.1
     },
     "verdict": "Lost money",
     "test_net_by_cost": {
-     "0.00%": -31.54,
-     "0.03%": -115.21,
-     "0.05%": -170.99,
-     "0.08%": -254.66
+     "0.00%": -31.94,
+     "0.03%": -115.97,
+     "0.05%": -171.99,
+     "0.08%": -256.02
     },
-    "test_gross_profit_factor": 0.884,
+    "test_gross_profit_factor": 0.883,
     "by_year": {
      "2017": -20.46,
      "2018": -31.07,
@@ -405,38 +405,38 @@
      "2023": -30.51,
      "2024": -26.91,
      "2025": -19.27,
-     "2026": -38.52
+     "2026": -39.28
     }
    },
    "day_filter": {
     "full": {
-     "trades": 3375,
+     "trades": 3382,
      "trades_per_day": 1.41,
      "win_rate": 52.6,
-     "avg_net_pct": -0.0558,
-     "total_net_pct": -188.2,
-     "profit_factor": 0.549,
+     "avg_net_pct": -0.0556,
+     "total_net_pct": -188.09,
+     "profit_factor": 0.55,
      "max_dd_pct": -189.62,
      "losing_days_pct": 30.1
     },
     "test": {
-     "trades": 1421,
+     "trades": 1428,
      "trades_per_day": 1.45,
-     "win_rate": 52.4,
-     "avg_net_pct": -0.046,
-     "total_net_pct": -65.39,
-     "profit_factor": 0.571,
+     "win_rate": 52.5,
+     "avg_net_pct": -0.0457,
+     "total_net_pct": -65.28,
+     "profit_factor": 0.572,
      "max_dd_pct": -66.36,
      "losing_days_pct": 30.5
     },
     "verdict": "Lost money",
     "test_net_by_cost": {
-     "0.00%": -22.76,
-     "0.03%": -65.39,
-     "0.05%": -93.81,
-     "0.08%": -136.44
+     "0.00%": -22.44,
+     "0.03%": -65.28,
+     "0.05%": -93.84,
+     "0.08%": -136.68
     },
-    "test_gross_profit_factor": 0.83,
+    "test_gross_profit_factor": 0.832,
     "by_year": {
      "2017": -6.65,
      "2018": -14.55,
@@ -447,7 +447,7 @@
      "2023": -18.57,
      "2024": -15.58,
      "2025": -13.12,
-     "2026": -18.12
+     "2026": -18.02
     }
    }
   },
@@ -457,33 +457,33 @@
    "rule": "Buy when %K(14) rises back above 20, sell when it falls back below 80; exit at 50.",
    "plain": {
     "full": {
-     "trades": 8635,
+     "trades": 8650,
      "trades_per_day": 3.6,
      "win_rate": 49.4,
-     "avg_net_pct": -0.0404,
-     "total_net_pct": -349.2,
-     "profit_factor": 0.528,
+     "avg_net_pct": -0.0403,
+     "total_net_pct": -348.82,
+     "profit_factor": 0.529,
      "max_dd_pct": -349.42,
-     "losing_days_pct": 64.3
+     "losing_days_pct": 64.2
     },
     "test": {
-     "trades": 3463,
+     "trades": 3478,
      "trades_per_day": 3.53,
-     "win_rate": 47.5,
-     "avg_net_pct": -0.04,
-     "total_net_pct": -138.6,
-     "profit_factor": 0.484,
+     "win_rate": 47.6,
+     "avg_net_pct": -0.0397,
+     "total_net_pct": -138.21,
+     "profit_factor": 0.487,
      "max_dd_pct": -139.07,
-     "losing_days_pct": 66.3
+     "losing_days_pct": 66.1
     },
     "verdict": "Lost money",
     "test_net_by_cost": {
-     "0.00%": -34.71,
-     "0.03%": -138.6,
-     "0.05%": -207.86,
-     "0.08%": -311.75
+     "0.00%": -33.87,
+     "0.03%": -138.21,
+     "0.05%": -207.77,
+     "0.08%": -312.11
     },
-    "test_gross_profit_factor": 0.844,
+    "test_gross_profit_factor": 0.848,
     "by_year": {
      "2017": -21.15,
      "2018": -35.66,
@@ -494,38 +494,38 @@
      "2023": -37.63,
      "2024": -37.25,
      "2025": -31.77,
-     "2026": -31.94
+     "2026": -31.56
     }
    },
    "day_filter": {
     "full": {
-     "trades": 4131,
+     "trades": 4138,
      "trades_per_day": 1.72,
      "win_rate": 48.4,
-     "avg_net_pct": -0.0428,
-     "total_net_pct": -176.92,
-     "profit_factor": 0.48,
+     "avg_net_pct": -0.0427,
+     "total_net_pct": -176.68,
+     "profit_factor": 0.481,
      "max_dd_pct": -176.99,
-     "losing_days_pct": 32.3
+     "losing_days_pct": 32.2
     },
     "test": {
-     "trades": 1707,
+     "trades": 1714,
      "trades_per_day": 1.74,
-     "win_rate": 47.3,
-     "avg_net_pct": -0.0386,
-     "total_net_pct": -65.83,
-     "profit_factor": 0.467,
+     "win_rate": 47.4,
+     "avg_net_pct": -0.0383,
+     "total_net_pct": -65.6,
+     "profit_factor": 0.469,
      "max_dd_pct": -65.39,
-     "losing_days_pct": 33.4
+     "losing_days_pct": 33.3
     },
     "verdict": "Lost money",
     "test_net_by_cost": {
-     "0.00%": -14.62,
-     "0.03%": -65.83,
-     "0.05%": -99.97,
-     "0.08%": -151.18
+     "0.00%": -14.18,
+     "0.03%": -65.6,
+     "0.05%": -99.88,
+     "0.08%": -151.3
     },
-    "test_gross_profit_factor": 0.854,
+    "test_gross_profit_factor": 0.859,
     "by_year": {
      "2017": -6.25,
      "2018": -16.92,
@@ -536,7 +536,7 @@
      "2023": -20.74,
      "2024": -17.06,
      "2025": -14.42,
-     "2026": -13.61
+     "2026": -13.38
     }
    }
   },
@@ -546,31 +546,31 @@
    "rule": "First close above the 09:15\u201309:45 high = long, below the low = short; one trade a day, stop at the other side.",
    "plain": {
     "full": {
-     "trades": 2330,
+     "trades": 2334,
      "trades_per_day": 0.97,
      "win_rate": 48.8,
-     "avg_net_pct": 0.009,
-     "total_net_pct": 20.9,
+     "avg_net_pct": 0.0089,
+     "total_net_pct": 20.82,
      "profit_factor": 1.043,
      "max_dd_pct": -19.1,
      "losing_days_pct": 49.7
     },
     "test": {
-     "trades": 940,
+     "trades": 944,
      "trades_per_day": 0.96,
      "win_rate": 48.8,
-     "avg_net_pct": -0.0036,
-     "total_net_pct": -3.38,
+     "avg_net_pct": -0.0037,
+     "total_net_pct": -3.46,
      "profit_factor": 0.98,
      "max_dd_pct": -19.1,
      "losing_days_pct": 49.0
     },
     "verdict": "Break-even",
     "test_net_by_cost": {
-     "0.00%": 24.82,
-     "0.03%": -3.38,
-     "0.05%": -22.18,
-     "0.08%": -50.38
+     "0.00%": 24.86,
+     "0.03%": -3.46,
+     "0.05%": -22.34,
+     "0.08%": -50.66
     },
     "test_gross_profit_factor": 1.16,
     "by_year": {
@@ -583,38 +583,38 @@
      "2023": -5.89,
      "2024": 5.58,
      "2025": -3.35,
-     "2026": 0.28
+     "2026": 0.2
     }
    },
    "day_filter": {
     "full": {
-     "trades": 1141,
+     "trades": 1143,
      "trades_per_day": 0.48,
      "win_rate": 48.2,
-     "avg_net_pct": 0.0177,
-     "total_net_pct": 20.22,
+     "avg_net_pct": 0.0176,
+     "total_net_pct": 20.15,
      "profit_factor": 1.094,
      "max_dd_pct": -13.64,
      "losing_days_pct": 24.6
     },
     "test": {
-     "trades": 473,
+     "trades": 475,
      "trades_per_day": 0.48,
      "win_rate": 46.5,
-     "avg_net_pct": -0.0092,
-     "total_net_pct": -4.34,
+     "avg_net_pct": -0.0093,
+     "total_net_pct": -4.42,
      "profit_factor": 0.945,
      "max_dd_pct": -13.64,
      "losing_days_pct": 25.8
     },
     "verdict": "Lost money",
     "test_net_by_cost": {
-     "0.00%": 9.85,
-     "0.03%": -4.34,
-     "0.05%": -13.8,
-     "0.08%": -27.99
+     "0.00%": 9.83,
+     "0.03%": -4.42,
+     "0.05%": -13.92,
+     "0.08%": -28.17
     },
-    "test_gross_profit_factor": 1.136,
+    "test_gross_profit_factor": 1.135,
     "by_year": {
      "2017": -1.13,
      "2018": 4.19,
@@ -625,7 +625,7 @@
      "2023": -0.39,
      "2024": 4.83,
      "2025": -5.26,
-     "2026": -3.52
+     "2026": -3.6
     }
    }
   },
@@ -635,33 +635,33 @@
    "rule": "Long while price is above the session average price, short while below.",
    "plain": {
     "full": {
-     "trades": 19775,
-     "trades_per_day": 8.24,
+     "trades": 19796,
+     "trades_per_day": 8.23,
      "win_rate": 20.2,
      "avg_net_pct": -0.0185,
-     "total_net_pct": -366.26,
+     "total_net_pct": -366.25,
      "profit_factor": 0.77,
      "max_dd_pct": -366.57,
-     "losing_days_pct": 61.1
+     "losing_days_pct": 61.0
     },
     "test": {
-     "trades": 7697,
-     "trades_per_day": 7.85,
+     "trades": 7718,
+     "trades_per_day": 7.84,
      "win_rate": 20.2,
-     "avg_net_pct": -0.0228,
-     "total_net_pct": -175.13,
+     "avg_net_pct": -0.0227,
+     "total_net_pct": -175.12,
      "profit_factor": 0.702,
      "max_dd_pct": -174.86,
-     "losing_days_pct": 61.1
+     "losing_days_pct": 61.0
     },
     "verdict": "Lost money",
     "test_net_by_cost": {
-     "0.00%": 55.78,
-     "0.03%": -175.13,
-     "0.05%": -329.07,
-     "0.08%": -559.98
+     "0.00%": 56.42,
+     "0.03%": -175.12,
+     "0.05%": -329.48,
+     "0.08%": -561.02
     },
-    "test_gross_profit_factor": 1.137,
+    "test_gross_profit_factor": 1.138,
     "by_year": {
      "2017": -44.53,
      "2018": -46.49,
@@ -672,38 +672,38 @@
      "2023": -44.29,
      "2024": -44.48,
      "2025": -55.34,
-     "2026": -31.02
+     "2026": -31.01
     }
    },
    "day_filter": {
     "full": {
-     "trades": 9377,
-     "trades_per_day": 3.91,
+     "trades": 9387,
+     "trades_per_day": 3.9,
      "win_rate": 20.6,
      "avg_net_pct": -0.0148,
-     "total_net_pct": -138.79,
-     "profit_factor": 0.8,
-     "max_dd_pct": -138.82,
+     "total_net_pct": -139.19,
+     "profit_factor": 0.799,
+     "max_dd_pct": -139.21,
      "losing_days_pct": 28.5
     },
     "test": {
-     "trades": 3782,
-     "trades_per_day": 3.86,
+     "trades": 3792,
+     "trades_per_day": 3.85,
      "win_rate": 20.5,
      "avg_net_pct": -0.0182,
-     "total_net_pct": -68.65,
-     "profit_factor": 0.74,
-     "max_dd_pct": -69.02,
-     "losing_days_pct": 29.0
+     "total_net_pct": -69.05,
+     "profit_factor": 0.739,
+     "max_dd_pct": -69.41,
+     "losing_days_pct": 28.9
     },
     "verdict": "Lost money",
     "test_net_by_cost": {
-     "0.00%": 44.81,
-     "0.03%": -68.65,
-     "0.05%": -144.29,
-     "0.08%": -257.75
+     "0.00%": 44.71,
+     "0.03%": -69.05,
+     "0.05%": -144.89,
+     "0.08%": -258.65
     },
-    "test_gross_profit_factor": 1.254,
+    "test_gross_profit_factor": 1.252,
     "by_year": {
      "2017": -9.98,
      "2018": -19.47,
@@ -714,7 +714,7 @@
      "2023": -19.26,
      "2024": -12.88,
      "2025": -23.8,
-     "2026": -12.71
+     "2026": -13.11
     }
    }
   },
@@ -724,33 +724,33 @@
    "rule": "Long while the Heikin Ashi candle is green, short while red.",
    "plain": {
     "full": {
-     "trades": 43586,
+     "trades": 43654,
      "trades_per_day": 18.15,
      "win_rate": 25.6,
      "avg_net_pct": -0.0299,
-     "total_net_pct": -1301.74,
+     "total_net_pct": -1303.54,
      "profit_factor": 0.562,
-     "max_dd_pct": -1300.94,
+     "max_dd_pct": -1302.74,
      "losing_days_pct": 82.6
     },
     "test": {
-     "trades": 17662,
+     "trades": 17730,
      "trades_per_day": 18.0,
      "win_rate": 24.5,
      "avg_net_pct": -0.0311,
-     "total_net_pct": -548.77,
+     "total_net_pct": -550.57,
      "profit_factor": 0.508,
-     "max_dd_pct": -547.71,
+     "max_dd_pct": -549.51,
      "losing_days_pct": 84.4
     },
     "verdict": "Lost money",
     "test_net_by_cost": {
-     "0.00%": -18.91,
-     "0.03%": -548.77,
-     "0.05%": -902.01,
-     "0.08%": -1431.87
+     "0.00%": -18.67,
+     "0.03%": -550.57,
+     "0.05%": -905.17,
+     "0.08%": -1437.07
     },
-    "test_gross_profit_factor": 0.974,
+    "test_gross_profit_factor": 0.975,
     "by_year": {
      "2017": -107.57,
      "2018": -126.57,
@@ -761,36 +761,36 @@
      "2023": -138.94,
      "2024": -146.04,
      "2025": -138.27,
-     "2026": -125.52
+     "2026": -127.32
     }
    },
    "day_filter": {
     "full": {
-     "trades": 21348,
+     "trades": 21389,
      "trades_per_day": 8.89,
-     "win_rate": 24.8,
+     "win_rate": 24.7,
      "avg_net_pct": -0.0297,
-     "total_net_pct": -634.4,
-     "profit_factor": 0.533,
-     "max_dd_pct": -633.9,
+     "total_net_pct": -635.9,
+     "profit_factor": 0.532,
+     "max_dd_pct": -635.4,
      "losing_days_pct": 40.3
     },
     "test": {
-     "trades": 8856,
+     "trades": 8897,
      "trades_per_day": 9.03,
      "win_rate": 23.9,
      "avg_net_pct": -0.0303,
-     "total_net_pct": -267.91,
-     "profit_factor": 0.492,
-     "max_dd_pct": -267.63,
+     "total_net_pct": -269.41,
+     "profit_factor": 0.491,
+     "max_dd_pct": -269.14,
      "losing_days_pct": 41.8
     },
     "verdict": "Lost money",
     "test_net_by_cost": {
-     "0.00%": -2.23,
-     "0.03%": -267.91,
-     "0.05%": -445.03,
-     "0.08%": -710.71
+     "0.00%": -2.5,
+     "0.03%": -269.41,
+     "0.05%": -447.35,
+     "0.08%": -714.26
     },
     "test_gross_profit_factor": 0.993,
     "by_year": {
@@ -803,7 +803,7 @@
      "2023": -70.5,
      "2024": -71.96,
      "2025": -70.01,
-     "2026": -55.45
+     "2026": -56.95
     }
    }
   }
@@ -819,8 +819,8 @@
    "2023+": {
     "narrow_avg_range_pct": 0.875,
     "wide_avg_range_pct": 0.994,
-    "narrow_one_way_pct": 35.5,
-    "wide_one_way_pct": 36.6
+    "narrow_one_way_pct": 35.6,
+    "wide_one_way_pct": 36.7
    }
   },
   "signals": {
@@ -833,10 +833,10 @@
      "random_beat_cpr_pct": 12.3
     },
     "2023+": {
-     "all_days_pf": 1.179,
-     "narrow_cpr_pf": 1.275,
-     "random_half_median_pf": 1.176,
-     "random_beat_cpr_pct": 5.0
+     "all_days_pf": 1.182,
+     "narrow_cpr_pf": 1.276,
+     "random_half_median_pf": 1.179,
+     "random_beat_cpr_pct": 5.7
     }
    },
    "supertrend": {
@@ -844,14 +844,14 @@
     "2017-22": {
      "all_days_pf": 1.205,
      "narrow_cpr_pf": 1.315,
-     "random_half_median_pf": 1.2,
-     "random_beat_cpr_pct": 5.7
+     "random_half_median_pf": 1.203,
+     "random_beat_cpr_pct": 4.7
     },
     "2023+": {
-     "all_days_pf": 1.193,
-     "narrow_cpr_pf": 1.279,
-     "random_half_median_pf": 1.202,
-     "random_beat_cpr_pct": 13.0
+     "all_days_pf": 1.196,
+     "narrow_cpr_pf": 1.278,
+     "random_half_median_pf": 1.196,
+     "random_beat_cpr_pct": 11.3
     }
    },
    "vwap": {
@@ -859,14 +859,14 @@
     "2017-22": {
      "all_days_pf": 1.237,
      "narrow_cpr_pf": 1.327,
-     "random_half_median_pf": 1.232,
-     "random_beat_cpr_pct": 2.3
+     "random_half_median_pf": 1.235,
+     "random_beat_cpr_pct": 1.7
     },
     "2023+": {
-     "all_days_pf": 1.137,
-     "narrow_cpr_pf": 1.254,
-     "random_half_median_pf": 1.138,
-     "random_beat_cpr_pct": 1.7
+     "all_days_pf": 1.138,
+     "narrow_cpr_pf": 1.252,
+     "random_half_median_pf": 1.135,
+     "random_beat_cpr_pct": 0.7
     }
    },
    "orb": {
@@ -874,14 +874,14 @@
     "2017-22": {
      "all_days_pf": 1.224,
      "narrow_cpr_pf": 1.356,
-     "random_half_median_pf": 1.212,
-     "random_beat_cpr_pct": 9.7
+     "random_half_median_pf": 1.214,
+     "random_beat_cpr_pct": 9.3
     },
     "2023+": {
      "all_days_pf": 1.16,
-     "narrow_cpr_pf": 1.136,
-     "random_half_median_pf": 1.166,
-     "random_beat_cpr_pct": 62.7
+     "narrow_cpr_pf": 1.135,
+     "random_half_median_pf": 1.147,
+     "random_beat_cpr_pct": 56.3
     }
    }
   }
