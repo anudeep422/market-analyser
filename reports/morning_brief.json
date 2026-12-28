@@ -1,5 +1,5 @@
 {
-  "made_at": "2026-12-28 16:37",
+  "made_at": "2026-12-28 17:51",
   "date": "2026-12-28",
   "cues": [
     {
@@ -53,16 +53,16 @@
     {
       "name": "Brent crude oil",
       "symbol": "BZ=F",
-      "last": 88.3,
-      "change_pct": -2.75,
+      "last": 88.38,
+      "change_pct": -2.67,
       "as_of": "2026-12-28",
       "effect": "positive"
     },
     {
       "name": "US dollar index",
       "symbol": "DX-Y.NYB",
-      "last": 106.33,
-      "change_pct": 0.26,
+      "last": 106.43,
+      "change_pct": 0.35,
       "as_of": "2026-12-28",
       "effect": "negative"
     },
@@ -85,8 +85,8 @@
     {
       "name": "Gold",
       "symbol": "GC=F",
-      "last": 3614.9,
-      "change_pct": -0.87,
+      "last": 3608.4,
+      "change_pct": -1.05,
       "as_of": "2026-12-28",
       "effect": "neutral"
     },
@@ -102,132 +102,132 @@
   "news": {
     "India": [
       {
-        "title": "Indian Stock Markets Rebound: Sensex Climbs 340 Pts, Nifty Up",
-        "source": "Rediff MoneyWiz",
-        "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPUkl5Zk9VQzg2TTN3R3JCRkNjMWk0MkRHcGZGNjlfdW5LZ2dLZDV5YWswWFhEN0ptUHo2c2xPVTRqU3Uxb3ZXRUx5NVk3QmZMdFhhLUYzVmxWYlExLWJmb0RFc2hJbElYNkpnX29GTzFoSERXVC0yM3JUVmRBWVNXbWdMR05janV4ZTlVM1B4OXI3aWJxbzN2bmpNXy1aWjNBYkRKR2tqV3FYbE5mRW1QUNIBtgFBVV95cUxQTExBUXhENkktd3l1VThKWnJqNnJqNzlvbk42UXhHSUVFS0ltMUNuWHJWLXBybW0xVGYxQUEzNUMyZmcwOE9zVThmS2w3S3Z6eThQRjlxaEZ4ZDJjVHpacEJZcnVadzBHcThLZ3pQMzZFUzNuQmN1Y01hMEY3QUd4WWtENE15bHFzX3Vyb042SVRYT2ZnZ0pCa1c2VEVtcDY5UHRRQ1FrUGVQampNd3VSTGtWQXZvQQ?oc=5",
-        "time": "28 Dec 16:24",
+        "title": "Indian stock market bounces back! Sensex jumps 340 points, Nifty gains 110",
+        "source": "Indiablooms",
+        "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQb0NOa3h6emJuYmF0Qm5nNTNaTjZhQ3JuMFZJb0wxaERCdHFWTlJlbkV6WjRPNnNtMkJfMUJsenhvU0dDWHRMOUwtZVRTMDNqNHFKYV9uY1VKR1dBN2ctdEFwTlc3NFRIOEZGUnhwM1o1Z0wyNkszSlo5MWJEVEdoc3pVa0xRS2hBdzRmNEtGajBLNXlSeVZNTTZYSEZRZWlQelcwdlpsT2V6bmFrb3lIdlU4Tm1Kc0E?oc=5",
+        "time": "28 Dec 17:43",
         "mood": "positive",
-        "score": 1
+        "score": 3
+      },
+      {
+        "title": "Sensex climbs 340 points as bank stock buying lifts Nifty to 25,390.65",
+        "source": "PrimeXBT",
+        "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQX3I4VGFaRG1PWEI2aUdqODlIa3NZazFMdmtTcDNyWHREb0JoX2dYbFhQdUFHTTRGMFpUOEw0a25XLUdiZ0VONG1TNDQ4UEUxcG5pVFphb1h0WWF1bEZuR3U0N0EyQkxfb0ZpaXdQUTY5LTc2TUxNX3ZxWVR6N0Q0VDFTb1U0S1NWdmI0SlpuXzdwRHI2OG9nN0ktakw?oc=5",
+        "time": "28 Dec 17:32",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
+        "title": "India Nifty Looks to Beat Odds for 11th Straight Year of Gains",
+        "source": "Bloomberg.com",
+        "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQcjJycXZIMFlpRlNjcldQNzhGS0Z2dmJpWkNpWXUxa0FtODlIbXdXajJQd2syOWpiOWYzX0RMT2NiaVhwSDlfVk5SQ0FuQU8zazJudnJoVjNBU1Jvck9zNGEyTnJCYS1rN3UzbXZSQm9JVUxBVUhCZURORGNSR1hUSFZ0UldfUDMtMVhIX3VfakhaY2dRa1RnOFM1NzlHUC1QNm1JaTB2aE43ekY0eU9qNThSYW9LWUJGV2xB?oc=5",
+        "time": "28 Dec 17:15",
+        "mood": "positive",
+        "score": 2
       },
       {
         "title": "Sensex jumps 340 points, Nifty closes above 25,390 as banking, realty stocks rally",
-        "source": "DD News",
-        "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOallqNm94dUZ4QlQ1eTRlYnlGLXNhcTRMci1IbXpVUmlaRHkzTzdnTVhMYjlKc0JqcEV0WWRPM2dGVXY5Z1Bfc3lfaFRWYl8yMzBpRldhUTlibXJabTByM0xSUnplNnhsWndSRU1ra2gwUEZxX2JuY1QyY2FDaHl4Qkw2em5XMmVJd18tUW92Zmhjd3pKN0VPMUtLb1ZCbXNLeXp1S3U5OTQ?oc=5",
-        "time": "28 Dec 16:21",
+        "source": "IBTimes India",
+        "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOdWZHcmYxWHNpa3FBOEcxZElhRHRNajlRNHIzMG5hLVJTQXlhVkNpZWRpYmtWZlJTRTFzSHFZLXQ0T295R3Vqb0JnTFI1LTJnVVlKa2hHeVl2MmpOaDZ0bzRTYjFzRUsweFhTSDc1SEdSY0pzZFNKdy1vV01SWU5UR1FBRjByTFhfWDVKaHBVN0lkRkFJZV85OEhOc0JMNVZlc21HVHFWSDVFLU1nVlE?oc=5",
+        "time": "28 Dec 17:13",
         "mood": "positive",
         "score": 2
       },
       {
-        "title": "Sensex gains 340 points, Nifty ends above 25,390 as markets recover from early losses",
-        "source": "Public TV English",
-        "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQdDBMN25kV2FuX1NfRnpNMXg0djUybGRLZnM3QzRmTXhRQVkyQ1FfTGYzZTBpaXNHcElhaE5SSE80Y2d1WElNYzdZU2tvOGp2ZWV1VDJVeDR3d0NnSFVmNHFsTjVZNnY2MXhUaDlMampzZlU0UnJwZWI2Mk5qamY5dEhYcWFwQWE0Q25TVG1LeHRYMTNtNjdKS1JYN1B5eVZBV2VrTDFob0QxQjIzSEFtZGRR?oc=5",
-        "time": "28 Dec 16:16",
-        "mood": "positive",
-        "score": 2
+        "title": "Technical View: Key resistance for Nifty lies at 25,600 with support at 25,200, say analysts",
+        "source": "Moneycontrol.com",
+        "link": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxPenZLYW1DdTlQM0Vxblg5YVQ5a3V3SFRUb2pjbGJpR2NkeHBzRkF4cS1xd0JDVWZPRmt1UlcyaFZFNUZEd2licjR1ZHZIVEdfalhickxsQWg1NkpNNkM5RnhoWTlfMWNYa042ZWUtYVgtY0JkbU5GaGl1OUV0d20wOVhJOVZkSTJINmdBTjZ4V0Jnb0xqdnduV2lGNjluWTZjanhmRTByZGozVUJyeVRxYllsMVcyQ2p3SnhQdWQ1MXg2Z0FnZE1XMDFLMU1SbkxraTlMdktvanU0akFTbGhvX1dycm5Ma081TzdB0gHwAUFVX3lxTE9KZFdkcU1nUU1JbWNVM1hxcU5xb1pId0dnNzFaQWVpelk5MjVacTRqZFR2UEVTS1ptdzJqQU1TQ05sbnFtQzY1US1jX0liMkJSMTB1bF9lWTEwV3pENG9tU05mU2poQmNjdVIwQ3dMdmdJanFEajR1bzdvQjNabTh3alc2ZU91eUxCOEI5V28xRk5YTDZRbEk4eXY3ckZWU0dXRUdoX0lCOHVScmE1TnY3YW4yb0xXMDNEdUU5WUtKSHFOZjdyZ0JYaFVzZ1VuWlNVMzdYUnBjc3ZEc0tiLXlhbEdkX0JxeHVkSThRc0JiRA?oc=5",
+        "time": "28 Dec 17:01",
+        "mood": "neutral",
+        "score": 0
       },
       {
-        "title": "Sensex climbs 339.88 points; Nifty rises 110.25 points",
-        "source": "Telegraph India",
-        "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQbm56dEhJRmQ3NWhoN3NJRnFLcUN0ZGo5MEEybUx4Q2xlcDViTjV3c3FRaHdsZGd3d0pfOExGYmZubEliVl9fS1RpTlhndFVVYmNtYjJWUFdfdHlJZGgyVmNyTUt2Nlk1NmJVZ21wRE1lZFRaQUFPRDI5QmpEU3BvUzRXX29xQXplbUE0OVRzRkRnSDBhWGZFazhEYmxkdXRMYmlpQUZsS0rSAa4BQVVfeXFMTUVWTjY4QnRlQzRsWkFYNDEtaDFMR0Y0VzdPZzdjeGNnLTV1QWFINXNqZ1VKNUxFWjBpZm8tTFcxcC1hSmc3MnhRRmlsZlMtX2JCOVZrakNYZVZLY001TGVmbE1DaFRFMTR4SVo5eE9OSHVuUE5Ja2NrNHdjUEtoUTVHM0VEajdIWHNobF9PNlNpem5USWF5RWlpcFdJNkNuVlpJQVlveDM5T0pnQVh3?oc=5",
-        "time": "28 Dec 16:15",
-        "mood": "positive",
-        "score": 1
+        "title": "Sensex climbs 340 points in volatile session",
+        "source": "Rediff.com",
+        "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQUUNGeXZ3YmNwMlNKWnQyYnVVWUVWdUxJS0NiRzY5RGJsZHBKdzliTUJadTF1MjJLY1I5MzZ4TjZvNWh1YkRCa0tyYURJdk5HM3BVLWRpZXJoaGsyRkVSYzJxb3lzcy0wV3Y1YjhxcTg4bXpub3pTX2hwMWtwQzNxQ1lBZnZ3SFlDa0hjRmdrS3ljRjlBVW00M3o5VnZtUk5wUmZmdDJEQkZZV21TN24tWHBtNTZFZ0xWVllYdjNpVkM3NGNoVTBv?oc=5",
+        "time": "28 Dec 17:00",
+        "mood": "neutral",
+        "score": 0
       },
       {
-        "title": "Closing Bell: Nifty Gains 110 Points, Sensex Rises 340 Points; IT, Realty and Banking Stocks Lead Rally",
-        "source": "Dalal Street Investment Journal",
-        "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxPWG51ZGdnTV9zeGxfdjJHWXNxQTlPUG5XX1ZjdWlpdDRGbGJLWjBDbzh1dnlpbENHRXcydUVIV1E0Y09SWHdoMHR2SU9Gb0p0aW9IOVZIVGpRQnhQbzQzbXVodTBTOHBrdG5fUFVVa3lKdVVfNFItM2VOTl8yWnVVdnpIY2pwYjF1X0Z1b1FQR1NMY3JMYm5hM01DYTNGNzhaZzBrRFMzNXVwa2VfQ0lQLWdocV9rNnlDak12d0xGbVExZkdpbXRvRUVLUjJOUWxzWXdfcktsXzRUWTlXQ0tZaWZ3?oc=5",
-        "time": "28 Dec 16:07",
-        "mood": "positive",
-        "score": 4
-      },
-      {
-        "title": "India stocks higher at close of trade; Nifty 50 up 0.27%",
-        "source": "Investing.com",
-        "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPcGdMVTljVVh0SGF0cnFWZTBrV0tsMFdSLVdmcUtraDREM0I2eG10c0NNZEROQzcyc1IxMTJ1bF9OSzdqUGR3VnMyRGdVTm5zYnlXTlk3UThUUmYzWFQzU1BCMDcyc2RBek1MLWg0bEtXdTlFSVViaTdzZzMxQVRITVdxOTcyTFQ3Y1hLbC1TYXV4SndnT2xZNEpaRVBIbWhqdjlsaldaTk5xRmFDRmRr?oc=5",
-        "time": "28 Dec 16:06",
-        "mood": "positive",
-        "score": 1
-      },
-      {
-        "title": "BT Closing Bell: Sensex, Nifty end higher; key triggers to watch in final week of 2026",
-        "source": "Business Today",
-        "link": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOUzZrN0lfeEtrS19GWEdvRG5tbm1oZ0lJR2lMc3g0V21nem14OTJ0WkE4dWMtZ3RUN3JoZFdWOUpCaXd4MkZ3NkdaSnJYM3dLaFhQWGgzS0RmaUh3QnZwSGNSRzQ2V0o1bTVUTDBxWUl5bU0wSUgyWDRLY2g2SF90T19zLUNwU0ZpQlhLQmFCeGlOaWJEMFJHQW5rYUtQWjFiY2FPZUYxU3JUbGkyYTN5aEg5bERwcWY0NlNrTWN6ckFRNE5LcU9nN29EWnN3MGJadDVEOVRwRFFjU21tRU9ic2xVZkoyUdIB6wFBVV95cUxNV2RGaW9JblZuYnhhQmRkTEhJRWhORjNEM3RmWWVObjBmLUdQei1XUjIxSkZydk1WS1BscWc0bUdyVkE4UllaMzFmV1BHbS1BYmMzWWZqbmhPVC0zLVd1NVVRb3loRlNFVHVPZWdvdmtsRTdocFFOb1FHVjhlNGlKTUZRSlpDd2VlYzQxeDZlT2ozUVRKRzVpSXk2LUdCUTE4U3RMRWRlSHZZTXpsSl8teUEzS2l0amdDSzNNc3BXZlZZbzNkN0JEYW1rejZFTnI0enRTRW1FRDlIamNOenhjVUFLVG5ublltNjZJ?oc=5",
-        "time": "28 Dec 16:05",
-        "mood": "positive",
-        "score": 1
-      },
-      {
-        "title": "Markets stage recovery: NIFTY50 jumps 110 pts, SENSEX crosses 82,500; IT, Realty, Cement among top gainers",
+        "title": "Bodal Chemicals, Indowind Energy: 5 stocks hit upper circuit amid volatile market; check key lower circuit stocks on Dec 28",
         "source": "Upstox",
-        "link": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxNNGYwWThDVnRpOFJIb2Y0TEliQVRTU0JHU3JIOXFmX3p0TEc3c3B3QVJXZFZmbXJ1blltQnA2OGRyNk1ua3htS2JSN2VaQzNtQUgtRG1CdHh6Q3VoRkk1SnlSbzVkQThfY01lTnlxM2tlNlp5dDJFVmVTTjRkSlhjQzZaTVotRkMwcTk2SDZlTjUyU19waUZUd05ZNmxXV0lVdU5QX0hyb1dsOVJfU2x0ZUp3QUJFT05VOXNBQTJ4Y25JY3p0RHV6NnRPOV80cEQ4YzhtVFl2S0MzSU5JbTl0cUxqSmYwRGhReWNoWk12ZDNYZ2M?oc=5",
-        "time": "28 Dec 16:02",
+        "link": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxPRXRLS3FHem1EeGtkMVNIQ3BPN1M2NEt1TlJmR3lQNEdva0tQMmw0ZWRVdFBWZHVsTnNfZFpGUmdkOEx0eU9XY2VNRmNlQ3lPa3JHVXVOSFdIMkVjY09vU0Z4SjRXV0FTcVpQaEpXbkpOamRMczBWVGUzVjdoVFltNXMyNjdHX1FEWFVQZktLTjdZcDVmSE4wQlNBM283WXBMQ0xxTU1qdWRTaDV1WlROUGhwT0czWDJ3WDBRQmJ0cHNleEowT295N1dNWUpxX1oxQmNZcDBhTjdndURraXc3b1o0VWprdjNhU25fbm51bVNGT0UxaENQN1JrZjA2OWlLV0tPemIyLUpHbW8?oc=5",
+        "time": "28 Dec 16:54",
+        "mood": "negative",
+        "score": -1
+      },
+      {
+        "title": "Max Healthcare, Dr Reddy's Labs, Tata Consumer, Shriram Finance top gainers and losers on Nifty and Sensex",
+        "source": "The Economic Times",
+        "link": "https://news.google.com/rss/articles/CBMilAJBVV95cUxPM3FDVUxEeG9qNjlZY01uS0ZBSnVFVkpNMTFXZVJnMTNwYnExanlqeHlIYjZWTWtwWUwzQ3djT3U4MjRNcUlBQzJ5ZXVpVkFLMXoxZzR5SkFlSFV5TjZ6RVJBVm40ZktCRGs4N3Eya2kxOGctaVdBMTVBbGg5dFBlVWN0aERTU1BPclJFeHpDd0phY1U5N0NEdDlYOGZzRkI3dXEyTG03MmxoTkdzOEpERU1SZk5fU0NDbXRLbzdIakExSlVucXNJZlc0QjB2ZTJZaW05Rk5TaHpHNEE3elJjeHdaUjZVX3BfcXRMTERiUW1HZGEtT3puSGgxYmhtektGQlE5UHdFSWtENlVSNGhLdUNPYTXSAZoCQVVfeXFMTV81T25WTHgzRXR5TlZZNVVZTEMtMDJiQnlJRG5YV3FUOUE2d0ZvUG5Tb1k3bzFwclFaaExzdU1FaGFYbUhqYUd6dkdFQXpqc0VzdzlWWTYtS0djaHN5c0pGQUJzUGVZdks3czM3UE84TGlVMUlGV1NpZDkyeWtRdnpHVWVzUHF4RW9NV0RTNDluNDI3Tjh0em9UQnhIc3Nmb29MeEt6NVVGNV9pNXdQNTgxdWxOYVZRd1NmRGdvN3Vsb29taEdoWVU1MW9HVXVoVFg1RExoS2JwQWJWUXZkbGlGVHFzMG9RNU4wVUgtWGFzdzIyTDY0RjcwLUhPZjAtY21LMkp0d1pJYUJHRHN5QUpnb1Y4VnZ5UUdB?oc=5",
+        "time": "28 Dec 16:44",
         "mood": "positive",
-        "score": 2
+        "score": 1
       }
     ],
     "Global": [
       {
-        "title": "WuBlockchain Weekly Outlook | Fed Minutes Reveal Rate-Hike Debate as Year-End Treasury Auctions Test Demand",
-        "source": "Substack",
-        "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE9TNjlSa2kyNURXVzY0NFVnOW8tbkFRY0l2NmJaLWtkQ1p3RWRPT2h6WGZ0TXh0QjJsQzlLZkZSZmR2ejBhQmxpeTNOdEx2S1lRU05mQnhhUEdrMUd4bVNKQkVYNVF2MUVVQjFrUWFLeEV3TmRyUFhwV3B3?oc=5",
-        "time": "28 Dec 16:22",
+        "title": "Asian markets end on negative note; European indices trading up",
+        "source": "News On AIR",
+        "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPUGhRS1NvSnFVc2JocVphY21BQmFick0zeEJGVlRxOUhmM0E3eF9lVmlodnJwWlBFbnI5c3dIQmhQcXYtTWR1RXJIampBWXRCdzlPX0YtQkVub3pKRV93WW1UT1hCUE5FYm81SFlRSHVDMURiZmUzOVJtVlZEdEhIam9TZ2dFWXBRa2w0S1ZkQmZxQQ?oc=5",
+        "time": "28 Dec 17:45",
         "mood": "neutral",
         "score": 0
       },
       {
-        "title": "The Clue Linking a Chain of European Disasters to Sabotage",
+        "title": "Morning Call Sheet: Cuba strike, chip export controls and Fed policy risks",
+        "source": "CNBC",
+        "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQbGpMeDNxQW1nVkRyVm1TLXJLSXNwWFBYclJKdjJjaVV1bmV6VTZNWWc1Ql9HNC1KcC01Q2Voa3RCLTNGLTlqQXhhczVmaWFJdDBhaXA5RExaOFNYMFdrRDJzTkdDQ2ZkUEgtalNlRWZCZnJucEJjVXVZQ2h4NDNwdzd2RXA2QURQZjJJbUNoelBfWGFReU5qSG5yNlY5eEpCUUNPRXNwdzNVMnQ0YXNQbnJyamxVUQ?oc=5",
+        "time": "28 Dec 17:43",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
+        "title": "The Year in Stablecoins 2026: Wall Street Moves In as Supply Shrinks",
+        "source": "Decrypt",
+        "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPMzhyYzNZcmU2ZFo3S002T3Y5allVbkhfMUhLUFdfbjhqWFozZGlLRTBSMFc5ZzdyLUpjZm1JSkJ0dTZERHhzdDZRbGZMYnRxTzY1bEhVb1ZzeVF0MzkxNzJZQWllVF9zNlh5LWExUDM2VW5KU1Y0R2tYVG5Bc3pEYVJiX29ZOUxwd3l0bjJFQVluUkRQXzBhbA?oc=5",
+        "time": "28 Dec 17:31",
+        "mood": "neutral",
+        "score": 0
+      },
+      {
+        "title": "Oil Rises After U.S. Strike on Cuba",
         "source": "WSJ",
-        "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPdDd1TEstNGxHU3NKTWVKeHdJbDNseGFrcVBKRmdMSzJFVHNWMTFBSW1YRnlrTzJBWUV1STRSWHUxVHR5bjZ6T0h5X01mczhXY1ZYT1NjeVdDMlZ3ZWJjRkUyaXk1dm9VSmw0MDRjRnUtQjFYMVNqN0pBakUtZmE4aFV3Rnl3bnh1MFYxZ0M2Q1JZd2lGNDV0N29jSEh6UHRyYmc?oc=5",
-        "time": "28 Dec 16:01",
+        "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPYVhIeFd3TWdoWE5jOW40VDktZ1dSSnlseXJzNUh5dExoY2pCU3hGWVU4QU1GMWpZNHBMV0dnZ0NGV2J3WnlMLXdUN2hrR2tqRDJ1SWktRDB6YXRkQUdGU3owOG9SVmJJd0JmOW5ZSEJkczVVUnJyNHQwTnROOFZPLUgtZVZ6OE1fY0c3ZUp2VURJVUhOc2kweEFHUGZfV25J?oc=5",
+        "time": "28 Dec 17:30",
+        "mood": "positive",
+        "score": 1
+      },
+      {
+        "title": "Profiting From Wild Swings in Asian Markets",
+        "source": "WSJ",
+        "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOc0NrbzJsVFNfZGQ5T3czTWdBbDdGZk81TjExcTFwa1ItVkJBZDJXUHZ2UTU3Z1ZVS2d2UElIQ2JfeFYyVG5WMFpHVExobnNDczdicmVmQXlISDdaRGJzZmh6RWllc0k5ejcwUEp2YjdpbjZCOE1qTk8yTHRJQ0FVRlVjQm4xLUVjSFZKQTI5TUU?oc=5",
+        "time": "28 Dec 17:01",
         "mood": "neutral",
         "score": 0
       },
       {
-        "title": "Crude oil prices may slide in 2027 as supply exceeds demand: Dinesh Somani",
-        "source": "CNBC TV18",
-        "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQR0xZZXE0NGVIdElCT0lZNkRRTWpGeF9zVE16V2pGS3pEZG1aYjc0U0Z5VDlkbnZLcEI5WUxoOGUtaXFjLVMxUDItVmFhcGdsVlpLVkJjUXd3YkVucnI2RkVfYVctTldGUGFWNU5VN3VNM0EzS3Bac1g5SGlSSnA3Y3pRT1BlN0NaY1ZJNEJpMl9RTmt3ckxWWnVWUk1pWHNYTVdNYUoxZkhFSThXY1ZjTW94ZFR0U1nSAbwBQVVfeXFMUGRReEVicDJRRzNUODktN3F4MlB3cEZnWDlVYTlpVXlHampSTXl6VTFGMzJrX0pWUDd4LUNsUVFOZzVYWlRfVjR1NmlIMTlHeW9uMnhqeGpvU3RKb3JFcTBOa1FYYmlPNkh6ZV8xZjBpRnFWVVZpTnJySF9KeEF5bjBNU0l3UG5ORFdKWmNmLW53SmtlZ3g0MVgzbUN2QmJ1Mnp6VDRlRkpVS3dwUHl2THNLRE1SWDNJRXdPRUM?oc=5",
-        "time": "28 Dec 16:00",
+        "title": "CLO Market’s ‘Next Version’ Fueled by Wall Street-Backed Startup",
+        "source": "Bloomberg.com",
+        "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPY3VrWngzYmlkZDAxdEpOWDQ5RWd3LVZnWFBSaUxnUG1Yd0p2Z1I5ZEZfTTRnRWU5T0JScHFsa2RlSmJRb19pTFVNNG9QX0pxYWxGLXZXcG1xWFNzaXFNSlowLWROckZQOGRGYVlaMDJzdVk3Mi15QkFua3FkOE9fZDVnSTlZc2kzZnBQMlpBakswei02Y0l5WWhMUlo1QmNDdXpYNUgzVUU4Z0x4bVhYWjhsRQ?oc=5",
+        "time": "28 Dec 17:00",
         "mood": "neutral",
         "score": 0
       },
       {
-        "title": "Inside the Booming Industry Cashing In on Estrangement",
-        "source": "Magzter",
-        "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNWk5fVDVocEhNYlZCSC1xTnE0RjdtNVVCLXBzNFBtZ05KZWdZcVJObmdVUlVLajZ3Q19BRmp1TnhGcnlHSlRrQU5icWZkY0RYUy1sb3dCNTRzejVONmN6MXlpMzBqdlZ6Y3NFLXlSUm83SjlpcW1sTTlWWGZZaUYwVTBXNVREaWJIdE9XV1dGTDJqdVRLYXdydjg1VjFtQ0ltQ0JKajBBMkd5UnBaeU93U0JEUEhjLU1wRUxaeA?oc=5",
-        "time": "28 Dec 15:54",
+        "title": "Fed Minutes Top Investors' Holiday-Shortened Week",
+        "source": "Finimize",
+        "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNaVRiNWVvTnlqQVR0LTZGMWxIWVlxZkFlSVV4cERXcUVfRjRXeEpjWmVjUjZJOXJ0OUZNanAwYXJ4VVR6SHVfSzJIVjZHSEtsS0J2VWNSaXpJQmpTazlhUWsxNDAzQkRSd0FRZ3RrVk5JaWZLTFo3M1AzT251c3J4SkFBNA?oc=5",
+        "time": "28 Dec 16:52",
         "mood": "neutral",
         "score": 0
       },
       {
-        "title": "Diversity Hiring: The Uncomfortable Truth | The Wall Street Journal - newspaper",
-        "source": "Magzter",
-        "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQWWNkUnhYaHVDMFZVV0NKZHRGVWlhZktwRzdrQWVWeFRjR0hwbmkzNzR3VV9qR3Fxcm8zVEViSXVld0JtUmZPZkZCT0hmVWx3cFF6QlQwUWdhLXhfTzBCM083bDhqb2dFb2paa1NlTnhZNDJGMHV3dUxyNDB0cm55VTRnQ3NxajBhakdnRk9SUmxhRlNUdW1uc1pzNHM2SWNBMFRibEpsRklJUQ?oc=5",
-        "time": "28 Dec 15:54",
-        "mood": "neutral",
-        "score": 0
-      },
-      {
-        "title": "How Apple Beat Rivals During Turbulent Year | The Wall Street Journal - newspaper",
-        "source": "Magzter",
-        "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQM2t6blZSakNZV3dDTkFDS3VxMXpUNWdjYjZWZXo3bHRWakhadkVEN2VKeXlqTHhObU4zYlpHc1dTWTZvRXhyNW5ySjlJa0d3ZVJtUlJyc2ZwcVZVT3hETHB5QWtLU3lZYU45aXY5QzhsMXJGWkJjSzFoamh3dHNTM0hNeV9fUHAzTVg2SkNGWjRLNllGbnRTVjRjbE9Rbm5EYVFiaDN2dGl3T3lPcGc?oc=5",
-        "time": "28 Dec 15:54",
-        "mood": "neutral",
-        "score": 0
-      },
-      {
-        "title": "Inside the Bizarre AI Agents Wedding | The Wall Street Journal - newspaper",
-        "source": "Magzter",
-        "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPSmhKaF9wRVp3YnZqem5FM1Bzc1lTMXM1VF9lSTlLVVpCYlY2MVRGQ0VlZFRfVEhIZEVMdnJzM0RyUmthRzcwSDJTQmZMV0ZyNl8xNEsxT3Y0OFg4TjU3OERMYjJrZExfdDdvYTRyc2g1SGpVcVZ1SS1qWG1mXzdmRWd2c3J1LVQxQmhSTTJ1dFd3akhDUDdfb1h1TDB2UDFpTDhtMw?oc=5",
-        "time": "28 Dec 15:54",
-        "mood": "neutral",
-        "score": 0
-      },
-      {
-        "title": "Hezbollah Military Official Is Killed | The Wall Street Journal - newspaper",
-        "source": "Magzter",
-        "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNcC12VjhSUjB5RjlHSkRMMzhtZ0xEU0lIT3VXS1ZDeE9rdFN2OWhqTnRaN1didFpINHdSc3BHcFhKN1hlandweHlxdDVLYmhQUE1uZjd2WUFCUzlOaHNOVFVkWW5vbUVKTGI0WTd4N2VIYUtpNkt3Zk5LSTJSQmNrcU1sR0N1R2Z4bnctbDNzbnF5V0RoYXdSZnI5NGMwYmdoLS1kMVN3?oc=5",
-        "time": "28 Dec 15:54",
+        "title": "US Equity Investors to Focus on Fed Meeting Minutes, China's Response to Trump's Acquiescing to Chip Controls This Week",
+        "source": "www.marketscreener.com",
+        "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNWVhacWNfdHNPVVdWeEp3UjV1T1BVdGN6eWd0M0MzN2ZZZEdjYXJBWmI3bGdsT3dSY21mTzRMdkRkaFVaakhrUXV2bEptT2MxdlhrbklVVDhkM2p6Z2JMQkR2ZE9EUHNiWlowTXR0XzJWUlF4aHlOX3NQSTVxVWltcWw1Y1pIWGRiaWp1V0ZPdmN6YjVaOHdfTFNDdEdSRV8xRWR6clJEbDNpOTRUN2Ixcy1uNnVTOVdKaDdEa2dPajFSRTV6TkZRb0ZYUWZLaUFkS0RvNUxTb2NKem13OG5tX1Z6a0kyLUk?oc=5",
+        "time": "28 Dec 16:46",
         "mood": "neutral",
         "score": 0
       }
@@ -249,9 +249,9 @@
     "trend_friendly": false
   },
   "mood": {
-    "label": "positive",
-    "positive": 12,
-    "negative": 6,
-    "text": "Mostly good cues. A higher start is more likely, but the open can still reverse."
+    "label": "mixed",
+    "positive": 9,
+    "negative": 7,
+    "text": "Mixed cues. No clear direction from the news; let the first 30 minutes show the way."
   }
 }
