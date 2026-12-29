@@ -1,63 +1,75 @@
-# Day review · Mon 28 Dec 2026
+# Day review · Tue 29 Dec 2026
 
 Made automatically after the close. Paper / education only — not advice.
 
 ## 📈 NIFTY
-Open **25,280** · High **25,374** (11:20) · Low **25,164** (10:05) · Close **25,352** (+0.28%)
-Range 210 points. Gap at open: -0 points.
+Open **25,348** · High **25,429** (09:50) · Low **25,142** (15:00) · Close **25,275** (-0.46%)
+Range 287 points. Gap at open: -42 points.
+India VIX 13.10 (+1.1%).
+
+## 🏭 Sectors
+| Sector | Change |
+|---|---|
+| Pharma | +0.54% |
+| Auto | -0.10% |
+| Midcap 50 | -0.30% |
+| FMCG | -0.35% |
+| IT | -0.37% |
+| Energy | -0.41% |
+| Metal | -0.63% |
+| Bank NIFTY | -0.86% |
+| Realty | -0.86% |
+| PSU Bank | -1.49% |
+
+## 📊 NIFTY 50 stocks
+**13 up · 37 down.**
+- Top: TRENT +1.7%, BAJAJ-AUTO +0.9%, SUNPHARMA +0.9%, JSWSTEEL +0.7%, BHARTIARTL +0.4%
+- Bottom: BEL -3.3%, TATACONSUM -2.6%, HINDALCO -1.8%, CIPLA -1.7%, SBIN -1.5%
 
 ## 🧭 What the rules said vs what happened
-- **NIFTY:** sit-out day (CPR rank 66%) → no trade. A breakout trader would have bought at 10:35 (25,315) and exited at 15:10 (25,352): **+37 points**. That one would have worked — sit-out days still lose on average (PF 0.75), so one day doesn't change the rule.
-- **Stocks:** 29 of 50 NIFTY 50 stocks had a trend-friendly day; 33 SRT signals in all.
+- **NIFTY:** sit-out day (CPR rank 51%) → no trade. A breakout trader would have bought at 09:50 (25,420) and exited at 15:10 (25,175): **-245 points**. Skipping was right ✅
+- **Stocks:** 25 of 50 NIFTY 50 stocks had a trend-friendly day; 19 SRT signals in all.
 
 Signals the market agreed with (the ones the app says TRADE):
 
 | Stock | Side | Entry | Exit | Result |
 |---|---|---|---|---|
-| ADANIENT | SELL | 10:00 2,243.90 | 10:20 2,266.30 | -1.10% ❌ |
-| HINDALCO | SELL | 10:00 909.70 | 10:25 913.00 | -0.46% ❌ |
-| NESTLEIND | SELL | 10:05 1,275.70 | 10:55 1,283.90 | -0.74% ❌ |
-| TMPV | SELL | 10:05 247.35 | 10:20 249.25 | -0.87% ❌ |
-| EICHERMOT | SELL | 10:10 8,267.50 | 10:50 8,320.00 | -0.73% ❌ |
-| RELIANCE | BUY | 10:20 1,235.90 | 12:05 1,229.10 | -0.65% ❌ |
-| BAJFINANCE | BUY | 10:20 1,080.00 | 12:05 1,080.50 | -0.05% ❌ |
-| BAJAJFINSV | BUY | 10:20 1,823.00 | 12:05 1,814.70 | -0.56% ❌ |
-| NTPC | BUY | 10:20 317.10 | 15:15 317.05 | -0.12% ❌ |
-| GRASIM | BUY | 10:20 3,123.80 | 15:15 3,128.40 | +0.05% ✅ |
-| JIOFIN | BUY | 10:25 203.35 | 15:15 203.72 | +0.08% ✅ |
-| ETERNAL | BUY | 10:35 411.90 | 13:25 409.20 | -0.76% ❌ |
-| TRENT | BUY | 10:40 3,212.20 | 15:15 3,201.30 | -0.44% ❌ |
-| ULTRACEMCO | BUY | 10:40 11,807.00 | 14:30 11,752.00 | -0.57% ❌ |
-| SBIN | BUY | 10:50 1,095.00 | 15:15 1,099.00 | +0.27% ✅ |
-| TMPV | BUY | 10:50 249.55 | 13:15 248.25 | -0.62% ❌ |
-| JSWSTEEL | BUY | 10:55 1,308.50 | 12:15 1,299.50 | -0.79% ❌ |
-| KOTAKBANK | BUY | 10:55 513.85 | 12:15 511.00 | -0.65% ❌ |
-| ICICIBANK | BUY | 10:55 1,640.90 | 15:15 1,649.90 | +0.45% ✅ |
-| AXISBANK | BUY | 11:00 1,389.50 | 12:15 1,379.90 | -0.79% ❌ |
-| HDFCBANK | BUY | 11:05 860.70 | 12:15 853.85 | -0.90% ❌ |
-| EICHERMOT | BUY | 11:05 8,375.00 | 12:30 8,354.00 | -0.35% ❌ |
-| SBILIFE | BUY | 11:10 1,743.10 | 12:00 1,728.80 | -0.92% ❌ |
+| ITC | BUY | 09:50 298.35 | 11:35 296.45 | -0.74% ❌ |
+| APOLLOHOSP | BUY | 10:00 9,546.00 | 12:05 9,506.00 | -0.52% ❌ |
+| M&M | BUY | 10:00 3,480.90 | 11:20 3,455.40 | -0.83% ❌ |
+| HDFCBANK | SELL | 10:40 854.25 | 15:15 847.60 | +0.68% ✅ |
+| SBILIFE | SELL | 10:40 1,731.20 | 15:15 1,717.40 | +0.70% ✅ |
+| HINDALCO | SELL | 10:50 912.10 | 12:45 907.65 | +0.39% ✅ |
+| RELIANCE | SELL | 10:50 1,221.30 | 13:55 1,219.20 | +0.07% ✅ |
+| SHRIRAMFIN | SELL | 10:55 859.45 | 15:15 848.55 | +1.17% ✅ |
+| MARUTI | SELL | 11:35 13,116.00 | 15:15 12,928.00 | +1.33% ✅ |
+| ASIANPAINT | SELL | 11:40 2,452.40 | 15:15 2,439.00 | +0.45% ✅ |
+| ADANIENT | SELL | 13:20 2,248.90 | 15:15 2,240.50 | +0.27% ✅ |
+| GRASIM | SELL | 13:20 3,085.10 | 15:15 3,096.90 | -0.48% ❌ |
+| M&M | SELL | 13:20 3,439.30 | 15:15 3,436.20 | -0.01% ❌ |
+| TMPV | SELL | 13:20 245.35 | 15:15 245.85 | -0.30% ❌ |
+| APOLLOHOSP | SELL | 13:30 9,414.50 | 15:15 9,421.50 | -0.17% ❌ |
 
-Together: -11.22% (average -0.49% per trade, after costs).
-- Today's first clean signal was a **SELL** (ADANIENT 10:00). Same direction: 5 trades, -3.91%. Flips (opposite direction, the app now says SKIP): 18 trades, -7.31%.
-- Signals the app said **SKIP** (market mixed or against): 10, together -1.28% (skipping helped ✅).
-- **Paper basket (₹80,000):** ADANIENT SHORT at 10:00 → -1.10% = **−₹863**.
+Together: +2.00% (average +0.13% per trade, after costs).
+- Today's first clean signal was a **BUY** (ITC 09:50). Same direction: 3 trades, -2.09%. Flips (opposite direction, the app now says SKIP): 12 trades, +4.09%.
+- Signals the app said **SKIP** (market mixed or against): 4, together +0.93% (they would have made money today).
+- **Paper basket (₹80,000):** ITC LONG at 09:50 → -0.74% = **−₹589**.
 
 ## 🌡️ Market agreement through the day (share of NIFTY 50 above their TWAP)
 
 | 09:30 | 10:00 | 10:30 | 11:00 | 11:30 | 12:00 | 12:30 | 13:00 | 13:30 | 14:00 | 14:30 | 15:00 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 50% | 22% | 86% | 92% | 78% | 60% | 56% | 64% | 62% | 66% | 70% | 64% |
+| 96% | 60% | 32% | 18% | 10% | 16% | 10% | 6% | 12% | 28% | 8% | 14% |
 
-Highest 96%, lowest 18%. It reached 65%+ (BUY signals could count). It fell to 35% or less (SELL signals could count).
+Highest 96%, lowest 6%. It reached 65%+ (BUY signals could count). It fell to 35% or less (SELL signals could count).
 
 ## 🎯 Is SRT working? (decision tracker)
 Rules agreed in advance: judge after **35 basket trades**. Profit factor 1.1+ → working; below 0.9 → stop; a drawdown worse than -6% of ₹80,000 → stop at any time.
 
 | Basket | Progress | Trades | Profit factor | Worst drawdown | Total | Verdict |
 |---|---|---|---|---|---|---|
-| Market agrees (main rule) | ▓▓░░░░░░░░ | 9/35 | 0.60 | -2.0% | −₹1,044 | ⏳ Too early — 26 more trades needed |
-| First signal | ▓▓░░░░░░░░ | 10/35 | 0.40 | -3.7% | −₹2,369 | ⏳ Too early — 25 more trades needed |
+| Market agrees (main rule) | ▓▓░░░░░░░░ | 10/35 | 0.45 | -2.4% | −₹1,907 | ⏳ Too early — 25 more trades needed |
+| First signal | ▓▓▓░░░░░░░ | 11/35 | 0.36 | -3.7% | −₹2,793 | ⏳ Too early — 24 more trades needed |
 
 Backtest expectation for the basket: profit factor about 1.1–1.2, worst drawdown about −3%.
 
