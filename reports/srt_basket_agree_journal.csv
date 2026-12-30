@@ -15,3 +15,4 @@ date,symbol,side,entry_time,entry,exit_time,exit,shares,net_pct,net_rupees,note
 2026-12-24,BHARTIARTL,SHORT,09:50,1951.1,15:15,1935.0,41,0.7252,580.12,paper trade
 2026-12-28,ADANIENT,SHORT,10:00,2243.9,10:20,2266.3,35,-1.0983,-862.57,paper trade
 2026-12-29,ITC,LONG,09:50,298.35,11:35,296.45,268,-0.7368,-589.13,paper trade
+2026-12-30,ULTRACEMCO,LONG,09:50,11857.0,10:35,11784.0,6,-0.7157,-509.16,paper trade
