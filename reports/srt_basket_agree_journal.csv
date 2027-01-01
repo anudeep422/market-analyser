@@ -17,3 +17,4 @@ date,symbol,side,entry_time,entry,exit_time,exit,shares,net_pct,net_rupees,note
 2026-12-29,ITC,LONG,09:50,298.35,11:35,296.45,268,-0.7368,-589.13,paper trade
 2026-12-30,ULTRACEMCO,LONG,09:50,11857.0,10:35,11784.0,6,-0.7157,-509.16,paper trade
 2026-12-31,ADANIPORTS,LONG,09:55,1842.2,11:35,1829.4,43,-0.7948,-629.6,paper trade
+2027-01-01,ICICIBANK,LONG,09:55,1637.8,11:40,1633.8,48,-0.3442,-270.59,paper trade
