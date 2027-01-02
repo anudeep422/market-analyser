@@ -1,73 +1,76 @@
-# Weekly report · 21 Dec – 25 Dec 2026
+# Weekly report · 28 Dec – 01 Jan 2027
 
 Paper results only: the rules' trades, recorded automatically and never edited. Not advice.
 
 ## 📈 NIFTY this week
-NIFTY closed the week at **25,280** (-1.74% for the week), range 25,248 – 25,761.
+NIFTY closed the week at **25,276** (-0.02% for the week), range 25,027 – 25,496.
 
 | Day | Close | Change |
 |---|---|---|
-| Mon 21 Dec | 25,563 | -0.65% |
-| Tue 22 Dec | 25,465 | -0.38% |
-| Wed 23 Dec | 25,526 | +0.24% |
-| Thu 24 Dec | 25,280 | -0.96% |
+| Mon 28 Dec | 25,391 | +0.44% |
+| Tue 29 Dec | 25,275 | -0.46% |
+| Wed 30 Dec | 25,079 | -0.78% |
+| Thu 31 Dec | 25,310 | +0.92% |
+| Fri 01 Jan | 25,276 | -0.14% |
 
 ## 🧭 Day types
-- NIFTY: **2 trend-friendly**, 2 sit-out (of 4 recorded days) (Wed, Thu).
-- Stocks: 60% of stock-days were trend-friendly.
+- NIFTY: **1 trend-friendly**, 4 sit-out (of 5 recorded days) (Wed).
+- Stocks: 52% of stock-days were trend-friendly.
 
 ## 🎯 SRT signals this week
-- **NIFTY:** 2 trades · 50% winners · average +0.09% · profit factor 2.23.
-  - Wed: LONG 13:20 at 25,460 → 15:10 at 25,429 = **-31 points**
-  - Thu: SHORT 10:15 at 25,366 → 15:15 at 25,272 = **+94 points**
-- **All stock signals:** 100 trades · 37% winners · average -0.05% · profit factor 0.84.
-  - Best: ETERNAL LONG on Wed (+1.85%). Worst: DRREDDY LONG on Wed (-1.26%).
-  - With market agreement: 57 trades · 39% winners · average -0.07% · profit factor 0.79.
-  - Without it (mixed / against): 43 trades · 35% winners · average -0.02% · profit factor 0.94.
+- **NIFTY:** 1 trade · 100% winners · average +0.79% · profit factor —.
+  - Wed: SHORT 11:15 at 25,269 → 15:15 at 25,061 = **+208 points**
+- **All stock signals:** 131 trades · 41% winners · average -0.08% · profit factor 0.77.
+  - Best: JIOFIN SHORT on Wed (+3.21%). Worst: MARUTI SHORT on Fri (-1.60%).
+  - With market agreement: 97 trades · 44% winners · average -0.05% · profit factor 0.86.
+  - Without it (mixed / against): 34 trades · 32% winners · average -0.16% · profit factor 0.49.
 
 ## 💼 Paper baskets (₹80,000, one trade a day)
 ### First signal of the day
 | Day | Stock | Side | Entry → Exit | Result |
 |---|---|---|---|---|
-| Mon 21 Dec | ETERNAL | SHORT | 09:50 402.65 → 15:15 402.25 | -0.00% (−₹1) |
-| Tue 22 Dec | BHARTIARTL | SHORT | 09:55 1,995.00 → 14:30 1,977.50 | +0.78% (+₹620) |
-| Wed 23 Dec | DRREDDY | LONG | 09:50 1,349.60 → 12:35 1,334.00 | -1.26% (−₹1,000) |
-| Thu 24 Dec | BHARTIARTL | SHORT | 09:50 1,951.10 → 15:15 1,935.00 | +0.73% (+₹580) |
+| Mon 28 Dec | SHRIRAMFIN | SHORT | 09:50 860.70 → 10:25 864.45 | -0.54% (−₹424) |
+| Tue 29 Dec | ITC | LONG | 09:50 298.35 → 11:35 296.45 | -0.74% (−₹589) |
+| Wed 30 Dec | ULTRACEMCO | LONG | 09:50 11,857.00 → 10:35 11,784.00 | -0.72% (−₹509) |
+| Thu 31 Dec | ADANIPORTS | LONG | 09:55 1,842.20 → 11:35 1,829.40 | -0.79% (−₹630) |
+| Fri 01 Jan | ITC | LONG | 09:50 297.70 → 12:00 296.45 | -0.52% (−₹415) |
 
-**This week: +₹200**
-Since 11 Dec: 10 trades · 40% winners · average -0.30% · profit factor 0.40 · total **−₹2,369** on ₹80,000.
+**This week: −₹2,567**
+Since 11 Dec: 15 trades · 27% winners · average -0.42% · profit factor 0.24 · total **−₹4,936** on ₹80,000.
 
 ### First signal the market agrees with
 | Day | Stock | Side | Entry → Exit | Result |
 |---|---|---|---|---|
-| Mon 21 Dec | ONGC | SHORT | 10:10 216.31 → 11:10 217.08 | -0.46% (−₹364) |
-| Tue 22 Dec | BHARTIARTL | SHORT | 09:55 1,995.00 → 14:30 1,977.50 | +0.78% (+₹620) |
-| Wed 23 Dec | DRREDDY | LONG | 09:50 1,349.60 → 12:35 1,334.00 | -1.26% (−₹1,000) |
-| Thu 24 Dec | BHARTIARTL | SHORT | 09:50 1,951.10 → 15:15 1,935.00 | +0.73% (+₹580) |
+| Mon 28 Dec | ADANIENT | SHORT | 10:00 2,243.90 → 10:20 2,266.30 | -1.10% (−₹863) |
+| Tue 29 Dec | ITC | LONG | 09:50 298.35 → 11:35 296.45 | -0.74% (−₹589) |
+| Wed 30 Dec | ULTRACEMCO | LONG | 09:50 11,857.00 → 10:35 11,784.00 | -0.72% (−₹509) |
+| Thu 31 Dec | ADANIPORTS | LONG | 09:55 1,842.20 → 11:35 1,829.40 | -0.79% (−₹630) |
+| Fri 01 Jan | ICICIBANK | LONG | 09:55 1,637.80 → 11:40 1,633.80 | -0.34% (−₹271) |
 
-**This week: −₹164**
-Since 14 Dec: 9 trades · 44% winners · average -0.15% · profit factor 0.60 · total **−₹1,044** on ₹80,000.
+**This week: −₹2,861**
+Since 14 Dec: 14 trades · 29% winners · average -0.36% · profit factor 0.28 · total **−₹3,905** on ₹80,000.
 
 ## 🎯 Is SRT working? (decision tracker)
 Rules agreed in advance: judge after **35 basket trades**. Profit factor 1.1+ → working; below 0.9 → stop; a drawdown worse than -6% of ₹80,000 → stop at any time.
 
 | Basket | Progress | Trades | Profit factor | Worst drawdown | Total | Verdict |
 |---|---|---|---|---|---|---|
-| Market agrees (main rule) | ▓▓░░░░░░░░ | 9/35 | 0.60 | -2.0% | −₹1,044 | ⏳ Too early — 26 more trades needed |
-| First signal | ▓▓░░░░░░░░ | 10/35 | 0.40 | -3.7% | −₹2,369 | ⏳ Too early — 25 more trades needed |
+| Market agrees (main rule) | ▓▓▓▓░░░░░░ | 14/35 | 0.28 | -4.9% | −₹3,905 | ⏳ Too early — 21 more trades needed |
+| First signal | ▓▓▓▓░░░░░░ | 15/35 | 0.24 | -6.2% | −₹4,936 | ❌ Stop: drawdown -6.2% is worse than -6% |
 
 Backtest expectation for the basket: profit factor about 1.1–1.2, worst drawdown about −3%.
 
 ## 🌊 Swing trend journal (₹80,000, up to 5 stocks, held for weeks)
-- Closed ASIANPAINT: 2026-12-15 at 2,635.00 → 2026-12-23 at 2,479.90 (6 days) = -6.14% · portfolio −₹970
-- All closed swing trades so far: 1 trade · 0% winners · average -6.14% · profit factor 0.00.
+- Closed TITAN: 2026-12-24 at 4,837.90 → 2026-12-28 at 4,795.00 (1 days) = -1.14% · portfolio −₹165
+- All closed swing trades so far: 2 trades · 0% winners · average -3.64% · profit factor 0.00.
 
 Open in the paper portfolio:
 
 | Stock | Since | Entry | Last | Stop now | Open result |
 |---|---|---|---|---|---|
-| SUNPHARMA | 2026-12-15 | 2,005.00 | 2,130.50 | 2,033.94 | +6.01% (+₹843) |
-| TITAN | 2026-12-24 | 4,837.90 | 4,776.00 | 4,783.40 | -1.53% (−₹222) |
+| SUNPHARMA | 2026-12-15 | 2,005.00 | 2,136.00 | 2,053.50 | +6.28% (+₹882) |
+| GRASIM | 2026-12-31 | 3,140.30 | 3,120.20 | 3,131.19 | -0.89% (−₹140) |
+| POWERGRID | 2026-12-31 | 270.00 | 272.90 | 263.23 | +0.82% (+₹131) |
 
 ## 📝 Reminders for next week
 - Trade only on trend-friendly days, only signals marked ✅ with the market.
